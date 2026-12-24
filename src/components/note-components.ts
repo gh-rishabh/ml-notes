@@ -13,18 +13,23 @@ import LayerShapesDiagram from './diagrams/LayerShapesDiagram.astro';
 import LineScoreDiagram from './diagrams/LineScoreDiagram.astro';
 import LinearLimitDiagram from './diagrams/LinearLimitDiagram.astro';
 import LogicGatesDiagram from './diagrams/LogicGatesDiagram.astro';
+import LossFamiliesDiagram from './diagrams/LossFamiliesDiagram.astro';
 import MistakeDistanceDiagram from './diagrams/MistakeDistanceDiagram.astro';
 import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
 import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro';
+import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
+import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
+import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
+import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -49,19 +54,24 @@ export const noteComponents = {
   LayerShapesDiagram,
   LineScoreDiagram,
   LinearLimitDiagram,
+  LogLossExplorer,
   LogicGatesDiagram,
+  LossFamiliesDiagram,
   LossTermExplorer,
   MistakeDistanceDiagram,
   ModelRecipesDiagram,
   MultiLayerNetworkDiagram,
   NumberTiles,
+  OutlierPullDiagram,
   PerceptronCombiner,
   PerceptronDiagram,
   PlacementPredictor,
   ProbabilityBandsDiagram,
+  RegressionLossExplorer,
   SideBySide,
   StepFunctionGraph,
   Term,
   TermList,
+  TrainingLoopDiagram,
   WeightMatrixDiagram,
 };

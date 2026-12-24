@@ -1,0 +1,42 @@
+---
+title: Mean squared error
+shortTitle: Mean squared error
+intro: Square each error, then take the average. Also called squared loss or L2 loss.
+---
+
+<Formula>L = (y − ŷ)²</Formula>
+
+<Formula>Cost = (1/n) Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²</Formula>
+
+## Why square the error?
+
+Some errors are positive and some are negative. Added together, they would **cancel out**. Squaring makes them all positive.
+
+Squaring also **magnifies** big errors:
+
+<BarComparison
+  bars={[
+    { name: 'Error 1', value: 1 },
+    { name: 'Error 2', value: 4 },
+    { name: 'Error 4', value: 16 },
+  ]}
+/>
+
+So a point far from the line has a bigger error, and it makes a **bigger change** to the weights.
+
+## Good and bad
+
+**Good**
+
+- Easy to understand
+- Differentiable, so gradient descent is easy
+- Only one minimum to find
+
+**Bad**
+
+- The unit is squared, such as LPA²
+- Not robust: outliers pull the model towards them
+
+<Callout title="In a neural network">
+  To use MSE, the output neuron's activation must be **linear**. In Keras, write loss='mean_squared_error'.
+</Callout>

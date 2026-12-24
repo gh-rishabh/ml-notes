@@ -1,0 +1,49 @@
+---
+title: What is a loss function?
+shortTitle: What it is
+intro: A loss function measures how well a model fits the data. You can't improve what you can't measure.
+---
+
+<TrainingLoopDiagram />
+
+## The idea
+
+- A loss function **measures** how well your model fits the data
+- **Big loss**: the model is doing badly. **Small loss**: it is doing well
+- It is a maths function of the **parameters**, w and b
+- Change w or b, and the loss changes
+- Training means finding the w and b with the **smallest loss**
+
+In linear regression, the loss is (y − ŷ)², and gradient descent finds the best m and b.
+
+<Callout title="Remember this">
+  The loss function is the **eyes** of the algorithm. It tells the model which way to go.
+</Callout>
+
+## In deep learning
+
+Say the data has CGPA and IQ, and we predict the package in LPA.
+
+1. The weights and biases start random
+2. One row goes in. Forward propagation gives a prediction, ŷ
+3. The loss compares ŷ with the true y
+4. Backpropagation uses gradient descent to update the weights and biases
+5. The next row goes in. Repeat over the whole data for many **epochs**, until the loss is as small as it gets
+
+It works exactly like in machine learning.
+
+## Loss vs cost
+
+They are not the same thing, even though people often mix them up.
+
+- **Loss**: the error of **one** training row
+- **Cost**: the **average** error over a whole batch or the dataset
+
+| Student | y (LPA) | ŷ | Loss, (y − ŷ)² |
+| --- | --- | --- | --- |
+| 1 | 6.3 | 6.1 | 0.04 |
+| 2 | 4.1 | 4.0 | 0.01 |
+| 3 | 3.5 | 3.7 | 0.04 |
+| 4 | 7.2 | 7.0 | 0.04 |
+
+<Formula>Cost = (1/4)(0.04 + 0.01 + 0.04 + 0.04) ≈ 0.03</Formula>

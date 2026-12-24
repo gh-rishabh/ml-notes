@@ -1,0 +1,65 @@
+---
+/** Which loss functions go with which kind of deep learning problem. */
+const families = [
+  { problem: 'Regression', losses: ['MSE', 'MAE', 'Huber'], colour: 'var(--colour-mint)' },
+  {
+    problem: 'Classification',
+    losses: ['Binary cross-entropy', 'Categorical cross-entropy', 'Hinge (SVM)'],
+    colour: 'var(--colour-sky)',
+  },
+  { problem: 'Autoencoders', losses: ['KL divergence'], colour: 'var(--colour-yellow)' },
+  {
+    problem: 'GANs',
+    losses: ['Discriminator loss', 'Min-max loss'],
+    colour: 'var(--colour-pink-pale)',
+  },
+  { problem: 'Object detection', losses: ['Focal loss'], colour: 'var(--colour-mint-pale)' },
+  { problem: 'Embeddings', losses: ['Triplet loss'], colour: '#ffe8f1' },
+];
+---
+
+<div
+  class="families"
+  role="img"
+  aria-label="Regression uses MSE, MAE and Huber. Classification uses binary and categorical cross-entropy and hinge loss. Autoencoders use KL divergence. GANs use discriminator and min-max loss. Object detection uses focal loss. Embeddings use triplet loss."
+>
+  {families.map((family) => (
+    <div class="family">
+      <strong style={`background: ${family.colour}`}>{family.problem}</strong>
+      <ul>
+        {family.losses.map((loss) => (
+          <li>{loss}</li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .families {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+    padding: 16px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .family {
+    border: 2px solid var(--colour-ink);
+  }
+
+  strong {
+    display: block;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--colour-ink);
+    font-size: 19px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 8px 12px 10px;
+    list-style: none;
+    line-height: 1.5;
+  }
+</style>

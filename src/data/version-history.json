@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "loss-functions",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First loss functions note",
+    "request": "",
+    "removed": [],
+    "added": [
+      "Five parts made from the loss functions notes: what a loss is and loss vs cost, the types of loss, MSE, MAE and Huber, and cross-entropy.",
+      "A slider that compares MSE, MAE and Huber loss, and one that shows the cross-entropy loss for any probability.",
+      "A table of which loss, output layer and Keras name to use for each problem."
+    ]
+  },
+  {
     "topicId": "forward-propagation",
     "version": 1,
     "date": "2026-12-24",

@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "forward-propagation",
+  "featuredTopicId": "loss-functions",
   "subjects": [
     {
       "id": "machine-learning",
@@ -44,6 +44,10 @@
         {
           "id": "forward-propagation",
           "name": "Forward propagation"
+        },
+        {
+          "id": "loss-functions",
+          "name": "Loss functions"
         },
         {
           "id": "cnn",

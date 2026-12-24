@@ -1,0 +1,88 @@
+---
+/** One outlier pulls the MSE line towards it. The MAE line stays with the rest of the data. */
+import DataPoint from './DataPoint.astro';
+
+const toX = (value: number) => 30 + value * 430;
+const toY = (value: number) => 250 - value * 230;
+const students: [number, number][] = [
+  [0.06, 0.1],
+  [0.14, 0.16],
+  [0.22, 0.2],
+  [0.3, 0.26],
+  [0.38, 0.3],
+  [0.46, 0.36],
+  [0.54, 0.4],
+  [0.62, 0.46],
+  [0.78, 0.56],
+  [0.86, 0.62],
+  [0.94, 0.66],
+];
+const OUTLIER: [number, number] = [0.7, 0.98];
+const line = (start: number, end: number) => `M${toX(0)} ${toY(start)} L${toX(1)} ${toY(end)}`;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 345"
+    role="img"
+    aria-label="Students drawn as squares follow a rising trend. One outlier, drawn as a cross, sits far above at 50 LPA. The dashed MSE line tilts up towards the outlier. The solid MAE line stays with the squares."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="axis" d="M30 10 V250 H470"></path>
+    <path class="mae" d={line(0.05, 0.7)}></path>
+    <path class="mse" d={line(0.0, 0.9)}></path>
+    {students.map(([x, y]) => (
+      <DataPoint x={toX(x)} y={toY(y)} classNumber={1} size={12} />
+    ))}
+    <DataPoint x={toX(OUTLIER[0])} y={toY(OUTLIER[1])} classNumber={0} size={18} />
+    <text
+      x={toX(OUTLIER[0]) - 18}
+      y={toY(OUTLIER[1]) + 8}
+      text-anchor="end"
+      fill="var(--colour-no-text)"
+    >
+      outlier, 50 LPA
+    </text>
+    <path class="mse" d="M30 290 H80"></path>
+    <text x="92" y="298" fill="var(--colour-blue)">
+      MSE: pulled up
+    </text>
+    <path class="mae" d="M30 322 H80"></path>
+    <text x="92" y="330" fill="var(--colour-yes-text)">
+      MAE: stays with the data
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .mse {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+    stroke-dasharray: 10 7;
+  }
+
+  .mae {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+  }
+</style>

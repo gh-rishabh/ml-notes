@@ -1,0 +1,62 @@
+---
+title: Cross-entropy for classification
+shortTitle: Cross-entropy
+intro: For classes instead of numbers. The loss is big when the model is confident and wrong.
+---
+
+<LogLossExplorer />
+
+## Binary cross-entropy (log loss)
+
+For **2 classes**, such as placed or not.
+
+<Formula>L = −[y log ŷ + (1 − y) log(1 − ŷ)]</Formula>
+
+- The output neuron's activation must be **sigmoid**
+- y = 1 and ŷ = 0.73: loss = −log 0.73 ≈ **0.31**
+- y = 0 and ŷ = 0.25: loss = −log 0.75 ≈ **0.29**
+- It is differentiable, but not as easy to read as MSE
+- The cost is the average over all rows
+
+## Categorical cross-entropy
+
+For **3 or more classes**, such as placed: yes, no or maybe.
+
+<Formula>L = −Σ y<sub>j</sub> log ŷ<sub>j</sub></Formula>
+
+<Formula>softmax(z<sub>i</sub>) = e<sup>z<sub>i</sub></sup> / Σ e<sup>z<sub>j</sub></sup></Formula>
+
+- The output layer has **one neuron for each class**, with **softmax**
+- Softmax gives values from 0 to 1 that **add up to 1**
+- Labels are **one-hot**: yes is [1, 0, 0], no is [0, 1, 0], maybe is [0, 0, 1]
+- Only the true class's term is left, so L = −log(ŷ of the true class)
+- ŷ = [0.2, 0.3, 0.5] and the true class is yes: loss = −log 0.2 ≈ **1.61**
+- MNIST digits: 10 output neurons with softmax
+
+**Sparse categorical cross-entropy** is the same loss, but the labels are whole numbers, such as yes 1, no 2 and maybe 3, with no one-hot. It skips the other logs, so it is **faster** when there are many classes.
+
+## Which loss should I use?
+
+| Problem | Loss | Output layer |
+| --- | --- | --- |
+| Regression | MSE | Linear |
+| With outliers | MAE | Linear |
+| Normal and outliers | Huber | Linear |
+| 2 classes | Binary CE | 1 sigmoid |
+| 3 or more classes | Categorical CE | Softmax |
+| Many classes | Sparse CCE | Softmax |
+
+CE means cross-entropy. The names to use in Keras:
+
+```python
+model.compile(loss='mean_squared_error')              # MSE
+model.compile(loss='mean_absolute_error')             # MAE
+model.compile(loss='huber')                           # Huber
+model.compile(loss='binary_crossentropy')             # 2 classes
+model.compile(loss='categorical_crossentropy')        # one-hot labels
+model.compile(loss='sparse_categorical_crossentropy') # number labels
+```
+
+<Callout title="Exam tip">
+  Loss vs cost? Loss is for one row, and cost is the average over the batch. MSE or MAE? Use MAE if the data has outliers.
+</Callout>

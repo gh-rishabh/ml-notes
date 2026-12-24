@@ -1,0 +1,82 @@
+---
+/** One training step: a row goes forward, the loss is measured, and backprop updates the weights. Then the next row. */
+const BLOCK_WIDTH = 130;
+const BLOCK_HEIGHT = 62;
+const blocks = [
+  { text: '1 row in', x: 10, y: 30, fill: 'var(--colour-yellow)' },
+  { text: 'Forward', x: 175, y: 30, fill: 'var(--colour-sky)' },
+  { text: 'ŷ', x: 340, y: 30, fill: 'var(--colour-mint)' },
+  { text: 'Loss', x: 340, y: 190, fill: 'var(--colour-pink)' },
+  { text: 'Backprop', x: 175, y: 190, fill: 'var(--colour-sky)' },
+  { text: 'New w, b', x: 10, y: 190, fill: 'var(--colour-green)' },
+];
+const centreY = (y: number) => y + BLOCK_HEIGHT / 2;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 300"
+    role="img"
+    aria-label="A loop: one row goes in, forward propagation gives the prediction y hat, the loss measures the error, backpropagation uses it, and gradient descent gives new weights and biases. Then the next row goes in."
+    fill="none"
+    font-size="24"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    <g class="arrow">
+      <path d={`M140 ${centreY(30)} H170`}></path>
+      <path d={`M305 ${centreY(30)} H335`}></path>
+      <path d={`M405 92 V185`}></path>
+      <path d={`M340 ${centreY(190)} H310`}></path>
+      <path d={`M175 ${centreY(190)} H145`}></path>
+      <path d={`M75 190 V97`}></path>
+    </g>
+    <g fill="var(--colour-ink)">
+      <path d="M160 52 L172 61 L160 70Z"></path>
+      <path d="M325 52 L337 61 L325 70Z"></path>
+      <path d="M396 175 L405 187 L414 175Z"></path>
+      <path d="M320 212 L308 221 L320 230Z"></path>
+      <path d="M155 212 L143 221 L155 230Z"></path>
+      <path d="M66 107 L75 95 L84 107Z"></path>
+    </g>
+    {blocks.map((block) => (
+      <>
+        <rect
+          x={block.x}
+          y={block.y}
+          width={BLOCK_WIDTH}
+          height={BLOCK_HEIGHT}
+          fill={block.fill}
+        ></rect>
+        <text x={block.x + BLOCK_WIDTH / 2} y={block.y + 40} fill="var(--colour-ink)">
+          {block.text}
+        </text>
+      </>
+    ))}
+    <text x="240" y="150" fill="var(--colour-ink-soft)">
+      next row, many epochs
+    </text>
+    <text x="240" y="284" fill="var(--colour-no-text)">
+      gradient descent
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .arrow {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+</style>

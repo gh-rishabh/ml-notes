@@ -1,0 +1,32 @@
+---
+title: MAE and Huber loss
+shortTitle: MAE and Huber
+intro: Two losses that do not let outliers take over.
+---
+
+<OutlierPullDiagram />
+
+A student has a CGPA of 8.1 but a package of **50 LPA**. The model predicts about 8, so the error is 42. Squared, that is 1764. MSE drags the whole line towards this one point.
+
+## Mean absolute error (MAE, L1 loss)
+
+<Formula>L = |y − ŷ|, Cost = (1/n) Σ |y<sub>i</sub> − ŷ<sub>i</sub>|</Formula>
+
+- Easy to understand, and the error has the **same unit** as y
+- **Robust to outliers**: big errors are not squared
+- But it is **not differentiable at 0**. It needs sub-gradients, which take more work
+
+## Huber loss
+
+<Formula>½(y − ŷ)² if |y − ŷ| ≤ δ, else δ|y − ŷ| − ½δ²</Formula>
+
+- For a normal point it acts like **MSE**
+- For an outlier it acts like **MAE**
+- **δ** (delta) is a hyperparameter. It decides which points count as outliers
+- It works best when the data has **many** outliers, such as 25% of it
+
+<RegressionLossExplorer />
+
+<Callout title="Which one?">
+  No outliers: MSE. Outliers: MAE. A mix of normal points and outliers: Huber.
+</Callout>
