@@ -1,0 +1,52 @@
+---
+title: What is regularisation?
+shortTitle: What it is
+intro: Add a penalty for big coefficients, so the model can't bend itself around the noise.
+---
+
+## The idea
+
+**Regularisation** adds a **penalty on large coefficients** to the cost function. It reduces **overfitting**.
+
+<Formula>Cost = MSE + λ × penalty</Formula>
+
+- An overfit model often has **very big** coefficients. It needs them to make sharp bends
+- The penalty makes big coefficients **expensive**
+- So the model keeps them small, and it can't fit the noise
+
+## See it work
+
+This is the same **sample data** as in the overfitting note, with a **degree 9** curve. Without a penalty it passes through every training point.
+
+<PenaltyCurveExplorer />
+
+| λ | Biggest coefficient | Test error |
+| --- | --- | --- |
+| 0 | 512 | 2.0 |
+| 0.001 | 15 | **0.9** |
+| 1 | 0.5 | 2.2 |
+
+The degree is still 9. Only the **size of the coefficients** changed. This example uses Ridge, which is in the next part.
+
+## What λ does
+
+**λ** (lambda) sets how strong the penalty is.
+
+- **λ = 0**: no penalty. It is plain linear regression
+- **λ goes up** ↑: the slopes go **down** ↓. That means **more bias** and **less variance**
+- **λ too big**: almost everything is pushed to 0, so the model **underfits**
+
+## How to choose λ
+
+λ is a **hyperparameter**. You set it before training, like α or the polynomial degree. The model does not learn it from the data.
+
+Choose it with **cross-validation**: try several values and keep the one that does best.
+
+## Two rules
+
+- **Scale the features first.** The penalty only looks at the size of θ. Without scaling, a feature measured in small units gets a different penalty from one in big units
+- **Do not penalise the intercept, θ<sub>0</sub>.** It only moves the line up or down. sklearn already leaves it out
+
+<Callout title="Remember this">
+  Small coefficients make a smooth model. λ decides how much you care about small coefficients compared with a small error.
+</Callout>

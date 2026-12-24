@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "polynomial-regression",
+  "featuredTopicId": "regularisation",
   "subjects": [
     {
       "id": "machine-learning",
@@ -21,6 +21,10 @@
         {
           "id": "polynomial-regression",
           "name": "Polynomial regression"
+        },
+        {
+          "id": "regularisation",
+          "name": "Regularisation"
         },
         {
           "id": "logistic-regression",

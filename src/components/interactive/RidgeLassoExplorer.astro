@@ -1,0 +1,154 @@
+---
+/** The same four coefficients under Ridge and Lasso. Only Lasso brings some of them to exactly 0. */
+import { LECTURE_COEFFICIENTS } from '@/lib/regularisation';
+import RangeSlider from './RangeSlider.astro';
+
+const methods = [
+  { id: 'ridge', name: 'Ridge (L2)' },
+  { id: 'lasso', name: 'Lasso (L1)' },
+];
+---
+
+<ridge-lasso-explorer>
+  <form autocomplete="off">
+    <div class="methods">
+      {methods.map(({ id, name }) => (
+        <section data-method={id}>
+          <h3>{name}</h3>
+          {LECTURE_COEFFICIENTS.map((start, index) => (
+            <div class="row">
+              <span>
+                θ<sub>{index + 1}</sub>
+              </span>
+              <div class="track">
+                <div class:list={['bar', id]} />
+              </div>
+              <strong>{start.toFixed(2)}</strong>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+    <div class="sliders">
+      <RangeSlider id="shrink-penalty" name="Penalty, λ" min={0} max={1.5} step={0.05} value={0} />
+    </div>
+    <p class="result" aria-live="polite">
+      No penalty: plain linear regression
+    </p>
+  </form>
+</ridge-lasso-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { LECTURE_COEFFICIENTS, shrinkWithLasso, shrinkWithRidge } from '@/lib/regularisation';
+
+  const LONGEST_BAR = 0.75;
+
+  class RidgeLassoExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private show(method: string, values: number[]) {
+      this.querySelectorAll(`[data-method="${method}"] .row`).forEach((row, index) => {
+        const value = values[index]!;
+        row.querySelector<HTMLElement>('.bar')!.style.width = `${(value / LONGEST_BAR) * 100}%`;
+        row.querySelector('strong')!.textContent = value === 0 ? '0' : formatNumber(value, 2);
+        row.classList.toggle('dropped', value === 0);
+      });
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#shrink-penalty')!;
+      const penalty = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(penalty, 2);
+
+      const lasso = LECTURE_COEFFICIENTS.map((start) => shrinkWithLasso(start, penalty));
+      this.show(
+        'ridge',
+        LECTURE_COEFFICIENTS.map((start) => shrinkWithRidge(start, penalty)),
+      );
+      this.show('lasso', lasso);
+
+      const dropped = lasso.filter((value) => value === 0).length;
+      const result = this.querySelector('.result')!;
+      if (penalty === 0) result.textContent = 'No penalty: plain linear regression';
+      else if (dropped === 0) result.textContent = 'Both shrink every coefficient';
+      else result.textContent = `Lasso dropped ${dropped} of 4 features. Ridge dropped none`;
+    }
+  }
+
+  customElements.define('ridge-lasso-explorer', RidgeLassoExplorer);
+</script>
+
+<style>
+  ridge-lasso-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px 32px;
+    padding: 20px;
+  }
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: 21px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .row strong {
+    text-align: right;
+  }
+
+  .row.dropped strong {
+    color: var(--colour-no-text);
+  }
+
+  .track {
+    background: var(--colour-paper);
+    outline: var(--line);
+  }
+
+  .bar {
+    height: 24px;
+  }
+
+  .ridge {
+    background: var(--colour-blue);
+  }
+
+  .lasso {
+    background: var(--colour-green);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

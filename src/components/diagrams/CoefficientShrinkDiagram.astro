@@ -1,0 +1,140 @@
+---
+/** The two lecture examples: each coefficient before and after the penalty. */
+const examples = [
+  {
+    name: 'Ridge: all get smaller',
+    pairs: [
+      [0.52, 0.4],
+      [0.48, 0.38],
+      [0.24, 0.14],
+    ],
+  },
+  {
+    name: 'Lasso: one is dropped',
+    pairs: [
+      [0.65, 0.51],
+      [0.72, 0.6],
+      [0.34, 0.14],
+      [0.12, 0],
+    ],
+  },
+];
+const HEIGHT = 225;
+---
+
+<div class="examples">
+  {examples.map(({ name, pairs }) => (
+    <svg
+      viewBox="0 0 480 270"
+      role="img"
+      aria-label={`${name}. ${pairs.map(([before, after], index) => `Coefficient ${index + 1} goes from ${before} to ${after}`).join('. ')}.`}
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <text x="10" y="26" fill="var(--colour-ink)">
+        {name}
+      </text>
+      {pairs.map(([before, after], index) => {
+        const left = 14 + index * 118;
+        const toHeight = (value: number) => value * HEIGHT;
+        return (
+          <>
+            <rect
+              class="before"
+              x={left}
+              y={230 - toHeight(before!)}
+              width="46"
+              height={toHeight(before!)}
+            />
+            <rect
+              class="after"
+              x={left + 50}
+              y={230 - toHeight(after!)}
+              width="46"
+              height={toHeight(after!)}
+            />
+            <text
+              x={left + 23}
+              y={222 - toHeight(before!)}
+              text-anchor="middle"
+              fill="var(--colour-ink-soft)"
+            >
+              {before!.toFixed(2).slice(1)}
+            </text>
+            <text
+              x={left + 73}
+              y={222 - toHeight(after!)}
+              text-anchor="middle"
+              fill={after === 0 ? 'var(--colour-no-text)' : 'var(--colour-yes-text)'}
+            >
+              {after === 0 ? '0' : after!.toFixed(2).slice(1)}
+            </text>
+            <text x={left + 48} y="258" text-anchor="middle" fill="var(--colour-ink)">
+              {`θ`}
+              <tspan dy="5" font-size="17">
+                {index + 1}
+              </tspan>
+            </text>
+          </>
+        );
+      })}
+      <path class="axis" d="M10 230 H474"></path>
+    </svg>
+  ))}
+  <p>
+    <span class="swatch before-key"></span> before
+    <span class="swatch after-key"></span> after the penalty
+  </p>
+</div>
+
+<style>
+  .examples {
+    display: grid;
+    gap: 20px;
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .before {
+    fill: var(--colour-line-strong);
+  }
+
+  .after {
+    fill: var(--colour-green);
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 17px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+  }
+
+  .before-key {
+    background: var(--colour-line-strong);
+  }
+
+  .after-key {
+    margin-left: 14px;
+    background: var(--colour-green);
+  }
+</style>

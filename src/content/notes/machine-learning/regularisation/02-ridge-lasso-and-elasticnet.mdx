@@ -1,0 +1,77 @@
+---
+title: Ridge, Lasso and ElasticNet
+shortTitle: Ridge, Lasso, ElasticNet
+intro: Three ways to write the penalty. One shrinks everything, one can remove features, and one does both.
+---
+
+<CoefficientShrinkDiagram />
+
+## Ridge (L2)
+
+The penalty is the sum of the **squared** coefficients.
+
+<Formula>Cost = MSE + λ Σ θ²</Formula>
+
+- Reduces overfitting
+- Shrinks coefficients **towards 0, but never exactly 0**
+
+Lecture example, where every coefficient gets smaller:
+
+- **Before**: 0.34 + 0.52x<sub>1</sub> + 0.48x<sub>2</sub> + 0.24x<sub>3</sub>
+- **After**: 0.34 + 0.40x<sub>1</sub> + 0.38x<sub>2</sub> + 0.14x<sub>3</sub>
+
+## Lasso (L1)
+
+The penalty is the sum of the **absolute** coefficients.
+
+<Formula>Cost = MSE + λ Σ |θ|</Formula>
+
+- Can push useless coefficients to **exactly 0**
+- So it also does **feature selection**
+
+Lecture example, where x<sub>4</sub> is dropped:
+
+- **Before**: 0.52 + 0.65x<sub>1</sub> + 0.72x<sub>2</sub> + 0.34x<sub>3</sub> + 0.12x<sub>4</sub>
+- **After**: 0.52 + 0.51x<sub>1</sub> + 0.60x<sub>2</sub> + 0.14x<sub>3</sub> + **0**x<sub>4</sub>
+
+## ElasticNet (both)
+
+<Formula>Cost = MSE + λ<sub>1</sub> Σ θ² + λ<sub>2</sub> Σ |θ|</Formula>
+
+- Reduces overfitting **and** selects features
+- Useful when several features are **strongly correlated**. Lasso tends to keep one of them and drop the rest
+
+## Try it
+
+Start from the four Lasso coefficients above and raise λ. This is a simple case, where the features are scaled and not correlated.
+
+<RidgeLassoExplorer />
+
+- **Ridge** divides each coefficient. It gets smaller and smaller, but something is always left
+- **Lasso** takes the same amount off each one. Small coefficients run out first and stop at 0
+
+## Which one to use
+
+| When | Use |
+| --- | --- |
+| Most features are useful | **Ridge** |
+| Many features are useless | **Lasso** |
+| Many features, and some are correlated | **ElasticNet** |
+
+## In code
+
+In sklearn, λ is called **alpha**. It is not the learning rate. The same alpha is not equally strong in Ridge and Lasso, because sklearn writes their costs differently, so tune each one by itself.
+
+```python
+from sklearn.linear_model import ElasticNet, Lasso, Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+ridge = make_pipeline(StandardScaler(), Ridge(alpha=1.0))
+lasso = make_pipeline(StandardScaler(), Lasso(alpha=0.1))
+both = make_pipeline(StandardScaler(), ElasticNet(alpha=0.1, l1_ratio=0.5))
+```
+
+<Callout title="Memory trick">
+  **L**1 = **L**asso = **L**eaves features out. L2 = **R**idge = **R**educes all.
+</Callout>

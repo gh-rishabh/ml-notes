@@ -34,41 +34,61 @@ const dotProduct = (a: number[], b: number[]) =>
   a.reduce((sum, value, index) => sum + value * b[index]!, 0);
 
 /**
- * Least squares fit of β₀ + β₁x + … + βₙxⁿ. Returns the coefficients, lowest power first.
+ * Finds the coefficients that make Σ (target − Σ coefficient × column)² smallest.
  * It uses a QR split of the columns, which stays accurate for high degrees.
  */
-export function fitPolynomial(points: Point[], degree: number): number[] {
-  if (degree >= points.length) throw new Error('The degree must be smaller than the point count.');
-  const columns = Array.from({ length: degree + 1 }, (_, power) =>
-    points.map(({ x }) => x ** power),
-  );
-  const heights = points.map(({ y }) => y);
+function solveLeastSquares(columns: number[][], target: number[]): number[] {
   const unitColumns: number[][] = [];
   const upper: number[][] = [];
-
-  for (const [index, column] of columns.entries()) {
+  for (const column of columns) {
     let rest = [...column];
-    const factors = Array<number>(degree + 1).fill(0);
-    for (const [row, unit] of unitColumns.entries()) {
+    const factors: number[] = [];
+    for (const unit of unitColumns) {
       const amount = dotProduct(unit, rest);
-      factors[row] = amount;
+      factors.push(amount);
       rest = rest.map((value, i) => value - amount * unit[i]!);
     }
     const length = Math.sqrt(dotProduct(rest, rest));
-    factors[index] = length;
+    factors.push(length);
     upper.push(factors);
     unitColumns.push(rest.map((value) => value / length));
   }
 
-  const coefficients = Array<number>(degree + 1).fill(0);
-  for (let row = degree; row >= 0; row -= 1) {
-    let value = dotProduct(unitColumns[row]!, heights);
-    for (let next = row + 1; next <= degree; next += 1) {
+  const coefficients = Array<number>(columns.length).fill(0);
+  for (let row = columns.length - 1; row >= 0; row -= 1) {
+    let value = dotProduct(unitColumns[row]!, target);
+    for (let next = row + 1; next < columns.length; next += 1) {
       value -= upper[next]![row]! * coefficients[next]!;
     }
     coefficients[row] = value / upper[row]![row]!;
   }
   return coefficients;
+}
+
+const powerColumns = (points: Point[], degree: number) =>
+  Array.from({ length: degree + 1 }, (_, power) => points.map(({ x }) => x ** power));
+
+/** Least squares fit of β₀ + β₁x + … + βₙxⁿ. Returns the coefficients, lowest power first. */
+export function fitPolynomial(points: Point[], degree: number): number[] {
+  if (degree >= points.length) throw new Error('The degree must be smaller than the point count.');
+  return solveLeastSquares(
+    powerColumns(points, degree),
+    points.map(({ y }) => y),
+  );
+}
+
+/**
+ * Ridge fit: makes MSE + λ Σ β² smallest, without a penalty on β₀.
+ * Each penalty is added as one extra row that pulls its coefficient towards 0.
+ */
+export function fitRidgePolynomial(points: Point[], degree: number, penalty: number): number[] {
+  if (penalty === 0) return fitPolynomial(points, degree);
+  const pull = Math.sqrt(points.length * penalty);
+  const columns = powerColumns(points, degree).map((column, power) => [
+    ...column,
+    ...Array.from({ length: degree }, (_, row) => (row + 1 === power ? pull : 0)),
+  ]);
+  return solveLeastSquares(columns, [...points.map(({ y }) => y), ...Array(degree).fill(0)]);
 }
 
 export function evaluatePolynomial(coefficients: number[], x: number): number {

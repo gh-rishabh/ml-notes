@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "regularisation",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First regularisation note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Two parts, from the ML algorithms notes: what regularisation and lambda do, then Ridge, Lasso and ElasticNet with the two lecture examples and the memory trick.",
+      "A slider that calms down an overfit degree 9 curve as the penalty grows.",
+      "A slider that shrinks the same four coefficients with Ridge and with Lasso, side by side."
+    ]
+  },
+  {
     "topicId": "polynomial-regression",
     "version": 1,
     "date": "2026-12-24",

@@ -8,6 +8,7 @@ import BackpropNetworkDiagram from './diagrams/BackpropNetworkDiagram.astro';
 import BestFitLineDiagram from './diagrams/BestFitLineDiagram.astro';
 import BiasVarianceDiagram from './diagrams/BiasVarianceDiagram.astro';
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
+import CoefficientShrinkDiagram from './diagrams/CoefficientShrinkDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
 import CostBowlDiagram from './diagrams/CostBowlDiagram.astro';
 import DataSplitDiagram from './diagrams/DataSplitDiagram.astro';
@@ -51,10 +52,12 @@ import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import ModelComplexityExplorer from './interactive/ModelComplexityExplorer.astro';
 import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
+import PenaltyCurveExplorer from './interactive/PenaltyCurveExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
 import PolynomialCurveExplorer from './interactive/PolynomialCurveExplorer.astro';
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
+import RidgeLassoExplorer from './interactive/RidgeLassoExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -76,6 +79,7 @@ export const noteComponents = {
   BiasVarianceDiagram,
   BiologicalNeuronDiagram,
   Callout,
+  CoefficientShrinkDiagram,
   CombinePerceptronsDiagram,
   CostBowlDiagram,
   CostCurveExplorer,
@@ -109,6 +113,7 @@ export const noteComponents = {
   OlsAreasDiagram,
   OlsFitExplorer,
   OutlierPullDiagram,
+  PenaltyCurveExplorer,
   PerceptronCombiner,
   PerceptronDiagram,
   PlacementPredictor,
@@ -118,6 +123,7 @@ export const noteComponents = {
   ProbabilityBandsDiagram,
   RSquaredDiagram,
   RegressionLossExplorer,
+  RidgeLassoExplorer,
   SideBySide,
   SlopeDirectionDiagram,
   StepFunctionGraph,
