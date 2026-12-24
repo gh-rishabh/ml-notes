@@ -1,0 +1,113 @@
+---
+/** As a model gets more complex, bias falls and variance rises. Test error is lowest in the middle. */
+const toX = (complexity: number) => 30 + complexity * 430;
+const toY = (error: number) => 270 - error * 205;
+const bias = (c: number) => 0.95 * Math.exp(-3.4 * c);
+const variance = (c: number) => 0.03 + 0.8 * c ** 2.6;
+const testError = (c: number) => bias(c) + variance(c) + 0.14;
+
+const steps = Array.from({ length: 41 }, (_, index) => index / 40);
+const toPath = (curve: (complexity: number) => number) =>
+  `M${steps.map((c) => `${toX(c).toFixed(1)} ${toY(curve(c)).toFixed(1)}`).join(' L')}`;
+const lowest = steps.reduce((best, c) => (testError(c) < testError(best) ? c : best));
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 345"
+    role="img"
+    aria-label="Error against model complexity. Bias starts high and falls. Variance starts low and rises. Test error is a U shape, and its lowest point in the middle is the best model."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="best-line" d={`M${toX(lowest)} ${toY(testError(lowest))} V270`}></path>
+    <path class="axis" d="M30 14 V270 H470"></path>
+    <path class="bias" d={toPath(bias)}></path>
+    <path class="variance" d={toPath(variance)}></path>
+    <path class="test" d={toPath(testError)}></path>
+    <rect
+      class="best"
+      x={toX(lowest) - 10}
+      y={toY(testError(lowest)) - 10}
+      width="20"
+      height="20"
+    ></rect>
+    <text x="60" y="42" fill="var(--colour-ink)">
+      test error
+    </text>
+    <text
+      x={toX(lowest)}
+      y={toY(testError(lowest)) - 24}
+      text-anchor="middle"
+      fill="var(--colour-yes-text)"
+    >
+      best model
+    </text>
+    <text x="42" y="246" fill="var(--colour-no-text)">
+      variance
+    </text>
+    <text x="466" y="246" text-anchor="end" fill="var(--colour-blue)">
+      bias
+    </text>
+    <text x="30" y="300" fill="var(--colour-ink-soft)">
+      simple
+    </text>
+    <text x="466" y="300" text-anchor="end" fill="var(--colour-ink-soft)">
+      complex
+    </text>
+    <text x="30" y="332" fill="var(--colour-no-text)">
+      underfit
+    </text>
+    <text x="466" y="332" text-anchor="end" fill="var(--colour-no-text)">
+      overfit
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .bias {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+    stroke-dasharray: 12 6;
+  }
+
+  .variance {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 4 5;
+  }
+
+  .test {
+    stroke: var(--colour-ink);
+    stroke-width: 5;
+  }
+
+  .best-line {
+    stroke: var(--colour-line-strong);
+    stroke-width: 3;
+  }
+
+  .best {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+</style>

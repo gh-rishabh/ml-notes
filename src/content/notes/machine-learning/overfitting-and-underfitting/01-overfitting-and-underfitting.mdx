@@ -1,0 +1,48 @@
+---
+title: Overfitting and underfitting
+shortTitle: Overfitting and underfitting
+intro: A good model learns the pattern, not every single point. Then it works on new data too.
+---
+
+<FitComparisonDiagram />
+
+## What they mean
+
+- **Underfitting**: the model is **too simple** to capture the pattern. It does badly on both the training and the test data
+- **Overfitting**: the model learns the training data **too well, noise included**. It does badly on data it has not seen
+- **Just right**: the model learns the pattern and does well on both. We say it **generalises**
+
+## Think of an exam
+
+<TermList>
+  <Term name="Guesses “C” for everything">Bad in practice, bad in the real exam → **underfit**</Term>
+  <Term name="Memorises the practice paper">100% in practice, fails the real exam → **overfit**</Term>
+  <Term name="Understands the concepts">Good in both → **just right**</Term>
+</TermList>
+
+## Split the data first
+
+You can only see overfitting if you keep some data hidden from the model.
+
+<DataSplitDiagram />
+
+- **Training data**: the model learns from it
+- **Validation data**: taken from the training data. Use it to choose the hyperparameters
+- **Test data**: the final check. Use it only **once**
+
+## How to spot them
+
+Compare the training accuracy with the test accuracy.
+
+| Model | Train | Test |
+| --- | --- | --- |
+| Generalised | High (90%) | High (88%) |
+| Overfitting | High (90%) | **Low (50%)** |
+| Underfitting | **Low** | **Low** |
+
+- A **big gap** between train and test means overfitting
+- **Both low** means underfitting
+
+<Callout title="Remember this">
+  Never judge a model by its training score alone. The memorising student also gets 100% in practice.
+</Callout>

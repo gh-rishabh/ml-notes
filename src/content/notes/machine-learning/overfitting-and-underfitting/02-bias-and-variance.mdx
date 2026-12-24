@@ -1,0 +1,64 @@
+---
+title: Bias and variance
+shortTitle: Bias and variance
+intro: Two kinds of error. Bias comes from a model that is too simple, and variance from one that is too sensitive.
+---
+
+<BiasVarianceDiagram />
+
+## What they mean
+
+- **Bias**: error from wrong or **too simple** assumptions. The model misses the pattern, so the training accuracy is low
+- **Variance**: error from being **too sensitive** to small changes in the training data. The model learns the noise, so there is a big gap between train and test accuracy
+
+| Model | Bias | Variance |
+| --- | --- | --- |
+| Generalised | Low | Low |
+| Overfitting | Low | **High** |
+| Underfitting | **High** | Usually low |
+
+<Callout title="A common mistake">
+  Underfitting is **high bias**, not high variance. The model is too simple, so it is bad on both train and test data.
+</Callout>
+
+## The trade-off
+
+Make the model more complex, for example a polynomial of degree 1 up to 15:
+
+- Bias goes **down** ↓
+- Variance goes **up** ↑
+
+You can't get both to zero. Pick the **middle** complexity, with the lowest error on data the model has not seen.
+
+## Try it
+
+This is **sample data**. The curve learns only from the green squares. The pink crosses are test points. The error shown is RMSE.
+
+<ModelComplexityExplorer />
+
+| Degree | Training error | Test error |
+| --- | --- | --- |
+| 1, underfit | 2.2 | 1.9 |
+| 3, just right | 0.9 | **0.8** |
+| 9, overfit | **0.0** | 2.0 |
+
+Degree 9 passes through **every** training point, so its training error is 0. But its test error is the worst of all.
+
+## How to fix them
+
+**Overfitting**
+
+- Get more data
+- Use a simpler model or a lower degree
+- Use regularisation (Ridge, Lasso)
+- Use cross-validation to choose the settings
+
+**Underfitting**
+
+- Add more or better features
+- Use a more complex model or a higher degree
+- Use less regularisation
+
+<Callout title="Remember this">
+  Underfit = high bias = bad on both. Overfit = high variance = good on train, bad on test.
+</Callout>

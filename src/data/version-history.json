@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "overfitting-and-underfitting",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First overfitting and underfitting note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Two parts, from the ML algorithms notes: overfitting and underfitting with the exam example and the data split, then bias and variance with the trade-off and fixes.",
+      "The correction that underfitting means high bias, not high variance.",
+      "A slider that fits curves of degree 1 to 9 to sample points and shows the training and test error."
+    ]
+  },
+  {
     "topicId": "regression-metrics",
     "version": 1,
     "date": "2026-12-24",

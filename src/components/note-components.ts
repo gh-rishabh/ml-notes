@@ -6,11 +6,14 @@ import ArchitectureChangesDiagram from './diagrams/ArchitectureChangesDiagram.as
 import AssumptionChecksDiagram from './diagrams/AssumptionChecksDiagram.astro';
 import BackpropNetworkDiagram from './diagrams/BackpropNetworkDiagram.astro';
 import BestFitLineDiagram from './diagrams/BestFitLineDiagram.astro';
+import BiasVarianceDiagram from './diagrams/BiasVarianceDiagram.astro';
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
 import CostBowlDiagram from './diagrams/CostBowlDiagram.astro';
+import DataSplitDiagram from './diagrams/DataSplitDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
+import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
 import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
 import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
@@ -44,6 +47,7 @@ import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
+import ModelComplexityExplorer from './interactive/ModelComplexityExplorer.astro';
 import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
@@ -66,16 +70,19 @@ export const noteComponents = {
   BarComparison,
   BestFitLineDiagram,
   BestFitLineExplorer,
+  BiasVarianceDiagram,
   BiologicalNeuronDiagram,
   Callout,
   CombinePerceptronsDiagram,
   CostBowlDiagram,
   CostCurveExplorer,
+  DataSplitDiagram,
   DecisionBoundaryExplorer,
   DependencyChainDiagram,
   DescentStepExplorer,
   DimensionsDiagram,
   ErrorMetricsExplorer,
+  FitComparisonDiagram,
   Formula,
   ForwardBackwardDiagram,
   ForwardNetworkDiagram,
@@ -91,6 +98,7 @@ export const noteComponents = {
   LossFamiliesDiagram,
   LossTermExplorer,
   MistakeDistanceDiagram,
+  ModelComplexityExplorer,
   ModelRecipesDiagram,
   MultiLayerNetworkDiagram,
   NumberTiles,

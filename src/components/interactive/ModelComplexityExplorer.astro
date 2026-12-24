@@ -1,0 +1,210 @@
+---
+/** Real curves fitted to ten training points. A higher degree always helps in training, but not on test points. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { TEST_POINTS, TRAINING_POINTS } from '@/lib/polynomial-fit';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale. x runs from −1 to 1, and y from 0 to 11.
+const toX = (x: number) => 250 + x * 215;
+const toY = (y: number) => 262 - y * 23;
+---
+
+<model-complexity-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 310"
+      role="img"
+      aria-label="Ten training points drawn as squares and nine test points drawn as crosses, with a fitted curve. A low degree misses the pattern. Degree 3 follows it. Degree 9 bends sharply to pass through every training point."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="complexity-area">
+          <rect x="22" y="4" width="454" height="258"></rect>
+        </clipPath>
+      </defs>
+      <path class="axis" d="M22 10 V262 H472"></path>
+      <path class="curve" clip-path="url(#complexity-area)"></path>
+      {TRAINING_POINTS.map(({ x, y }) => (
+        <DataPoint x={toX(x)} y={toY(y)} classNumber={1} size={14} />
+      ))}
+      {TEST_POINTS.map(({ x, y }) => (
+        <DataPoint x={toX(x)} y={toY(y)} classNumber={0} size={12} />
+      ))}
+      <DataPoint x={34} y={291} classNumber={1} size={14} />
+      <text x="50" y="299" fill="var(--colour-yes-text)">
+        training point
+      </text>
+      <DataPoint x={274} y={291} classNumber={0} size={12} />
+      <text x="290" y="299" fill="var(--colour-no-text)">
+        test point
+      </text>
+    </svg>
+    <div class="bars">
+      <span>Training error</span>
+      <div class="track">
+        <div class="bar training"></div>
+      </div>
+      <strong data-value="training">2.2</strong>
+      <span>Test error</span>
+      <div class="track">
+        <div class="bar test"></div>
+      </div>
+      <strong data-value="test">1.9</strong>
+    </div>
+    <div class="sliders">
+      <RangeSlider id="complexity-degree" name="Degree of the curve" min={1} max={9} value={1} />
+    </div>
+    <p class="result" data-state="bad" aria-live="polite">
+      Underfit: both errors are high
+    </p>
+  </form>
+</model-complexity-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import {
+    evaluatePolynomial,
+    fitPolynomial,
+    polynomialErrors,
+    TEST_POINTS,
+    TRAINING_POINTS,
+  } from '@/lib/polynomial-fit';
+  import { rootMeanSquaredError } from '@/lib/regression-metrics';
+
+  const toX = (x: number) => 250 + x * 215;
+  const toY = (y: number) => 262 - y * 23;
+  const CURVE_X = Array.from({ length: 121 }, (_, index) => -0.97 + (index * 1.94) / 120);
+  const LONGEST_BAR = 2.4;
+
+  function describeFit(degree: number): { state: string; text: string } {
+    if (degree <= 2) return { state: 'bad', text: 'Underfit: both errors are high' };
+    if (degree === 3) return { state: 'good', text: 'Just right: the lowest test error' };
+    if (degree <= 5) return { state: 'warn', text: 'Starting to overfit: a gap opens up' };
+    return { state: 'bad', text: 'Overfit: low training error, high test error' };
+  }
+
+  class ModelComplexityExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private showError(name: string, error: number) {
+      this.querySelector(`[data-value="${name}"]`)!.textContent = formatNumber(error, 1);
+      this.querySelector<HTMLElement>(`.${name}`)!.style.width = `${(error / LONGEST_BAR) * 100}%`;
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#complexity-degree')!;
+      const degree = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+
+      const coefficients = fitPolynomial(TRAINING_POINTS, degree);
+      const curve = CURVE_X.map(
+        (x) => `${toX(x).toFixed(1)} ${toY(evaluatePolynomial(coefficients, x)).toFixed(1)}`,
+      );
+      this.querySelector('.curve')!.setAttribute('d', `M${curve.join(' L')}`);
+      this.showError(
+        'training',
+        rootMeanSquaredError(polynomialErrors(coefficients, TRAINING_POINTS)),
+      );
+      this.showError('test', rootMeanSquaredError(polynomialErrors(coefficients, TEST_POINTS)));
+
+      const { state, text } = describeFit(degree);
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = state;
+      result.textContent = text;
+    }
+  }
+
+  customElements.define('model-complexity-explorer', ModelComplexityExplorer);
+</script>
+
+<style>
+  model-complexity-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .bars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    padding: 16px 20px;
+    border-top: var(--line);
+    line-height: 1.3;
+  }
+
+  .bars > span {
+    grid-column: 1 / 3;
+    font-weight: 600;
+  }
+
+  .bars > strong {
+    min-width: 40px;
+    font-size: 22px;
+    text-align: right;
+  }
+
+  .track {
+    background: var(--colour-paper);
+    outline: var(--line);
+  }
+
+  .bar {
+    height: 26px;
+  }
+
+  .training {
+    background: var(--colour-green);
+  }
+
+  .test {
+    background: var(--colour-pink-deep);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='warn'] {
+    background: var(--colour-yellow);
+  }
+
+  .result[data-state='bad'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

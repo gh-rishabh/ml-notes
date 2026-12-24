@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "regression-metrics",
+  "featuredTopicId": "overfitting-and-underfitting",
   "subjects": [
     {
       "id": "machine-learning",
@@ -13,6 +13,10 @@
         {
           "id": "regression-metrics",
           "name": "Regression metrics"
+        },
+        {
+          "id": "overfitting-and-underfitting",
+          "name": "Overfitting and underfitting"
         },
         {
           "id": "logistic-regression",

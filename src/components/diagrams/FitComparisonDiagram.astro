@@ -1,0 +1,95 @@
+---
+/** The same points with three models: too simple, just right, and one that chases every point. */
+type Point = [x: number, y: number];
+
+const points: Point[] = [
+  [0.06, 0.14],
+  [0.2, 0.34],
+  [0.32, 0.27],
+  [0.46, 0.52],
+  [0.58, 0.44],
+  [0.71, 0.72],
+  [0.83, 0.64],
+  [0.95, 0.95],
+];
+const panels: { name: string; colour: string; line: Point[] }[] = [
+  {
+    name: 'Underfit',
+    colour: 'no',
+    line: [
+      [0.02, 0.5],
+      [0.98, 0.5],
+    ],
+  },
+  {
+    name: 'Just right',
+    colour: 'yes',
+    line: Array.from({ length: 13 }, (_, i): Point => {
+      const x = 0.02 + i * 0.08;
+      return [x, 0.17 + 0.42 * x + 0.3 * x ** 2];
+    }),
+  },
+  { name: 'Overfit', colour: 'no', line: points },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 200"
+    role="img"
+    aria-label="Three graphs of the same points. Underfit: a flat line misses the rising pattern. Just right: a smooth curve follows the pattern. Overfit: a zig-zag line goes through every point, noise included."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {panels.map(({ name, colour, line }, index) => {
+      const left = 6 + index * 163;
+      const toX = (x: number) => left + x * 140;
+      const toY = (y: number) => 150 - y * 134;
+      return (
+        <>
+          <path class="axis" d={`M${left} 8 V150 H${left + 144}`} />
+          <path
+            class={colour}
+            d={`M${line.map(([x, y]) => `${toX(x).toFixed(1)} ${toY(y).toFixed(1)}`).join(' L')}`}
+          />
+          {points.map(([x, y]) => (
+            <rect x={toX(x) - 5} y={toY(y) - 5} width="10" height="10" fill="var(--colour-ink)" />
+          ))}
+          <text x={left + 72} y="184" text-anchor="middle" fill={`var(--colour-${colour}-text)`}>
+            {name}
+          </text>
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .yes {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+  }
+
+  .no {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+  }
+</style>
