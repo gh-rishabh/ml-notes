@@ -1,0 +1,61 @@
+---
+title: R² and adjusted R²
+shortTitle: R² and adjusted R²
+intro: MSE tells you the size of the error. R² tells you how much better your line is than just guessing the average.
+---
+
+<RSquaredDiagram />
+
+## R², the coefficient of determination
+
+**R²** is the share of the variance in y that the model explains.
+
+<Formula>R² = 1 − SS<sub>res</sub> / SS<sub>total</sub></Formula>
+
+- **SS<sub>res</sub>** = Σ(y − ŷ)², the squared error of **your line**
+- **SS<sub>total</sub>** = Σ(y − ȳ)², the squared error if you always predict the **average**, ȳ
+
+For the five **sample** people:
+
+<Formula>R² = 1 − 224 / 864 ≈ 0.74</Formula>
+
+The line explains about **74%** of the variation in height.
+
+## How to read it
+
+- It is usually between **0 and 1**, and closer to 1 is better
+- **0.85** means the model explains 85% of the variation in y
+- **0** means it is no better than predicting the average
+- **Below 0** means it is worse than predicting the average. This can happen on new data
+
+## The problem with R²
+
+On the training data, R² **never goes down** when you add a feature, even a useless one, such as adding gender to a house price model. So it can make a bad feature look good.
+
+## Adjusted R²
+
+**Adjusted R²** corrects for the number of features. It goes up only if the new feature **really improves** the model.
+
+<Formula>Adjusted R² = 1 − (1 − R²)(N − 1) / (N − P − 1)</Formula>
+
+- **N**: number of data points
+- **P**: number of independent features
+
+An example with **8** houses (sample numbers):
+
+| Features, P | R² | Adjusted R² |
+| --- | --- | --- |
+| 2 (size, bedrooms) | 90% | 86% |
+| 3 (plus a useless one) | 91% ↑ | 84% ↓ |
+
+R² went up, but adjusted R² went **down**. The new feature is not worth keeping.
+
+<AdjustedRSquaredExplorer />
+
+- Add features: the penalty **grows**
+- Add data points: the penalty **shrinks**
+- With at least one feature, adjusted R² is never more than R²
+
+<Callout title="Remember this">
+  Use R² to see how much one model explains. Use adjusted R² to compare models with a different number of features.
+</Callout>

@@ -1,0 +1,131 @@
+---
+/** R² next to adjusted R². More features lower the adjusted one, and more data points bring it back up. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<adjusted-r-squared-explorer>
+  <form autocomplete="off">
+    <div class="bars">
+      <span>R²</span>
+      <div class="track">
+        <div class="bar plain" data-bar="plain"></div>
+      </div>
+      <strong data-value="plain">90%</strong>
+      <span>Adjusted R²</span>
+      <div class="track">
+        <div class="bar adjusted" data-bar="adjusted"></div>
+      </div>
+      <strong data-value="adjusted">86%</strong>
+    </div>
+    <div class="sliders">
+      <RangeSlider id="adjusted-r-squared" name="R² (%)" min={50} max={100} value={90} />
+      <RangeSlider id="adjusted-features" name="Features, P" min={1} max={6} value={2} />
+      <RangeSlider id="adjusted-points" name="Data points, N" min={8} max={100} value={8} />
+    </div>
+    <p class="result" aria-live="polite">
+      The penalty is 4.0 points
+    </p>
+  </form>
+</adjusted-r-squared-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { adjustedRSquared } from '@/lib/regression-metrics';
+
+  class AdjustedRSquaredExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string): number {
+      const slider = this.querySelector<HTMLInputElement>(`#adjusted-${id}`)!;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+      return Number(slider.value);
+    }
+
+    private show(name: string, percent: number) {
+      this.querySelector(`[data-value="${name}"]`)!.textContent = `${formatNumber(percent, 0)}%`;
+      this.querySelector<HTMLElement>(`[data-bar="${name}"]`)!.style.width =
+        `${Math.max(0, percent)}%`;
+    }
+
+    private update() {
+      const plain = this.readSlider('r-squared');
+      const adjusted =
+        100 * adjustedRSquared(plain / 100, this.readSlider('points'), this.readSlider('features'));
+      this.show('plain', plain);
+      this.show('adjusted', adjusted);
+      this.querySelector('.result')!.textContent =
+        `The penalty is ${formatNumber(plain - adjusted, 1)} points` +
+        (adjusted < 0 ? '. Far too many features for this data!' : '');
+    }
+  }
+
+  customElements.define('adjusted-r-squared-explorer', AdjustedRSquaredExplorer);
+</script>
+
+<style>
+  adjusted-r-squared-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .bars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    padding: 20px;
+    line-height: 1.3;
+  }
+
+  .bars > span {
+    grid-column: 1 / 3;
+    font-weight: 600;
+  }
+
+  .bars > .track + strong + span {
+    margin-top: 10px;
+  }
+
+  .bars > strong {
+    min-width: 72px;
+    font-size: 24px;
+    text-align: right;
+  }
+
+  .track {
+    background: var(--colour-paper);
+    outline: var(--line);
+  }
+
+  .bar {
+    height: 32px;
+  }
+
+  .plain {
+    background: var(--colour-blue);
+  }
+
+  .adjusted {
+    background: var(--colour-green);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

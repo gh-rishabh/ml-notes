@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "linear-regression",
+  "featuredTopicId": "regression-metrics",
   "subjects": [
     {
       "id": "machine-learning",
@@ -9,6 +9,10 @@
         {
           "id": "linear-regression",
           "name": "Linear regression"
+        },
+        {
+          "id": "regression-metrics",
+          "name": "Regression metrics"
         },
         {
           "id": "logistic-regression",

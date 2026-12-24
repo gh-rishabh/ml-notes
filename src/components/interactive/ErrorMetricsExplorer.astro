@@ -1,0 +1,149 @@
+---
+/** Five error sizes as bars, with MAE and RMSE as lines across them. Turn one error into an outlier. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<error-metrics-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 300"
+      role="img"
+      aria-label="Five bars show the size of each error. A solid line shows MAE and a dashed line shows RMSE. When the last error grows into an outlier, the RMSE line rises much more than the MAE line."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      {[0, 1, 2, 3, 4].map((index) => (
+        <rect class:list={['bar', { outlier: index === 4 }]} x={50 + index * 62} width="40" />
+      ))}
+      <path class="axis" d="M30 20 V260 H470"></path>
+      <path class="mae"></path>
+      <path class="rmse"></path>
+      <text class="mae-name" x="370" fill="var(--colour-yes-text)">
+        MAE
+      </text>
+      <text class="rmse-name" x="370" fill="var(--colour-blue)">
+        RMSE
+      </text>
+      <text x="42" y="36" fill="var(--colour-ink-soft)">
+        size of error (cm)
+      </text>
+      <text x="50" y="290" fill="var(--colour-ink-soft)">
+        five people
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="metrics-error" name="Last person's error (cm)" min={4} max={40} value={4} />
+    </div>
+    <p class="result" aria-live="polite">
+      MAE 6.4 cm · RMSE 6.7 cm · MSE 44.8 cm²
+    </p>
+  </form>
+</error-metrics-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import {
+    meanAbsoluteError,
+    meanSquaredError,
+    rootMeanSquaredError,
+  } from '@/lib/regression-metrics';
+
+  const FIXED_ERRORS = [4, 8, 8, 8];
+  const BOTTOM = 260;
+  const UNIT = 5.2;
+  const LABEL_GAP = 24;
+
+  class ErrorMetricsExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#metrics-error')!;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+      const errors = [...FIXED_ERRORS, Number(slider.value)];
+      const mae = meanAbsoluteError(errors);
+      const rmse = rootMeanSquaredError(errors);
+
+      this.querySelectorAll('.bar').forEach((bar, index) => {
+        const height = errors[index]! * UNIT;
+        bar.setAttribute('y', String(BOTTOM - height));
+        bar.setAttribute('height', String(height));
+      });
+
+      const maeY = BOTTOM - mae * UNIT;
+      const rmseY = BOTTOM - rmse * UNIT;
+      this.querySelector('.mae')!.setAttribute('d', `M30 ${maeY} H364`);
+      this.querySelector('.rmse')!.setAttribute('d', `M30 ${rmseY} H364`);
+      // The names stay readable when the two lines are close together.
+      const push = Math.max(0, LABEL_GAP - (maeY - rmseY)) / 2;
+      this.querySelector('.mae-name')!.setAttribute('y', String(maeY + 8 + push));
+      this.querySelector('.rmse-name')!.setAttribute('y', String(rmseY + 8 - push));
+
+      this.querySelector('.result')!.textContent =
+        `MAE ${formatNumber(mae, 1)} cm · RMSE ${formatNumber(rmse, 1)} cm · MSE ${formatNumber(meanSquaredError(errors), 1)} cm²`;
+    }
+  }
+
+  customElements.define('error-metrics-explorer', ErrorMetricsExplorer);
+</script>
+
+<style>
+  error-metrics-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .bar {
+    fill: var(--colour-sky);
+  }
+
+  .outlier {
+    fill: var(--colour-pink);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3;
+  }
+
+  .mae {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+  }
+
+  .rmse {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+    stroke-dasharray: 10 6;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

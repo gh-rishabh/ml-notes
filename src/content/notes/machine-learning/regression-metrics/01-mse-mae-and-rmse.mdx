@@ -1,0 +1,72 @@
+---
+title: MSE, MAE and RMSE
+shortTitle: MSE, MAE and RMSE
+intro: Regression metrics measure how close the predicted numbers are to the actual numbers.
+---
+
+<BestFitLineDiagram />
+
+The dashed gaps are the errors, **y − ŷ**. Each metric turns all of them into one number. **Smaller is better.**
+
+## MSE: mean squared error
+
+The **average of the squared errors**.
+
+<Formula>MSE = (1/n) Σ (y − ŷ)²</Formula>
+
+- **Good**: differentiable and convex, so there is one global minimum and it converges fast
+- **Bad**: not robust to outliers, because it squares big errors
+- **Bad**: the unit is squared, such as lakh²
+
+The cost function in linear regression used 1/2m. The metric uses 1/n, without the ½.
+
+## MAE: mean absolute error
+
+The **average of the absolute errors**. Absolute means we ignore the minus sign.
+
+<Formula>MAE = (1/n) Σ |y − ŷ|</Formula>
+
+- **Good**: robust to outliers
+- **Good**: same unit as y
+- **Bad**: not differentiable at 0. It needs a sub-gradient, so optimisation is slower and harder
+
+## RMSE: root mean squared error
+
+The **square root of MSE**.
+
+<Formula>RMSE = √MSE</Formula>
+
+- **Good**: same unit as y, and differentiable
+- **Bad**: not robust to outliers
+
+## Worked example
+
+The five **sample** people from linear regression have the errors 4, −8, 8, −8 and 4 cm.
+
+| Metric | Working | Answer |
+| --- | --- | --- |
+| MSE | 224 / 5 | **44.8 cm²** |
+| MAE | 32 / 5 | **6.4 cm** |
+| RMSE | √44.8 | **≈ 6.7 cm** |
+
+So the predictions are off by about 6 to 7 cm.
+
+## What an outlier does
+
+Make the last error bigger. The line stays the same here, and only the metrics change.
+
+<ErrorMetricsExplorer />
+
+At 40 cm, MAE is about **2 times** bigger, RMSE about **3 times** and MSE about **8 times**.
+
+## Which one to pick
+
+| When | Use |
+| --- | --- |
+| The data has outliers | **MAE** |
+| Training with gradient descent | **MSE** |
+| Reporting the error in real units | **RMSE** or **MAE** |
+
+<Callout title="Remember this">
+  MSE squares, MAE ignores the sign, and RMSE takes the root to bring the real unit back.
+</Callout>

@@ -27,15 +27,18 @@ import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
+import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
+import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
 import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
 import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
+import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
@@ -55,6 +58,7 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  AdjustedRSquaredExplorer,
   ArchitectureChangesDiagram,
   AssumptionChecksDiagram,
   BackpropNetworkDiagram,
@@ -71,6 +75,7 @@ export const noteComponents = {
   DependencyChainDiagram,
   DescentStepExplorer,
   DimensionsDiagram,
+  ErrorMetricsExplorer,
   Formula,
   ForwardBackwardDiagram,
   ForwardNetworkDiagram,
@@ -97,6 +102,7 @@ export const noteComponents = {
   PlacementPredictor,
   PlaneFitDiagram,
   ProbabilityBandsDiagram,
+  RSquaredDiagram,
   RegressionLossExplorer,
   SideBySide,
   SlopeDirectionDiagram,

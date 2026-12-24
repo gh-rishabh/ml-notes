@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "regression-metrics",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First regression metrics note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Two parts, from the ML algorithms notes: MSE, MAE and RMSE, then R² and adjusted R².",
+      "Every metric worked out for the five sample people from the linear regression note.",
+      "A slider that turns one error into an outlier, and one that shows how adjusted R² penalises extra features."
+    ]
+  },
+  {
     "topicId": "linear-regression",
     "version": 4,
     "date": "2026-12-24",
