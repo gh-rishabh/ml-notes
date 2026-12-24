@@ -49,21 +49,25 @@ import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
+import BallTreeExplorer from './interactive/BallTreeExplorer.astro';
 import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
 import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
+import DistanceExplorer from './interactive/DistanceExplorer.astro';
 import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
 import FoldScoresExplorer from './interactive/FoldScoresExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
 import KFoldExplorer from './interactive/KFoldExplorer.astro';
+import KdTreeExplorer from './interactive/KdTreeExplorer.astro';
 import KernelLiftExplorer from './interactive/KernelLiftExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import MarginExplorer from './interactive/MarginExplorer.astro';
 import ModelComplexityExplorer from './interactive/ModelComplexityExplorer.astro';
+import NearestFruitExplorer from './interactive/NearestFruitExplorer.astro';
 import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
 import OutlierLineExplorer from './interactive/OutlierLineExplorer.astro';
 import PassProbabilityExplorer from './interactive/PassProbabilityExplorer.astro';
@@ -93,6 +97,7 @@ export const noteComponents = {
   AucPairsDiagram,
   BackpropNetworkDiagram,
   BackpropTrainingExplorer,
+  BallTreeExplorer,
   BarComparison,
   BestFitLineDiagram,
   BestFitLineExplorer,
@@ -111,6 +116,7 @@ export const noteComponents = {
   DependencyChainDiagram,
   DescentStepExplorer,
   DimensionsDiagram,
+  DistanceExplorer,
   ErrorMetricsExplorer,
   FitComparisonDiagram,
   FoldScoresExplorer,
@@ -121,6 +127,7 @@ export const noteComponents = {
   GradientDescentGraph,
   HousePriceExplorer,
   KFoldExplorer,
+  KdTreeExplorer,
   KernelLiftExplorer,
   KernelShapesDiagram,
   LayerShapesDiagram,
@@ -137,6 +144,7 @@ export const noteComponents = {
   ModelComplexityExplorer,
   ModelRecipesDiagram,
   MultiLayerNetworkDiagram,
+  NearestFruitExplorer,
   NumberTiles,
   OlsAreasDiagram,
   OlsFitExplorer,

@@ -1,0 +1,217 @@
+---
+/** Nine points in nested balls. When a ball's edge is too far from Q, everything inside it is skipped. */
+import { BALL_TREE } from '@/lib/search-trees';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale. One unit is the same length both ways, so the balls stay round.
+const UNIT = 35;
+const toX = (x: number) => 14 + x * UNIT;
+const toY = (y: number) => 372 - y * UNIT;
+const [left, right] = BALL_TREE.children;
+// Each name stands beside its ball, where no other line or point is in the way.
+const names = [
+  { name: 'G5', x: 108, y: 58, anchor: 'middle' },
+  { name: 'G6', x: 339, y: 36, anchor: 'middle' },
+  { name: 'G1', x: 136, y: 118, anchor: 'start' },
+  { name: 'G2', x: 86, y: 232, anchor: 'end' },
+  { name: 'G3', x: 380, y: 120, anchor: 'start' },
+  { name: 'G4', x: 304, y: 262, anchor: 'end' },
+] as const;
+const balls = [left!, right!, ...left!.children, ...right!.children];
+---
+
+<ball-tree-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 312"
+      role="img"
+      aria-label="Nine numbered points. Small balls G1, G2, G3 and G4 hold two or three points each. The big ball G5 holds G1 and G2, and the big ball G6 holds G3 and G4. Balls that the search skips are drawn with a dashed grey line."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      {balls.map(({ name, centre, radius, children }) => (
+        <circle
+          class:list={['ball', { big: children.length > 0 }]}
+          data-ball={name}
+          cx={toX(centre.x)}
+          cy={toY(centre.y)}
+          r={radius * UNIT + (children.length > 0 ? 10 : 12)}
+        />
+      ))}
+      <path class="link"></path>
+      {BALL_TREE.points.map(({ number, x, y }) => (
+        <>
+          <rect
+            class="point"
+            data-point={number}
+            x={toX(x) - 13}
+            y={toY(y) - 13}
+            width="26"
+            height="26"
+          />
+          <text x={toX(x)} y={toY(y) + 8} text-anchor="middle" fill="var(--colour-ink)">
+            {number}
+          </text>
+        </>
+      ))}
+      <path class="target" d="M0 -14 L14 0 L0 14 L-14 0Z"></path>
+      {names.map(({ name, x, y, anchor }) => (
+        <text x={x} y={y} text-anchor={anchor} fill="var(--colour-ink-soft)">
+          {name}
+        </text>
+      ))}
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="ball-x" name="Q across" min={0.5} max={11.5} step={0.5} value={2} />
+      <RangeSlider id="ball-y" name="Q up" min={2} max={9} step={0.5} value={6.5} />
+    </div>
+    <p class="result" aria-live="polite">
+      Nearest is point 1. Checked 2 of 9. Skipped G2 and G6
+    </p>
+  </form>
+</ball-tree-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { BALL_TREE, searchBallTree, type Ball } from '@/lib/search-trees';
+
+  const UNIT = 35;
+  const toX = (x: number) => 14 + x * UNIT;
+  const toY = (y: number) => 372 - y * UNIT;
+
+  /** A skipped ball also skips every ball inside it. */
+  function listSkipped(ball: Ball, skipped: string[], isInside = false): string[] {
+    const isSkipped = isInside || skipped.includes(ball.name);
+    return [
+      ...(isSkipped ? [ball.name] : []),
+      ...ball.children.flatMap((child) => listSkipped(child, skipped, isSkipped)),
+    ];
+  }
+
+  class BallTreeExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string): number {
+      const slider = this.querySelector<HTMLInputElement>(`#ball-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, 1);
+      return value;
+    }
+
+    private update() {
+      const target = { x: this.readSlider('x'), y: this.readSlider('y') };
+      const { nearest, checked, skipped } = searchBallTree(BALL_TREE, target);
+      const checkedNumbers = checked.map((point) => point.number);
+      const allSkipped = listSkipped(BALL_TREE, skipped);
+
+      this.querySelectorAll<SVGElement>('.ball').forEach((ball) => {
+        ball.dataset.state = allSkipped.includes(ball.dataset.ball!) ? 'skipped' : 'open';
+      });
+      this.querySelectorAll<SVGElement>('.point').forEach((shape) => {
+        const number = Number(shape.dataset.point);
+        if (number === nearest.number) shape.dataset.state = 'nearest';
+        else shape.dataset.state = checkedNumbers.includes(number) ? 'checked' : 'skipped';
+      });
+      this.querySelector('.target')!.setAttribute(
+        'transform',
+        `translate(${toX(target.x)} ${toY(target.y)})`,
+      );
+      this.querySelector('.link')!.setAttribute(
+        'd',
+        `M${toX(target.x)} ${toY(target.y)} L${toX(nearest.x)} ${toY(nearest.y)}`,
+      );
+      const names = [...skipped].sort().join(' and ');
+      this.querySelector('.result')!.textContent =
+        `Nearest is point ${nearest.number}. Checked ${checked.length} of 9. Skipped ${names || 'nothing'}`;
+    }
+  }
+
+  customElements.define('ball-tree-explorer', BallTreeExplorer);
+</script>
+
+<style>
+  ball-tree-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .ball {
+    fill: var(--colour-mint-pale);
+    fill-opacity: 0.7;
+    stroke: var(--colour-green);
+    stroke-width: 3;
+  }
+
+  .ball.big {
+    fill: none;
+    stroke-width: 4;
+  }
+
+  .ball[data-state='skipped'] {
+    fill: none;
+    stroke: var(--colour-line-strong);
+    stroke-dasharray: 9 7;
+  }
+
+  .link {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .point {
+    fill: var(--colour-surface);
+    stroke: var(--colour-line-strong);
+    stroke-width: 2.5;
+  }
+
+  .point[data-state='checked'] {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+  }
+
+  .point[data-state='nearest'] {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  .target {
+    fill: var(--colour-pink-deep);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+</style>

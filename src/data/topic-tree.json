@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "svm",
+  "featuredTopicId": "knn",
   "subjects": [
     {
       "id": "machine-learning",
@@ -44,12 +44,12 @@
         },
         {
           "id": "knn",
-          "name": "KNN",
-          "isNext": true
+          "name": "KNN"
         },
         {
           "id": "decision-trees",
-          "name": "Decision trees"
+          "name": "Decision trees",
+          "isNext": true
         }
       ]
     },

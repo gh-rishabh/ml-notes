@@ -1,0 +1,159 @@
+---
+/** A new fruit among apples and oranges. Its K nearest fruits vote on what it is. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { FRUITS } from '@/lib/knn';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (weight: number) => 40 + weight * 43;
+const toY = (size: number) => 352 - (size - 1) * 41;
+---
+
+<nearest-fruit-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 424"
+      role="img"
+      aria-label="Weight across and size upwards. Apples are squares on the upper left and oranges are crosses on the lower right. The new fruit is a yellow diamond, with lines to its K nearest fruits."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d="M40 14 V352 H472"></path>
+      <path class="links"></path>
+      {FRUITS.map(({ x, y, kind }) => (
+        <DataPoint x={toX(x)} y={toY(y)} classNumber={kind === 'apple' ? 1 : 0} size={15} />
+      ))}
+      <path class="new-fruit" d="M0 -14 L14 0 L0 14 L-14 0Z"></path>
+      <text x="52" y="34" fill="var(--colour-ink-soft)">
+        size
+      </text>
+      <text x="466" y="380" text-anchor="end" fill="var(--colour-ink-soft)">
+        weight
+      </text>
+      <DataPoint x={50} y={404} classNumber={1} size={15} />
+      <text x="66" y="412" fill="var(--colour-yes-text)">
+        apple
+      </text>
+      <DataPoint x={156} y={404} classNumber={0} size={15} />
+      <text x="172" y="412" fill="var(--colour-no-text)">
+        orange
+      </text>
+      <path class="new-fruit" d="M282 391 l13 13 l-13 13 l-13 -13Z"></path>
+      <text x="304" y="412" fill="var(--colour-ink-soft)">
+        new fruit
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="fruit-k" name="K" min={1} max={15} step={2} value={5} />
+      <RangeSlider
+        id="fruit-weight"
+        name="New fruit's weight"
+        min={1}
+        max={9}
+        step={0.5}
+        value={5}
+      />
+      <RangeSlider id="fruit-size" name="New fruit's size" min={2} max={8.5} step={0.5} value={5} />
+    </div>
+    <p class="result" aria-live="polite">
+      3 apples, 2 oranges → apple
+    </p>
+  </form>
+</nearest-fruit-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { countVotes, findNearest, FRUITS } from '@/lib/knn';
+
+  const toX = (weight: number) => 40 + weight * 43;
+  const toY = (size: number) => 352 - (size - 1) * 41;
+  const countOf = (count: number, name: string) => `${count} ${name}${count === 1 ? '' : 's'}`;
+
+  class NearestFruitExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string, decimals: number): number {
+      const slider = this.querySelector<HTMLInputElement>(`#fruit-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, decimals);
+      return value;
+    }
+
+    private update() {
+      const k = this.readSlider('k', 0);
+      const fruit = { x: this.readSlider('weight', 1), y: this.readSlider('size', 1) };
+      const [x, y] = [toX(fruit.x), toY(fruit.y)];
+
+      this.querySelector('.new-fruit')!.setAttribute('transform', `translate(${x} ${y})`);
+      this.querySelector('.links')!.setAttribute(
+        'd',
+        findNearest(FRUITS, fruit, k)
+          .map((near) => `M${x} ${y} L${toX(near.x)} ${toY(near.y)}`)
+          .join(' '),
+      );
+
+      const { apples, oranges } = countVotes(fruit, k);
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.answer = apples > oranges ? 'apple' : 'orange';
+      result.textContent = `${countOf(apples, 'apple')}, ${countOf(oranges, 'orange')} → ${result.dataset.answer}`;
+    }
+  }
+
+  customElements.define('nearest-fruit-explorer', NearestFruitExplorer);
+</script>
+
+<style>
+  nearest-fruit-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .links {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 3;
+  }
+
+  .new-fruit {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .result[data-answer='orange'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

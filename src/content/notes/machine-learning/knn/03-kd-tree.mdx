@@ -1,0 +1,63 @@
+---
+title: KD tree
+shortTitle: KD tree
+intro: Plain KNN checks every point. A KD tree cuts the space into boxes, so most points can be skipped.
+---
+
+<KdTreeExplorer />
+
+## The problem
+
+**Brute force** KNN compares the new point with all **n** points. That is **O(n)** for every prediction. With a million rows, it is a million distances each time.
+
+The fix is to put the data in a **binary tree** first. Then a search takes about **O(log n)**.
+
+## What it is
+
+A **KD tree** (k-dimensional tree) splits the space again and again at the **median**. It takes the features in turn: f1, then f2, then f1…
+
+## Build it
+
+The lecture points are (7,2), (5,4), (9,6), (2,3), (4,7) and (8,1).
+
+**Split 1, on f1.** Sort the f1 values: 2, 4, **5, 7**, 8, 9. The median is (5 + 7) / 2 = **6**. Split at **(7,2)**, the first point at or above the median. This is the **root**.
+
+**Split 2, on f2.**
+
+- Left side: (2,3), (5,4), (4,7) → split at **(5,4)**
+- Right side: (8,1), (9,6) → split at **(9,6)**
+
+<Callout title="A common mistake">
+  (5 + 7) / 2 is **6**, not 6.5. The split point is still (7,2).
+</Callout>
+
+## Search it
+
+Find the nearest point to **Q = (3, 6)**.
+
+**Go down the tree:**
+
+1. At (7,2): 3 is less than 7 → go **left**
+2. At (5,4): 6 is more than 4 → go **right**
+3. Reach the leaf **(4,7)**. Its distance is **1.41**, the best so far
+
+**Then go back up.** This is called **backtracking**:
+
+| Point | Distance | To its line | Other side |
+| --- | --- | --- | --- |
+| (5,4) | 2.83 | 2 | **Skip** |
+| (7,2) | 5.66 | 4 | **Skip** |
+
+Both points are further than 1.41, and so are both lines. Nothing on the other side can be closer, so we skip (2,3) and the whole right side.
+
+The answer is **(4,7)**, after **3** distances instead of 6.
+
+## The backtracking rule
+
+Check the other side of a line only if the line is **closer than the best distance so far**.
+
+Move Q to (8, 5) at the top. Now Q is close to a line, so the search has to check **all 6** points. The tree saves the most time when there are many points and few features.
+
+<Callout title="Remember this">
+  Go down to a quick guess. Go back up, and cross a line only if something closer could be hiding behind it.
+</Callout>

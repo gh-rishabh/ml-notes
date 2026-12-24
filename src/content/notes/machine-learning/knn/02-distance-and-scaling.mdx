@@ -1,0 +1,95 @@
+---
+title: Distance and scaling
+shortTitle: Distance and scaling
+intro: KNN needs to know what "near" means. There are two common ways to measure it.
+---
+
+<DistanceExplorer />
+
+## Euclidean distance
+
+The **straight-line** distance, like a **bird** flying.
+
+<Formula>√[ (x<sub>2</sub> − x<sub>1</sub>)² + (y<sub>2</sub> − y<sub>1</sub>)² ]</Formula>
+
+From A (1, 2) to B (4, 6):
+
+<Formula>√(3² + 4²) = √25 = 5</Formula>
+
+## Manhattan distance
+
+The distance **along the grid**, like a **taxi** following the streets.
+
+<Formula>|x<sub>2</sub> − x<sub>1</sub>| + |y<sub>2</sub> − y<sub>1</sub>|</Formula>
+
+From A (1, 2) to B (4, 6):
+
+<Formula>3 + 4 = 7</Formula>
+
+The taxi is never shorter than the bird. They are equal only when you move straight across or straight up.
+
+## Which one to use
+
+| Distance | Use it for |
+| --- | --- |
+| **Euclidean** | The default, with continuous features |
+| **Manhattan** | Grid-like movement, many features, or outliers |
+
+Euclidean **squares** each gap, so one big gap takes over. Manhattan only adds them, so it is calmer with outliers.
+
+## Scale the features first
+
+KNN is based on distance, so a feature with **big numbers** drowns out the others. Here is **sample data** with age and salary:
+
+| Person | Age | Salary (₹) |
+| --- | --- | --- |
+| New | 25 | 50,000 |
+| Asha | 60 | 50,500 |
+| Ravi | 26 | 52,000 |
+
+Who is more like the new person? **Ravi**, of course. But look at the distances:
+
+**Without scaling**
+
+<BarComparison
+  bars={[
+    { name: 'Asha', value: 501 },
+    { name: 'Ravi', value: 2000 },
+  ]}
+/>
+
+KNN picks **Asha**, who is 35 years older. The salary gap is so big that age does not count.
+
+**With scaling**, where ages from 20 to 60 and salaries from 20,000 to 1,00,000 both become 0 to 1:
+
+<BarComparison
+  bars={[
+    { name: 'Asha', value: 0.88 },
+    { name: 'Ravi', value: 0.04 },
+  ]}
+/>
+
+Now KNN picks **Ravi**.
+
+Useless features are a problem too. KNN counts every feature in the distance, so **remove the ones that do not matter**.
+
+## In code
+
+```python
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import MinMaxScaler
+
+model = make_pipeline(
+    MinMaxScaler(),
+    KNeighborsClassifier(n_neighbors=5, metric='euclidean'),
+)
+model.fit(X_train, y_train)
+model.predict(X_new)
+```
+
+For regression, use `KNeighborsRegressor`. For the taxi distance, use `metric='manhattan'`.
+
+<Callout title="Remember this">
+  Bird: Euclidean. Taxi: Manhattan. And always scale first, or the biggest numbers win.
+</Callout>

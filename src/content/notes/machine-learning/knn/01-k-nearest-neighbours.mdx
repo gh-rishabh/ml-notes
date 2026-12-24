@@ -1,0 +1,70 @@
+---
+title: K-Nearest Neighbours (KNN)
+shortTitle: KNN
+intro: To guess what something is, look at the K most similar things you already know.
+---
+
+<NearestFruitExplorer />
+
+## What it is
+
+**KNN** is a **supervised learning** algorithm for **classification and regression**. It predicts a new point from the **K closest training points**.
+
+- **Non-parametric**: it does not learn weights like θ
+- **Lazy learner**: there is no real training step. It only stores the data and does all the work when you ask for a prediction
+
+## The steps
+
+1. Choose **K**, a hyperparameter: 1, 3, 5…
+2. Calculate the **distance** from the new point to every training point
+3. Pick the **K nearest** points
+4. **Classification**: take a majority vote. **Regression**: take the average
+
+## Classification: the fruit stall
+
+A fruit stall sorts apples and oranges by weight and size. A new fruit arrives. The fruits here are **sample data**, with both features scaled from 0 to 10.
+
+With **K = 5**, the 5 nearest fruits are 3 apples and 2 oranges, so it is an **apple**.
+
+Now change K at the top, and keep the fruit in the same place:
+
+| K | Votes | Answer |
+| --- | --- | --- |
+| 1 | 0 apples, 1 orange | Orange |
+| 3 | 1 apple, 2 oranges | Orange |
+| 5 | 3 apples, 2 oranges | **Apple** |
+
+The answer depends on K.
+
+## Regression: a house price
+
+Predict a price with K = 5. The 5 most similar houses sold for 50, 55, 60, 52 and 58 lakh rupees.
+
+<Formula>(50 + 55 + 60 + 52 + 58) / 5 = ₹55 lakh</Formula>
+
+**Outliers** can pull the average. Say the last house sold for 158 instead of 58:
+
+<BarComparison
+  bars={[
+    { name: 'Average', value: 75 },
+    { name: 'Median', value: 55 },
+  ]}
+/>
+
+The average jumps to 75, but the **median** stays at 55. Use the median when there are outliers.
+
+## Choosing K
+
+| K | What happens | Risk |
+| --- | --- | --- |
+| **Small**, like 1 | Follows single noisy points | **Overfit** |
+| **Big**, like 50 | Asks points that are far away | **Underfit** |
+
+Try a clear orange at the top: weight 8, size 4. With K = 5 it is an orange. With K = 15 it becomes an **apple**, only because there are more apples at the stall.
+
+- Choose K with **cross-validation**
+- With **two classes**, use an **odd** K (3, 5, 7) so there are no ties
+
+<Callout title="Remember this">
+  KNN asks the neighbours. Ask too few and one strange neighbour decides. Ask too many and you hear from the whole city.
+</Callout>

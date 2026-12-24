@@ -1,0 +1,69 @@
+---
+title: Ball tree
+shortTitle: Ball tree
+intro: Group nearby points into balls. If a whole ball is too far away, skip everything inside it.
+---
+
+<BallTreeExplorer />
+
+## What it is
+
+A **ball tree** is a binary tree that groups nearby points into **nested balls**. Each ball has a **centre** and a **radius**.
+
+If the edge of a ball is **further than the best distance so far**, every point inside it is **skipped**.
+
+## Think of shops
+
+You want the nearest open shop. The closest one in your own area is **500 m** away. You do not check a district whose nearest edge is **4 km** away. Every shop in it must be further.
+
+## The example
+
+Nine **sample** points, in balls inside balls:
+
+| Big ball | Small ball | Points |
+| --- | --- | --- |
+| **G5** | G1 | 1, 2 |
+| **G5** | G2 | 3, 4 |
+| **G6** | G3 | 5, 6, 7 |
+| **G6** | G4 | 8, 9 |
+
+A new point Q is near 1 and 2:
+
+1. **G5** is closer than G6, so go into G5
+2. **G1** is closer than G2, so check points 1 and 2. Point 1 is the best so far
+3. The edge of **G2** is further than that → skip 3 and 4
+4. The edge of **G6** is further too → skip 5, 6, 7, 8 and 9 at once
+
+Only **2 of 9** points were checked. Move Q at the top and watch which balls turn grey.
+
+## Which search to use
+
+| Method | Search time | Best for |
+| --- | --- | --- |
+| **Brute force** | O(n) | Small data |
+| **KD tree** | About O(log n) | Few features |
+| **Ball tree** | About O(log n) | More features |
+
+All three give the **same answer**. Only the speed changes.
+
+O(log n) is the good case. With **very many features**, all points are almost equally far away, so nothing can be skipped and even the trees get slow.
+
+In sklearn, `KNeighborsClassifier` picks one for you with `algorithm='auto'`. You can also ask for `'kd_tree'`, `'ball_tree'` or `'brute'`.
+
+## KNN: good and bad
+
+**Good**
+
+- Simple, with no training step
+- Works for classification and regression
+- Handles boundaries that are not straight
+
+**Bad**
+
+- Slow predictions on big data
+- Needs feature scaling
+- Sensitive to outliers and useless features
+
+<Callout title="Remember this">
+  KD tree cuts the space with lines. Ball tree wraps the points in balls. Both ask the same thing: can I skip this whole group?
+</Callout>

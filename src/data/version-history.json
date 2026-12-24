@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "knn",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First KNN note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Four parts, from the ML algorithms notes: how KNN works, distance and scaling, the KD tree, and the ball tree.",
+      "A fruit stall where you move a new fruit and change K, and a city grid that compares the bird and the taxi.",
+      "The lecture's KD tree and a ball tree that show which points a search checks and which it skips."
+    ]
+  },
+  {
     "topicId": "svm",
     "version": 1,
     "date": "2026-12-24",

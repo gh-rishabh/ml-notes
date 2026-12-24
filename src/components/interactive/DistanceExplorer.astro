@@ -1,0 +1,187 @@
+---
+/** Two points on a city grid. The bird flies straight (Euclidean) and the taxi follows streets (Manhattan). */
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (x: number) => 40 + x * 58;
+const toY = (y: number) => 432 - y * 58;
+const lines = [0, 1, 2, 3, 4, 5, 6, 7];
+---
+
+<distance-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 446"
+      role="img"
+      aria-label="A grid with a fixed point A at 1, 2 and a point B you can move. A solid line joins them directly. A dashed path goes across and then up along the grid."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path
+        class="grid"
+        d={lines
+          .map((i) => `M${toX(i)} ${toY(0)} V${toY(7)} M${toX(0)} ${toY(i)} H${toX(7)}`)
+          .join(' ')}
+      ></path>
+      <path class="taxi"></path>
+      <path class="bird"></path>
+      <rect class="point" x={toX(1) - 9} y={toY(2) - 9} width="18" height="18"></rect>
+      <rect class="point b" width="18" height="18"></rect>
+      <text
+        class="name"
+        x={toX(1) - 14}
+        y={toY(2) + 34}
+        text-anchor="middle"
+        fill="var(--colour-ink)"
+      >
+        A
+      </text>
+      <text class="name b-name" text-anchor="middle" fill="var(--colour-ink)">
+        B
+      </text>
+    </svg>
+    <dl>
+      <dt>
+        <span class="key bird-key"></span>Euclidean, the bird
+      </dt>
+      <dd data-value="euclidean">5</dd>
+      <dt>
+        <span class="key taxi-key"></span>Manhattan, the taxi
+      </dt>
+      <dd data-value="manhattan">7</dd>
+    </dl>
+    <div class="sliders">
+      <RangeSlider id="distance-x" name="B across" min={0} max={7} value={4} />
+      <RangeSlider id="distance-y" name="B up" min={0} max={7} value={6} />
+    </div>
+  </form>
+</distance-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { euclideanDistance, manhattanDistance } from '@/lib/knn';
+
+  const A = { x: 1, y: 2 };
+  const toX = (x: number) => 40 + x * 58;
+  const toY = (y: number) => 432 - y * 58;
+
+  class DistanceExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string): number {
+      const slider = this.querySelector<HTMLInputElement>(`#distance-${id}`)!;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+      return Number(slider.value);
+    }
+
+    private update() {
+      const b = { x: this.readSlider('x'), y: this.readSlider('y') };
+      const start = `M${toX(A.x)} ${toY(A.y)}`;
+      this.querySelector('.bird')!.setAttribute('d', `${start} L${toX(b.x)} ${toY(b.y)}`);
+      this.querySelector('.taxi')!.setAttribute('d', `${start} H${toX(b.x)} V${toY(b.y)}`);
+      const point = this.querySelector('.b')!;
+      point.setAttribute('x', String(toX(b.x) - 9));
+      point.setAttribute('y', String(toY(b.y) - 9));
+      const name = this.querySelector('.b-name')!;
+      name.setAttribute('x', String(toX(b.x) + (b.x === 7 ? -24 : 24)));
+      name.setAttribute('y', String(toY(b.y) + (b.y === 7 ? 28 : -10)));
+
+      const straight = euclideanDistance(A, b);
+      this.querySelector('[data-value="euclidean"]')!.textContent = formatNumber(
+        straight,
+        Number.isInteger(straight) ? 0 : 2,
+      );
+      this.querySelector('[data-value="manhattan"]')!.textContent = String(manhattanDistance(A, b));
+    }
+  }
+
+  customElements.define('distance-explorer', DistanceExplorer);
+</script>
+
+<style>
+  distance-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .grid {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .bird {
+    stroke: var(--colour-green);
+    stroke-width: 6;
+  }
+
+  .taxi {
+    stroke: var(--colour-blue);
+    stroke-width: 6;
+    stroke-dasharray: 12 7;
+  }
+
+  .point {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .name {
+    stroke: var(--colour-surface);
+    stroke-width: 7;
+    paint-order: stroke;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 16px 20px;
+    border-top: var(--line);
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .key {
+    flex: none;
+    width: 28px;
+    border-top: 5px solid var(--colour-green);
+  }
+
+  .taxi-key {
+    border-top: 5px dashed var(--colour-blue);
+  }
+</style>
