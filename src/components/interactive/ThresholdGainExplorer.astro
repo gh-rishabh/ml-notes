@@ -1,0 +1,171 @@
+---
+/** Seven sorted numbers. Every threshold is tried, and the bars show how much each one gains. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { informationGain, NUMBER_ROWS, splitNumbers } from '@/lib/decision-tree';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (value: number) => 24 + ((value - 1.5) / 9.8) * 436;
+const thresholds = NUMBER_ROWS.slice(0, -1).map((row) => row.value);
+---
+
+<threshold-gain-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 300"
+      role="img"
+      aria-label="Seven numbers on a line, squares for yes and crosses for no, with an upright line at the chosen threshold. Below, six bars show the information gain of each threshold. The tallest bar is 3.6."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+      text-anchor="middle"
+    >
+      <rect class="left-side" x="14" y="12" height="54"></rect>
+      <path class="axis" d="M14 66 H470"></path>
+      {NUMBER_ROWS.map(({ value, isYes }) => (
+        <DataPoint x={toX(value)} y={40} classNumber={isYes ? 1 : 0} size={14} />
+      ))}
+      <path class="cut"></path>
+      <text x="14" y="108" text-anchor="start" fill="var(--colour-ink-soft)">
+        gain of each threshold
+      </text>
+      {thresholds.map((value, index) => {
+        const height = informationGain(splitNumbers(value)) * 390;
+        return (
+          <>
+            <rect class="bar" x={18 + index * 76} y={252 - height} width="62" height={height} />
+            <text x={49 + index * 76} y="282" fill="var(--colour-ink)">
+              {value}
+            </text>
+          </>
+        );
+      })}
+      <path class="axis" d="M14 252 H470"></path>
+    </svg>
+    <dl>
+      <dt>Left, at or below</dt>
+      <dd data-value="left">2 yes, 0 no</dd>
+      <dt>Right, above</dt>
+      <dd data-value="right">2 yes, 3 no</dd>
+    </dl>
+    <div class="sliders">
+      <RangeSlider id="gain-threshold" name="Threshold" min={0} max={5} value={0} />
+    </div>
+    <p class="result" aria-live="polite">
+      Gain 0.13
+    </p>
+  </form>
+</threshold-gain-explorer>
+
+<script>
+  import { informationGain, NUMBER_ROWS, splitNumbers, type Group } from '@/lib/decision-tree';
+  import { formatNumber } from '@/lib/format';
+
+  const toX = (value: number) => 24 + ((value - 1.5) / 9.8) * 436;
+  const THRESHOLDS = NUMBER_ROWS.slice(0, -1).map((row) => row.value);
+  const gains = THRESHOLDS.map((value) => informationGain(splitNumbers(value)));
+  const describe = ({ yes, no }: Group) => `${yes} yes, ${no} no`;
+
+  class ThresholdGainExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#gain-threshold')!;
+      const index = Number(slider.value);
+      const threshold = THRESHOLDS[index]!;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = `≤ ${threshold}`;
+      slider.setAttribute('aria-valuetext', `at most ${threshold}`);
+
+      // The line is drawn halfway to the next number, so it does not cover a point.
+      const x = toX((threshold + NUMBER_ROWS[index + 1]!.value) / 2);
+      this.querySelector('.cut')!.setAttribute('d', `M${x} 6 V72`);
+      this.querySelector('.left-side')!.setAttribute('width', String(x - 14));
+      this.querySelectorAll('.bar').forEach((bar, position) => {
+        bar.classList.toggle('is-chosen', position === index);
+      });
+
+      const [left, right] = splitNumbers(threshold);
+      this.querySelector('[data-value="left"]')!.textContent = describe(left);
+      this.querySelector('[data-value="right"]')!.textContent = describe(right);
+      const isBest = gains[index] === Math.max(...gains);
+      this.querySelector('.result')!.textContent =
+        `Gain ${formatNumber(gains[index]!, 2)}${isBest ? '. The best threshold!' : ''}`;
+    }
+  }
+
+  customElements.define('threshold-gain-explorer', ThresholdGainExplorer);
+</script>
+
+<style>
+  threshold-gain-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .left-side {
+    fill: var(--colour-sky);
+    fill-opacity: 0.5;
+  }
+
+  .cut {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .bar {
+    fill: var(--colour-line-strong);
+  }
+
+  .bar.is-chosen {
+    fill: var(--colour-blue);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 16px 20px;
+    border-top: var(--line);
+    line-height: 1.4;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+</style>

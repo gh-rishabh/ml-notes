@@ -1,0 +1,108 @@
+---
+title: Regression trees and pruning
+shortTitle: Regression and pruning
+intro: A tree can predict a number too. And every tree needs a limit, or it learns the noise.
+---
+
+<SalarySplitExplorer />
+
+## Decision tree regressor
+
+A **regression tree** predicts a **number**. Two things change:
+
+- It picks the split with the highest **variance reduction**
+- Each leaf predicts the **average** of its values
+
+<Formula>Variance = (1/n) Σ (y − ȳ)²</Formula>
+
+<Formula>Reduction = Var(parent) − Σ w<sub>i</sub> × Var(child<sub>i</sub>)</Formula>
+
+**w<sub>i</sub>** is the share of rows in that child.
+
+## The lecture example
+
+| Experience | Salary |
+| --- | --- |
+| 2 years | 40K |
+| 2.5 years | 42K |
+| 3 years | 52K |
+| 4 years | 60K |
+| 4.5 years | 56K |
+
+The average is **50K** and the variance is **60.8**.
+
+**Split at ≤ 2.** Left: [40], variance 0. Right: [42, 52, 60, 56], variance 44.75.
+
+<Formula>60.8 − (1/5 × 0 + 4/5 × 44.75) = 25.0</Formula>
+
+**Split at ≤ 2.5.** Left: [40, 42], variance 1. Right: [52, 60, 56], variance 10.67.
+
+<Formula>60.8 − (2/5 × 1 + 3/5 × 10.67) = 54.0</Formula>
+
+| Split | Reduction |
+| --- | --- |
+| ≤ 2 | 25.0 |
+| **≤ 2.5** | **54.0** |
+| ≤ 3 | 42.7 |
+| ≤ 4 | 9.0 |
+
+**≤ 2.5** wins. The leaves predict **41K** and **56K**.
+
+<Callout title="A common mistake">
+  Each child uses its **own** average, not the average of the parent. With the parent's 50 the results come out wrong.
+</Callout>
+
+## Classifier and regressor
+
+<SideBySide
+  left="Classifier"
+  right="Regressor"
+  rows={[
+    { name: 'Measures', left: 'Entropy or Gini', right: 'Variance (MSE)' },
+    { name: 'Picks the split with', left: 'The highest information gain', right: 'The highest variance reduction' },
+    { name: 'A leaf predicts', left: 'The majority class', right: 'The average' },
+  ]}
+/>
+
+## Why trees overfit
+
+With no limit, a tree keeps splitting until **every leaf is pure**. Then it has memorised the training data, noise included.
+
+These are **sample** points from a pattern with three flat steps. Make the tree deeper:
+
+<TreeDepthExplorer />
+
+| Depth | Leaves | Training error | Test error |
+| --- | --- | --- | --- |
+| 1 | 2 | 1.0 | 1.4 |
+| **2** | 4 | 0.8 | **1.0** |
+| 6 | 15 | **0.0** | 1.4 |
+
+At depth 6 there are 15 leaves for only 16 points. The training error is 0, but the test error is worse.
+
+## Pruning
+
+**Pruning** limits a tree or cuts it back, so it does not overfit.
+
+- **Pre-pruning**, stop early: `max_depth`, `min_samples_split`, `min_samples_leaf`
+- **Post-pruning**, grow the full tree and then cut the weak branches: `ccp_alpha`, called **cost-complexity pruning**
+
+Choose the values with **cross-validation**.
+
+## In code
+
+```python
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+
+classifier = DecisionTreeClassifier(criterion='gini', max_depth=3)
+regressor = DecisionTreeRegressor(max_depth=1)
+
+experience = [[2], [2.5], [3], [4], [4.5]]
+salary = [40, 42, 52, 60, 56]
+regressor.fit(experience, salary)
+regressor.predict([[2.2], [5]])    # 41, 56
+```
+
+<Callout title="Remember this">
+  A classifier votes and a regressor averages. Let either one grow without a limit and it memorises.
+</Callout>

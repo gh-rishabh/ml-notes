@@ -1,0 +1,58 @@
+---
+title: Entropy and Gini
+shortTitle: Entropy and Gini
+intro: Two ways to measure how mixed a group is. 0 means everyone is the same.
+---
+
+<ImpurityExplorer />
+
+## Pure and impure
+
+- **Pure node**: it has only **one class**, so it becomes a leaf
+- **Impure node**: it has a **mix** of classes, so it needs more splitting
+
+Think of a bag of 6 sweets. If all of them are mango, you know what you will get, so there is **no surprise**. If half are mango and half are orange, the surprise is **the biggest**.
+
+## Entropy
+
+**Entropy** measures the uncertainty in a node.
+
+<Formula>H = −p<sub>+</sub> log<sub>2</sub>(p<sub>+</sub>) − p<sub>−</sub> log<sub>2</sub>(p<sub>−</sub>)</Formula>
+
+p<sub>+</sub> is the share of Yes, and p<sub>−</sub> is the share of No.
+
+## Gini impurity
+
+**Gini** measures the same idea **without a logarithm**, so it is faster.
+
+<Formula>Gini = 1 − Σ (p<sub>i</sub>)²</Formula>
+
+## Examples
+
+**3 Yes and 3 No**, the most mixed:
+
+<Formula>H = −0.5 × log<sub>2</sub>(0.5) − 0.5 × log<sub>2</sub>(0.5) = 1</Formula>
+
+<Formula>Gini = 1 − (0.5² + 0.5²) = 0.5</Formula>
+
+**3 Yes and 0 No**, pure:
+
+<Formula>H = −1 × log<sub>2</sub>(1) = 0</Formula>
+
+<Formula>Gini = 1 − 1² = 0</Formula>
+
+## Which one to use
+
+| | Entropy | Gini |
+| --- | --- | --- |
+| **Range**, 2 classes | 0 to 1 | 0 to 0.5 |
+| **Speed** | Slower, it uses a log | Faster |
+| **Good for** | Small data | Large data |
+
+Gini is the **default in sklearn**. The two almost always pick the same split, so the choice rarely matters much.
+
+With **3 classes**, add one more term for the third class. Then the maximum is higher too: about 1.58 for entropy and 0.67 for Gini.
+
+<Callout title="Remember this">
+  0 is pure. The more mixed the group, the bigger the number.
+</Callout>

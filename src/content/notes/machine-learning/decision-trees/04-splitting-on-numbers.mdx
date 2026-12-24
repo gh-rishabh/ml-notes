@@ -1,0 +1,46 @@
+---
+title: Splitting on numbers
+shortTitle: Splitting on numbers
+intro: Sunny or rainy is easy to split. For a number, the tree has to find the best place to cut.
+---
+
+<ThresholdGainExplorer />
+
+## How it works
+
+1. **Sort** the values
+2. Try each value as a **threshold**. Values at or below it go **left**, and values above it go **right**
+3. Keep the threshold with the **highest information gain**
+
+## The lecture example
+
+There are 4 Yes and 3 No, so the entropy is **0.985**. Green squares are Yes, pink crosses are No.
+
+| Class | Values |
+| --- | --- |
+| **Yes** | 2.3, 3.6, 6.7, 10.5 |
+| **No** | 4, 5.2, 8.9 |
+
+| Cut at    | Left | Right | Gain |
+| --- | --- | --- | --- |
+| ≤ 2.3 | 1Y 0N | 3Y 3N | 0.13 |
+| **≤ 3.6** | 2Y 0N | 2Y 3N | **0.29** |
+| ≤ 4 | 2Y 1N | 2Y 2N | 0.02 |
+| ≤ 5.2 | 2Y 2N | 2Y 1N | 0.02 |
+| ≤ 6.7 | 3Y 2N | 1Y 1N | 0.01 |
+| ≤ 8.9 | 3Y 3N | 1Y 0N | 0.13 |
+
+The winner is **≤ 3.6**. Its left side is pure: two Yes and no No.
+
+## In sklearn
+
+sklearn cuts **halfway** between two values. Here it would use (3.6 + 4) / 2 = **3.8**. The groups are exactly the same.
+
+## Good and bad
+
+- **Good**: no feature scaling. The tree only asks "bigger or smaller?", so the size of the numbers does not matter
+- **Bad**: with millions of rows there can be millions of thresholds to try, so training gets **slow**
+
+<Callout title="Remember this">
+  Sort, try every cut, keep the best one.
+</Callout>

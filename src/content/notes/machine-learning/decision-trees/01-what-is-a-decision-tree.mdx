@@ -1,0 +1,52 @@
+---
+title: What is a decision tree?
+shortTitle: What it is
+intro: A decision tree asks simple yes or no questions, one after the other, until it reaches an answer.
+---
+
+<AgeTreeExplorer />
+
+## What it is
+
+A **decision tree** is a **supervised learning** algorithm for **classification and regression**. It splits the data step by step with **if-else** questions on the features.
+
+The tree above is this code:
+
+```python
+if age <= 15:
+    print('in school')
+elif age <= 21:
+    print('may be in college')
+else:
+    print('passed out')
+```
+
+The difference is that a decision tree finds the questions **by itself**, from the data.
+
+## The three kinds of node
+
+<TermList>
+  <Term name="Root node">The first question, on the best feature. Here: **age ≤ 15?**</Term>
+  <Term name="Decision node">A further question inside the tree. Here: **age ≤ 21?**</Term>
+  <Term name="Leaf node">A final answer, with no more splitting. Here: **in school**, **in college** and **passed out**</Term>
+</TermList>
+
+## Two types of tree
+
+| Type | Splits | Uses |
+| --- | --- | --- |
+| **ID3** | Can have many branches | Entropy and information gain |
+| **CART** | Always **two** branches | Gini, or variance for regression |
+
+**sklearn** uses **CART**.
+
+## How does it choose the questions?
+
+At every node, the tree needs two answers:
+
+1. **How pure is this node?** Entropy or Gini tells us. That is part 2
+2. **Which feature should split it?** Information gain tells us. That is part 3
+
+<Callout title="Remember this">
+  Root asks first, decision nodes ask next, and leaves answer.
+</Callout>

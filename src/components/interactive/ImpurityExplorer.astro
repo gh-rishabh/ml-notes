@@ -1,0 +1,184 @@
+---
+/** A bag of six sweets. Change the mix and see its entropy and Gini on both curves. */
+import { entropy, gini } from '@/lib/decision-tree';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (share: number) => 60 + share * 390;
+const toY = (value: number) => 280 - value * 200;
+const shares = Array.from({ length: 41 }, (_, index) => index / 40);
+const toPath = (measure: (yes: number, no: number) => number) =>
+  `M${shares.map((share) => `${toX(share).toFixed(1)} ${toY(measure(share, 1 - share)).toFixed(1)}`).join(' L')}`;
+---
+
+<impurity-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 356"
+      role="img"
+      aria-label="Two curves against the share of mango sweets. Both are 0 at the ends and highest in the middle. Entropy reaches 1 and Gini reaches 0.5. Above them is the bag of six sweets."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <g class="sweets"></g>
+      <path class="axis" d="M60 66 V280 H466"></path>
+      <path class="entropy" d={toPath(entropy)}></path>
+      <path class="gini" d={toPath(gini)}></path>
+      <path class="guide"></path>
+      <rect class="mark entropy-mark" width="18" height="18"></rect>
+      <rect class="mark gini-mark" width="18" height="18"></rect>
+      <text x="48" y={toY(1) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        1
+      </text>
+      <text x="48" y={toY(0.5) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        0.5
+      </text>
+      <text x="48" y={toY(0) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        0
+      </text>
+      <text x="452" y="108" text-anchor="end" fill="var(--colour-blue)">
+        entropy
+      </text>
+      <text x={toX(0.585)} y="238" text-anchor="middle" fill="var(--colour-no-text)">
+        Gini
+      </text>
+      <text x="60" y="312" fill="var(--colour-ink-soft)">
+        all orange
+      </text>
+      <text x="460" y="312" text-anchor="end" fill="var(--colour-ink-soft)">
+        all mango
+      </text>
+      <text x="258" y="346" text-anchor="middle" fill="var(--colour-ink-soft)">
+        share of mango sweets
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider
+        id="impurity-mango"
+        name="Mango sweets in the bag of 6"
+        min={0}
+        max={6}
+        value={3}
+      />
+    </div>
+    <p class="result" aria-live="polite">
+      Entropy 1.00, Gini 0.50. Most mixed!
+    </p>
+  </form>
+</impurity-explorer>
+
+<script>
+  import { entropy, gini } from '@/lib/decision-tree';
+  import { formatNumber } from '@/lib/format';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const SWEETS = 6;
+  const toX = (share: number) => 60 + share * 390;
+  const toY = (value: number) => 280 - value * 200;
+
+  class ImpurityExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#impurity-mango')!;
+      const mango = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+
+      this.querySelector('.sweets')!.replaceChildren(
+        ...Array.from({ length: SWEETS }, (_, index) => {
+          const x = 130 + index * 44;
+          const sweet = document.createElementNS(NS, 'path');
+          if (index < mango) {
+            sweet.setAttribute('d', `M${x - 13} 18 h26 v26 h-26Z`);
+            sweet.setAttribute('fill', 'var(--colour-green)');
+          } else {
+            sweet.setAttribute('d', `M${x - 12} 19 l24 24 m0 -24 l-24 24`);
+            sweet.setAttribute('stroke', 'var(--colour-pink-deep)');
+            sweet.setAttribute('stroke-width', '8');
+          }
+          return sweet;
+        }),
+      );
+
+      const x = toX(mango / SWEETS);
+      const values = { entropy: entropy(mango, SWEETS - mango), gini: gini(mango, SWEETS - mango) };
+      for (const [name, value] of Object.entries(values)) {
+        const mark = this.querySelector(`.${name}-mark`)!;
+        mark.setAttribute('x', String(x - 9));
+        mark.setAttribute('y', String(toY(value) - 9));
+      }
+      this.querySelector('.guide')!.setAttribute('d', `M${x} ${toY(values.entropy)} V280`);
+
+      let note = '';
+      if (values.entropy === 0) note = '. Pure!';
+      else if (values.entropy === 1) note = '. Most mixed!';
+      this.querySelector('.result')!.textContent =
+        `Entropy ${formatNumber(values.entropy, 2)}, Gini ${formatNumber(values.gini, 2)}${note}`;
+    }
+  }
+
+  customElements.define('impurity-explorer', ImpurityExplorer);
+</script>
+
+<style>
+  impurity-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .entropy {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .gini {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 5;
+    stroke-dasharray: 11 6;
+  }
+
+  .guide {
+    stroke: var(--colour-line-strong);
+    stroke-width: 3;
+  }
+
+  .mark {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+</style>

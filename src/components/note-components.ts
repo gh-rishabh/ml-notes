@@ -36,6 +36,7 @@ import OlsAreasDiagram from './diagrams/OlsAreasDiagram.astro';
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
+import PlayTreeDiagram from './diagrams/PlayTreeDiagram.astro';
 import PolynomialFitDiagram from './diagrams/PolynomialFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
@@ -48,9 +49,11 @@ import TimeSeriesSplitDiagram from './diagrams/TimeSeriesSplitDiagram.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
+import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
 import BallTreeExplorer from './interactive/BallTreeExplorer.astro';
 import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
+import BestQuestionExplorer from './interactive/BestQuestionExplorer.astro';
 import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
@@ -59,6 +62,7 @@ import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
 import FoldScoresExplorer from './interactive/FoldScoresExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
+import ImpurityExplorer from './interactive/ImpurityExplorer.astro';
 import KFoldExplorer from './interactive/KFoldExplorer.astro';
 import KdTreeExplorer from './interactive/KdTreeExplorer.astro';
 import KernelLiftExplorer from './interactive/KernelLiftExplorer.astro';
@@ -79,8 +83,11 @@ import PrecisionRecallExplorer from './interactive/PrecisionRecallExplorer.astro
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
 import RidgeLassoExplorer from './interactive/RidgeLassoExplorer.astro';
 import RocThresholdExplorer from './interactive/RocThresholdExplorer.astro';
+import SalarySplitExplorer from './interactive/SalarySplitExplorer.astro';
 import SoftMarginExplorer from './interactive/SoftMarginExplorer.astro';
 import SvrTubeExplorer from './interactive/SvrTubeExplorer.astro';
+import ThresholdGainExplorer from './interactive/ThresholdGainExplorer.astro';
+import TreeDepthExplorer from './interactive/TreeDepthExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -92,6 +99,7 @@ import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
   AdjustedRSquaredExplorer,
+  AgeTreeExplorer,
   ArchitectureChangesDiagram,
   AssumptionChecksDiagram,
   AucPairsDiagram,
@@ -101,6 +109,7 @@ export const noteComponents = {
   BarComparison,
   BestFitLineDiagram,
   BestFitLineExplorer,
+  BestQuestionExplorer,
   BiasVarianceDiagram,
   BiologicalNeuronDiagram,
   Callout,
@@ -126,6 +135,7 @@ export const noteComponents = {
   ForwardPassCalculator,
   GradientDescentGraph,
   HousePriceExplorer,
+  ImpurityExplorer,
   KFoldExplorer,
   KdTreeExplorer,
   KernelLiftExplorer,
@@ -156,6 +166,7 @@ export const noteComponents = {
   PerceptronDiagram,
   PlacementPredictor,
   PlaneFitDiagram,
+  PlayTreeDiagram,
   PolynomialCurveExplorer,
   PolynomialFitDiagram,
   PrecisionRecallExplorer,
@@ -165,6 +176,7 @@ export const noteComponents = {
   RidgeLassoExplorer,
   RocCurveDiagram,
   RocThresholdExplorer,
+  SalarySplitExplorer,
   SideBySide,
   SlopeDirectionDiagram,
   SoftMarginExplorer,
@@ -174,8 +186,10 @@ export const noteComponents = {
   SvrTubeExplorer,
   Term,
   TermList,
+  ThresholdGainExplorer,
   TimeSeriesSplitDiagram,
   TrainingLoopDiagram,
+  TreeDepthExplorer,
   WeightMatrixDiagram,
   XBar,
 };

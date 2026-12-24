@@ -1,0 +1,172 @@
+---
+/** Five salaries split at one point. Each side predicts its own average, shown as a flat step. */
+import { SALARIES } from '@/lib/decision-tree';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale. Experience runs from 1.5 to 5 years, and salary from 35K to 65K.
+const toX = (years: number) => 60 + (years - 1.5) * 116;
+const toY = (salary: number) => 270 - (salary - 35) * 8.4;
+---
+
+<salary-split-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 310"
+      role="img"
+      aria-label="Five people, with years of experience across and salary upwards. An upright line splits them in two groups. A flat line in each group shows its average salary, and dashed lines show how far each person is from it."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d="M60 14 V270 H470"></path>
+      <path class="errors"></path>
+      <path class="cut"></path>
+      <path class="steps"></path>
+      {SALARIES.map(({ x, y }) => (
+        <rect x={toX(x) - 8} y={toY(y) - 8} width="16" height="16" fill="var(--colour-green)" />
+      ))}
+      {[40, 50, 60].map((salary) => (
+        <text x="52" y={toY(salary) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+          {salary}
+        </text>
+      ))}
+      <text x="70" y="32" fill="var(--colour-ink-soft)">
+        salary, K
+      </text>
+      <text x="466" y="300" text-anchor="end" fill="var(--colour-ink-soft)">
+        years of experience
+      </text>
+    </svg>
+    <dl>
+      <dt>Left predicts</dt>
+      <dd data-value="left">40.0K</dd>
+      <dt>Right predicts</dt>
+      <dd data-value="right">52.5K</dd>
+    </dl>
+    <div class="sliders">
+      <RangeSlider id="salary-cut" name="Split, experience" min={0} max={3} value={0} />
+    </div>
+    <p class="result" aria-live="polite">
+      Variance reduction 25.0
+    </p>
+  </form>
+</salary-split-explorer>
+
+<script>
+  import { mean, SALARIES, varianceReduction } from '@/lib/decision-tree';
+  import { formatNumber } from '@/lib/format';
+
+  const toX = (years: number) => 60 + (years - 1.5) * 116;
+  const toY = (salary: number) => 270 - (salary - 35) * 8.4;
+  const salaries = SALARIES.map((person) => person.y);
+  const reductions = [1, 2, 3, 4].map((cut) =>
+    varianceReduction(salaries.slice(0, cut), salaries.slice(cut)),
+  );
+
+  class SalarySplitExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#salary-cut')!;
+      const index = Number(slider.value);
+      const years = SALARIES[index]!.x;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = `≤ ${years}`;
+      slider.setAttribute('aria-valuetext', `at most ${years} years`);
+
+      const cutX = toX((years + SALARIES[index + 1]!.x) / 2);
+      const left = mean(salaries.slice(0, index + 1));
+      const right = mean(salaries.slice(index + 1));
+      this.querySelector('.cut')!.setAttribute('d', `M${cutX} 40 V270`);
+      this.querySelector('.steps')!.setAttribute(
+        'd',
+        `M60 ${toY(left)} H${cutX} M${cutX} ${toY(right)} H468`,
+      );
+      this.querySelector('.errors')!.setAttribute(
+        'd',
+        SALARIES.map(
+          ({ x, y }, row) => `M${toX(x)} ${toY(y)} V${toY(row <= index ? left : right)}`,
+        ).join(' '),
+      );
+      this.querySelector('[data-value="left"]')!.textContent = `${formatNumber(left, 1)}K`;
+      this.querySelector('[data-value="right"]')!.textContent = `${formatNumber(right, 1)}K`;
+      const isBest = reductions[index] === Math.max(...reductions);
+      this.querySelector('.result')!.textContent =
+        `Variance reduction ${formatNumber(reductions[index]!, 1)}${isBest ? '. The best split!' : ''}`;
+    }
+  }
+
+  customElements.define('salary-split-explorer', SalarySplitExplorer);
+</script>
+
+<style>
+  salary-split-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .errors {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 5 4;
+  }
+
+  .cut {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 3;
+    stroke-dasharray: 9 6;
+  }
+
+  .steps {
+    stroke: var(--colour-blue);
+    stroke-width: 6;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 16px 20px;
+    border-top: var(--line);
+    line-height: 1.4;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+</style>

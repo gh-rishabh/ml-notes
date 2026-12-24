@@ -1,0 +1,203 @@
+---
+/** Eight days split by one of two questions. The better question leaves purer groups. */
+---
+
+<best-question-explorer>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Ask first</legend>
+      <label>
+        <input type="radio" name="question" value="isSunny" checked /> <span>Weather</span>
+      </label>
+      <label>
+        <input type="radio" name="question" value="isHomeworkDone" /> <span>Homework</span>
+      </label>
+    </fieldset>
+    <svg
+      viewBox="0 0 480 342"
+      role="img"
+      aria-label="Eight days, 3 yes and 5 no, in a box at the top. Two branches lead to two boxes, one for each answer to the chosen question, with the days in each group and its entropy. Squares are yes and crosses are no."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+      text-anchor="middle"
+    >
+      <path class="branch" d="M200 112 L122 178 M280 112 L358 178"></path>
+      <rect class="group" x="100" y="10" width="280" height="102"></rect>
+      <rect class="group child" x="10" y="178" width="224" height="142"></rect>
+      <rect class="group child" x="246" y="178" width="224" height="142"></rect>
+      <text x="240" y="40" fill="var(--colour-ink)">
+        all 8 days
+      </text>
+      <text x="240" y="100" fill="var(--colour-ink-soft)">
+        entropy 0.954
+      </text>
+      <g class="parent-days"></g>
+      {[122, 358].map((x) => (
+        <g class="answer" data-centre={x}>
+          <text class="answer-name" x={x} y="208" fill="var(--colour-ink)" />
+          <g class="answer-days" />
+          <text class="answer-entropy" x={x} y="304" fill="var(--colour-ink-soft)" />
+        </g>
+      ))}
+    </svg>
+    <p class="result" aria-live="polite">
+      Information gain 0.549. The best question!
+    </p>
+  </form>
+</best-question-explorer>
+
+<script>
+  import { entropy, informationGain, splitDays, type Group } from '@/lib/decision-tree';
+  import { formatNumber } from '@/lib/format';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const ANSWERS = {
+    isSunny: ['Sunny', 'Rainy'],
+    isHomeworkDone: ['Done', 'Not done'],
+  } as const;
+
+  function drawDays({ yes, no }: Group, centre: number, y: number) {
+    const total = yes + no;
+    return Array.from({ length: total }, (_, index) => {
+      const x = centre + (index - (total - 1) / 2) * 30;
+      const shape = document.createElementNS(NS, 'path');
+      if (index < yes) {
+        shape.setAttribute('d', `M${x - 9} ${y - 9} h18 v18 h-18Z`);
+        shape.setAttribute('fill', 'var(--colour-green)');
+      } else {
+        shape.setAttribute('d', `M${x - 9} ${y - 9} l18 18 m0 -18 l-18 18`);
+        shape.setAttribute('stroke', 'var(--colour-pink-deep)');
+        shape.setAttribute('stroke-width', '6');
+      }
+      return shape;
+    });
+  }
+
+  class BestQuestionExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('.parent-days')!.replaceChildren(...drawDays({ yes: 3, no: 5 }, 240, 62));
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const chosen = this.querySelector<HTMLInputElement>('input:checked')!;
+      const question = chosen.value as keyof typeof ANSWERS;
+      const groups = splitDays(question);
+
+      this.querySelectorAll<SVGGElement>('.answer').forEach((answer, index) => {
+        const group = groups[index]!;
+        const mix = entropy(group.yes, group.no);
+        answer.querySelector('.answer-name')!.textContent = ANSWERS[question][index]!;
+        answer
+          .querySelector('.answer-days')!
+          .replaceChildren(...drawDays(group, Number(answer.dataset.centre), 245));
+        answer.querySelector('.answer-entropy')!.textContent =
+          mix === 0 ? 'entropy 0, pure' : `entropy ${formatNumber(mix, 3)}`;
+        this.querySelectorAll('.child')[index]!.classList.toggle('is-pure', mix === 0);
+      });
+
+      const result = this.querySelector<HTMLElement>('.result')!;
+      const isBest = question === 'isSunny';
+      result.dataset.state = isBest ? 'good' : 'weak';
+      result.textContent =
+        `Information gain ${formatNumber(informationGain(groups), 3)}. ` +
+        (isBest ? 'The best question!' : 'Lower, so ask it later');
+    }
+  }
+
+  customElements.define('best-question-explorer', BestQuestionExplorer);
+</script>
+
+<style>
+  best-question-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+    padding: 16px 20px 4px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    grid-column: 1 / 3;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  label span {
+    display: grid;
+    min-height: 48px;
+    place-items: center;
+    border: 1px solid var(--colour-ink);
+    font-weight: 600;
+  }
+
+  input:checked + span {
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--colour-blue);
+    outline-offset: 2px;
+  }
+
+  .branch {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .group {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .child.is-pure {
+    fill: var(--colour-yellow);
+    fill-opacity: 0.35;
+  }
+
+  .result[data-state='weak'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "decision-trees",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First decision trees note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Five parts, from the ML algorithms notes: what a tree is, entropy and Gini, information gain, splitting on numbers, and regression trees with pruning.",
+      "Sliders for the lecture examples: the age tree, a bag of sweets, the best threshold, and the salary split.",
+      "The play outside example, where you choose the first question, and a tree that overfits as it gets deeper."
+    ]
+  },
+  {
     "topicId": "knn",
     "version": 1,
     "date": "2026-12-24",

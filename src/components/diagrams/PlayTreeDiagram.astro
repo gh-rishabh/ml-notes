@@ -1,0 +1,89 @@
+---
+/** The finished tree for "will the child play outside", with the counts of yes and no days in each node. */
+const boxes = [
+  { x: 240, y: 10, width: 190, name: 'Weather?', count: '3 yes, 5 no', isLeaf: false },
+  { x: 140, y: 146, width: 200, name: 'Homework?', count: '3 yes, 1 no', isLeaf: false },
+  { x: 380, y: 146, width: 170, name: 'No', count: '0 yes, 4 no', isLeaf: true },
+  { x: 95, y: 282, width: 170, name: 'Yes', count: '3 yes, 0 no', isLeaf: true },
+  { x: 290, y: 282, width: 170, name: 'No', count: '0 yes, 1 no', isLeaf: true },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 366"
+    role="img"
+    aria-label="The root asks about the weather. Rainy leads to the leaf no. Sunny leads to the question homework. Done leads to the leaf yes, and not done leads to the leaf no."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    <path
+      class="branch"
+      d="M200 84 L140 146 M280 84 L380 146 M115 220 L95 282 M190 220 L290 282"
+    ></path>
+    {boxes.map(({ x, y, width, name, count, isLeaf }) => (
+      <>
+        <rect
+          class={isLeaf ? 'leaf' : 'question'}
+          x={x - width / 2}
+          y={y}
+          width={width}
+          height="74"
+        />
+        <text x={x} y={y + 31} fill="var(--colour-ink)">
+          {name}
+        </text>
+        <text x={x} y={y + 60} fill="var(--colour-ink-soft)">
+          {count}
+        </text>
+      </>
+    ))}
+    <g fill="var(--colour-ink-soft)">
+      <text x="122" y="122">
+        sunny
+      </text>
+      <text x="372" y="112">
+        rainy
+      </text>
+      <text x="66" y="258">
+        done
+      </text>
+      <text x="300" y="250">
+        not done
+      </text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .branch {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .question {
+    fill: var(--colour-sky);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .leaf {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+</style>

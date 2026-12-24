@@ -1,0 +1,89 @@
+---
+title: Information gain
+shortTitle: Information gain
+intro: The best question is the one that removes the most mix. Information gain measures it.
+---
+
+<BestQuestionExplorer />
+
+## What it is
+
+**Information gain** is how much the entropy **falls** after a split. At every node, the tree picks the feature with the **highest** gain.
+
+<Formula>Gain = H(parent) − Σ (|S<sub>v</sub>| / |S|) × H(S<sub>v</sub>)</Formula>
+
+- **H(parent)**: the entropy before the split
+- **|S<sub>v</sub>| / |S|**: the share of rows that go to this child
+- **H(S<sub>v</sub>)**: the entropy of this child
+
+A bigger child counts more, so one tiny pure group can't win alone.
+
+## Will the child play outside?
+
+Eight **sample** days, with **3 Yes** and **5 No**:
+
+| Weather | Homework | Play? |
+| --- | --- | --- |
+| Sunny | Done | **Yes** |
+| Sunny | Done | **Yes** |
+| Sunny | Not done | No |
+| Sunny | Done | **Yes** |
+| Rainy | Done | No |
+| Rainy | Not done | No |
+| Rainy | Done | No |
+| Rainy | Not done | No |
+
+**Step 1. Entropy of all 8 days.** It is **0.954**, so very mixed.
+
+**Step 2. Try every question.**
+
+| Question | Entropy after | Gain |
+| --- | --- | --- |
+| **Weather** | 0.406 | **0.549** |
+| **Homework** | 0.607 | 0.348 |
+
+For weather, both groups have 4 of the 8 days. Sunny has an entropy of 0.811, and rainy has 0:
+
+<Formula>After = 4/8 × 0.811 + 4/8 × 0 = 0.406</Formula>
+
+<Formula>Gain = 0.954 − 0.406 ≈ 0.549</Formula>
+
+The numbers shown are rounded, so the last digit can differ by 1.
+
+**Step 3. The highest gain wins.** **Weather** is the root.
+
+**Step 4. Look at each child.** Rainy is pure, so it becomes the leaf **No**. Sunny is still mixed (0.811).
+
+**Step 5. Repeat inside Sunny.** Only homework is left. It makes two pure groups, so its gain is the full **0.811**.
+
+**Step 6. Stop** when a node is pure, when no features are left, or when you reach a limit such as `max_depth`. A leaf that is still mixed predicts the **majority class**.
+
+## The finished tree
+
+<PlayTreeDiagram />
+
+**Predict a new day**: sunny, homework done → **Yes**. A rainy day goes straight to **No**.
+
+## The same with Gini
+
+| Question | After | Gain |
+| --- | --- | --- |
+| **Weather** | 0.188 | **0.281** |
+| **Homework** | 0.300 | 0.169 |
+
+The root has a Gini of 0.469. Weather wins again.
+
+## The lecture example: play tennis
+
+There are 9 Yes and 5 No, so the entropy is 0.94. Split on **wind**:
+
+- Weak: 8 days, 6 Yes and 2 No → 0.811
+- Strong: 6 days, 3 Yes and 3 No → 1
+
+<Formula>Gain = 0.940 − (8/14 × 0.811 + 6/14 × 1) ≈ 0.048</Formula>
+
+Another feature, f2, gave **0.051**. That is a little higher, so **f2** becomes the root.
+
+<Callout title="Remember this">
+  Entropy scores one **group**: how mixed is it? Information gain scores one **question**: how much mix did it remove?
+</Callout>
