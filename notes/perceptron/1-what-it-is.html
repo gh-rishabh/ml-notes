@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is a perceptron? | ML Notes</title>
+<meta name="description" content="Inputs, weights, bias, summation and the step function.">
+<link rel="preload" href="../../assets/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-topic="perceptron" data-part="1">
+<style>
+@keyframes in1{35%,100%{transform:translate(118px,70px)}}@keyframes in2{35%,100%{transform:translate(118px,0)}}@keyframes in3{35%,100%{transform:translate(118px,-70px)}}@keyframes out{0%,45%{transform:none}80%,100%{transform:translate(146px,0)}}
+.p1{animation:in1 3s ease-in infinite}.p2{animation:in2 3s ease-in infinite}.p3{animation:in3 3s ease-in infinite}.p4{animation:out 3s linear infinite}
+</style>
+<main class="wrap">
+<h1><span class="hl">What is a perceptron?</span></h1>
+<p class="lead">The building block of deep learning: numbers go in, a 0 or 1 comes out.</p>
+<ul>
+<li>A <strong>supervised</strong> ML algorithm, like linear and logistic regression or SVM</li>
+<li>Also a mathematical model, or function</li>
+<li>Invented by <strong>Frank Rosenblatt</strong></li>
+</ul>
+<h2>Its parts</h2>
+<div class="card"><svg viewBox="0 0 330 236" role="img" aria-label="Inputs x1, x2 and a constant 1 travel along weights w1, w2 and b into a sum, then through a step function to give 0 or 1" style="width: 100%; display: block" fill="none" stroke="#16232F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" font-family="'Shantell Sans', cursive">
+<path d="M46 42 L148 101 M48 112 L142 112 M46 182 L148 123 M194 112 L216 112 M268 112 L292 112 M284 105 L293 112 L284 119" stroke="#2B405C"></path>
+<g stroke="none" fill="#E4403A"><circle class="p1" cx="46" cy="42" r="6"></circle><circle class="p2" cx="46" cy="112" r="6"></circle><circle class="p3" cx="46" cy="182" r="6"></circle><circle class="p4" cx="146" cy="112" r="6"></circle></g>
+<circle cx="28" cy="36" r="21" fill="#FFE9A8"></circle><circle cx="28" cy="112" r="21" fill="#FFE9A8"></circle><circle cx="28" cy="188" r="21" fill="#E3E6EC"></circle>
+<circle cx="168" cy="112" r="28" fill="#E6D6F2"></circle><path d="M178 101 H159 L169 112 L159 124 H178"></path>
+<path d="M218 87 Q242 84 267 87 Q269 112 267 137 Q242 139 218 137 Q215 112 218 87Z" fill="#C4F0DF"></path><path d="M227 125 H243 V99 H258" stroke="#0B7A5C" stroke-width="4.5"></path>
+<g stroke="none" fill="#16232F" font-size="18" text-anchor="middle"><text x="28" y="42">x<tspan font-size="12" dy="4">1</tspan></text><text x="28" y="118">x<tspan font-size="12" dy="4">2</tspan></text><text x="28" y="194">1</text><text x="311" y="118">0/1</text>
+<g fill="#A8261F"><text x="102" y="58">w<tspan font-size="12" dy="4">1</tspan></text><text x="92" y="97">w<tspan font-size="12" dy="4">2</tspan></text><text x="104" y="176">b</text></g>
+<g font-size="16"><text x="168" y="162">sum</text><text x="242" y="162">step</text><text x="34" y="230">inputs</text></g></g>
+</svg></div>
+<p class="center"><span class="chip">z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b</span></p>
+<ul>
+<li><strong>Inputs</strong> x<sub>1</sub>, x<sub>2</sub>: one for each column</li>
+<li><strong>Weights</strong> w<sub>1</sub>, w<sub>2</sub>: connection strength</li>
+<li><strong>Bias</strong> b: the weight on a constant input of 1</li>
+<li><strong>Summation</strong>: multiply and add to get z (a dot product)</li>
+<li><strong>Activation</strong>: brings z into a fixed range, such as 0 to 1 or −1 to 1, because z can be any number</li>
+</ul>
+<h2>The step function</h2>
+<svg viewBox="0 0 350 190" role="img" aria-label="The output is 0 while z is below 0 and jumps to 1 from z equals 0" style="width: 100%; display: block" fill="none" stroke="#16232F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" font-family="'Shantell Sans', cursive">
+<path d="M12 150 L336 150 M326 142 L337 150 L326 158 M175 166 L175 18 M167 28 L175 17 L183 28" stroke="#7A869C"></path>
+<path d="M16 150 L168 150" stroke="#E4403A" stroke-width="7"></path><path d="M175 56 L322 56" stroke="#0B7A5C" stroke-width="7"></path>
+<circle cx="175" cy="150" r="7" fill="#FFFFFF" stroke="#E4403A" stroke-width="4"></circle><circle cx="175" cy="56" r="8" fill="#0B7A5C" stroke="none"></circle>
+<g stroke="none" font-size="18"><text x="24" y="134" fill="#A8261F">z &lt; 0 gives 0</text><text x="190" y="40" fill="#086048">z ≥ 0 gives 1</text><text x="326" y="180" fill="#45557A">z</text><text x="156" y="62" fill="#45557A">1</text></g>
+</svg>
+<p>Other activations, like ReLU and tanh, come later.</p>
+<h2>First train, then predict</h2>
+<p>From 1000 students, learn to predict placement.</p>
+<div class="scroll"><table>
+<thead><tr><th>IQ x<sub>1</sub></th><th>CGPA x<sub>2</sub></th><th>Placed y</th></tr></thead>
+<tbody><tr><td>78</td><td>7.8</td><td><strong class="good">1 (yes)</strong></td></tr><tr><td>69</td><td>5.1</td><td><strong class="bad">0 (no)</strong></td></tr></tbody>
+</table></div>
+<ul style="margin-top:14px">
+<li><strong>Training</strong>: feed students one by one and adjust. The goal is to find w<sub>1</sub>, w<sub>2</sub> and b. Details come next lecture.</li>
+<li><strong>Prediction</strong>: a new IQ and CGPA give 1 or 0.</li>
+</ul>
+<div id="next"></div>
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

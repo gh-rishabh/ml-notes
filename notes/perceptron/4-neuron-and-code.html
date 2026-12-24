@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuron, terms and code | ML Notes</title>
+<meta name="description" content="Perceptron compared with a neuron, key terms and scikit-learn code.">
+<link rel="preload" href="../../assets/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-topic="perceptron" data-part="4">
+<style>@keyframes pulse{100%{transform:translate(150px,0)}}.pulse{animation:pulse 2.2s ease-in-out infinite}</style>
+<main>
+<div class="wrap">
+<h1><span class="hl">Is it a brain neuron?</span></h1>
+<p class="lead">No. A perceptron is only loosely inspired by one.</p>
+<svg viewBox="0 0 350 200" role="img" aria-label="A neuron: dendrites take input, the nucleus processes it and the axon sends output" style="width: 100%; display: block" fill="none" stroke="#16232F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" font-family="'Shantell Sans', cursive">
+<path d="M66 78 L36 46 M50 61 L48 36 M56 102 L12 103 M34 102 L16 88 M66 126 L38 156 M52 141 L50 164 M292 102 L326 72 M292 102 L338 104 M292 102 L324 134"></path>
+<path d="M120 102 H292" stroke-width="6"></path>
+<path d="M90 62 Q128 64 126 104 Q124 142 86 140 Q50 138 52 100 Q54 62 90 62Z" fill="#FFD3CF"></path><circle cx="89" cy="101" r="15" fill="#C9A6E0"></circle>
+<rect x="144" y="91" width="38" height="22" rx="11" fill="#FFE9A8"></rect><rect x="194" y="91" width="38" height="22" rx="11" fill="#FFE9A8"></rect><rect x="244" y="91" width="38" height="22" rx="11" fill="#FFE9A8"></rect>
+<circle class="pulse" cx="134" cy="102" r="7" fill="#E4403A" stroke="none"></circle>
+<g stroke="none" fill="#16232F" font-size="17"><text x="4" y="20">dendrites: input</text><text x="34" y="190">nucleus: processing</text><text x="346" y="62" text-anchor="end">axon: output</text></g>
+</svg>
+<h2>How the parts match</h2>
+<div class="scroll"><table>
+<thead><tr><th>Neuron</th><th>Perceptron</th></tr></thead>
+<tbody><tr><td>Dendrites</td><td>Inputs and weights</td></tr><tr><td>Nucleus</td><td>Sum and step function</td></tr><tr><td>Axon</td><td>Output</td></tr><tr><td>Brain</td><td>Neural network</td></tr></tbody>
+</table></div>
+<h2>Where they differ</h2>
+<div class="diff"><h3>Complexity</h3><div class="two"><div><span class="small">Neuron</span><br>Very complex</div><div><span class="small">Perceptron</span><br>Very simple</div></div></div>
+<div class="diff"><h3>Processing</h3><div class="two"><div><span class="small">Neuron</span><br>Unknown chemistry</div><div><span class="small">Perceptron</span><br>Just sum and step</div></div></div>
+<div class="diff"><h3>Plasticity</h3><div class="two"><div><span class="small">Neuron</span><br>Links change over time</div><div><span class="small">Perceptron</span><br>Links stay fixed</div></div></div>
+<div class="trick"><h3>Memory trick: DNA</h3><strong>D</strong>endrites = i<strong>N</strong>put<br><strong>N</strong>ucleus = thi<strong>N</strong>k<br><strong>A</strong>xon = <strong>A</strong>nswer out</div>
+<h2>Important terms</h2>
+<dl>
+<div><dt>Perceptron</dt><dd>The simplest binary classifier</dd></div>
+<div><dt>Weights (w)</dt><dd>Importance of each input</dd></div>
+<div><dt>Bias (b)</dt><dd>Weight on the constant input 1</dd></div>
+<div><dt>z</dt><dd>Weighted sum, w·x + b</dd></div>
+<div><dt>Step function</dt><dd>1 if z ≥ 0, else 0</dd></div>
+<div><dt>Decision boundary</dt><dd>The line splitting the classes</dd></div>
+<div><dt>Linearly separable</dt><dd>One line can split the data</dd></div>
+<div><dt>Neuroplasticity</dt><dd>Links in the brain change</dd></div>
+</dl>
+<h2>In code</h2>
+<p>100 students, placed or not. Inputs are CGPA and resume score (0 to 10). The scatter plot is roughly linearly separable.</p>
+<div class="code" tabindex="0"><pre>from sklearn.linear_model import Perceptron
+p = Perceptron()
+p.fit(X, y)     <i># train</i>
+p.coef_         <i># w1, w2</i>
+p.intercept_    <i># b</i>
+
+from mlxtend.plotting import plot_decision_regions
+plot_decision_regions(X.values, y.values, clf=p)
+<i># draws the line</i></pre></div>
+<div class="three"><div><b>≈ 40</b>w<sub>1</sub>, CGPA</div><div style="background:#FFD3CF"><b>≈ −36</b>w<sub>2</sub>, resume</div><div style="background:#CFE3F8"><b>≈ −25</b>b</div></div>
+<ul><li>Draws one line, which makes 2 regions</li><li>Not perfect: no tuning and little data</li><li><strong>Homework</strong>: use 3 or more columns and check accuracy</li></ul>
+</div>
+<div class="band yellow center"><div class="wrap">
+<h2>Remember this</h2>
+<p class="lead">A perceptron is a line in 2D, a plane in 3D and a hyperplane in 4D and up. It makes 2 regions to classify 2 classes.</p>
+<a class="btn white" href="../../index.html">Back to all notes</a>
+</div></div>
+</main>
+<script src="../../assets/site.js"></script>
+</body>
+</html>

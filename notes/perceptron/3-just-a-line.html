@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It is just a line | ML Notes</title>
+<meta name="description" content="Why a perceptron is a line, plane or hyperplane, and where it fails.">
+<link rel="preload" href="../../assets/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-topic="perceptron" data-part="3">
+<main>
+<div class="wrap">
+<h1><span class="hl">It is just a line</span></h1>
+<p class="lead">A perceptron draws one line and makes two regions. A new point gets the class of its region.</p>
+<form class="card" id="line" autocomplete="off">
+<svg viewBox="0 0 330 300" role="img" aria-label="Students plotted by IQ and CGPA. A line splits placed students, drawn as circles, from students not placed, drawn as crosses. A star marks the new student." style="width: 100%; display: block" fill="none" stroke-linecap="round" stroke-linejoin="round" font-family="'Shantell Sans', cursive">
+<path d="M24 26 L318 26 L318 266Z" fill="#DDF6EC"></path><path d="M24 26 L318 266 L24 266Z" fill="#FFE6E3"></path>
+<path d="M24 14 L24 266 L324 266" stroke="#16232F" stroke-width="3.5"></path>
+<path d="M112 46 h.1 M150 58 h.1 M176 88 h.1 M196 74 h.1 M214 104 h.1 M186 122 h.1 M240 64 h.1 M268 90 h.1 M294 76 h.1 M250 150 h.1 M284 140 h.1 M298 184 h.1 M270 172 h.1" stroke="#0B7A5C" stroke-width="13"></path>
+<path d="M112 46 h.1 M150 58 h.1 M176 88 h.1 M196 74 h.1 M214 104 h.1 M186 122 h.1 M240 64 h.1 M268 90 h.1 M294 76 h.1 M250 150 h.1 M284 140 h.1 M298 184 h.1 M270 172 h.1" stroke="#DDF6EC" stroke-width="6.5"></path>
+<path d="M47 87 l10 10 M57 87 l-10 10 M67 123 l10 10 M77 123 l-10 10 M53 145 l10 10 M63 145 l-10 10 M91 111 l10 10 M101 111 l-10 10 M87 153 l10 10 M97 153 l-10 10 M113 137 l10 10 M123 137 l-10 10 M73 179 l10 10 M83 179 l-10 10 M107 181 l10 10 M117 181 l-10 10 M137 165 l10 10 M147 165 l-10 10 M55 207 l10 10 M65 207 l-10 10 M131 209 l10 10 M141 209 l-10 10 M163 193 l10 10 M173 193 l-10 10 M191 231 l10 10 M201 231 l-10 10" stroke="#C22F2A" stroke-width="3.5"></path>
+<path d="M24 26 L318 266" stroke="#2468B4" stroke-width="5.5"></path>
+<path id="star" d="M237.2 97.4 L241.3 106.7 L251.4 107.8 L243.8 114.6 L246.0 124.5 L237.2 119.4 L228.3 124.5 L230.5 114.6 L222.9 107.8 L233.0 106.7Z" fill="#FFD95F" stroke="#16232F" stroke-width="3"></path>
+<g font-size="17"><text x="314" y="46" text-anchor="end" fill="#086048">placed</text><text x="34" y="254" fill="#A8261F">not placed</text><text x="34" y="18" fill="#45557A">CGPA</text><text x="318" y="290" text-anchor="end" fill="#45557A">IQ</text></g>
+</svg>
+<h3 style="margin:8px 0">Move the new student</h3>
+<label for="lx"><span>IQ</span><output for="lx">118</output></label><input id="lx" type="range" min="60" max="140" value="118">
+<label for="ly"><span>CGPA</span><output for="ly">6.4</output></label><input id="ly" type="range" min="0" max="10" step="0.1" value="6.4">
+<div class="verdict" id="side" aria-live="polite">Above the line: placed (1)</div>
+</form>
+<p class="small">Sample points and line, to show the idea.</p>
+<h2>Why a line? Rename the symbols</h2>
+<p>w<sub>1</sub> becomes A, w<sub>2</sub> becomes B, b becomes C, x<sub>1</sub> becomes x and x<sub>2</sub> becomes y.</p>
+<div class="center"><span class="chip">w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b = 0</span>
+<svg viewBox="0 0 30 44" aria-hidden="true" style="width: 28px; display: block; margin: 6px auto" fill="none" stroke="#2B405C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4 Q12 20 15 39 M6 29 L15 40 L25 29"></path></svg>
+<span class="chip sky">Ax + By + C = 0</span></div>
+<p style="margin-top:14px">That is the equation of a line.</p>
+<ul><li>Ax + By + C ≥ 0: <strong class="good">placed (1)</strong></li><li>Ax + By + C &lt; 0: <strong class="bad">not placed (0)</strong></li><li>Two regions make it a <strong>binary classifier</strong></li></ul>
+<h2>More inputs, same idea</h2>
+<div class="row"><svg viewBox="0 0 100 80" aria-hidden="true" style="width: 100px; flex: none" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6 Q11 40 13 72 L92 71" stroke="#16232F"></path><path d="M20 14 L84 64" stroke="#2468B4" stroke-width="5"></path></svg><div><h3>2D: a line</h3>Ax + By + C = 0</div></div>
+<div class="row"><svg viewBox="0 0 100 80" aria-hidden="true" style="width: 100px; flex: none" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M38 6 V54 H94 M38 54 L10 74" stroke="#16232F"></path><path d="M14 40 L64 20 L92 34 L44 57Z" fill="#E6D6F2" stroke="#7A3E9D"></path></svg><div><h3>3D: a plane</h3>Ax + By + Cz + D = 0</div></div>
+<div class="row"><svg viewBox="0 0 100 80" aria-hidden="true" style="width: 100px; flex: none" fill="none" stroke="#16232F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M50 8 Q84 10 82 42 Q78 72 48 72 Q18 70 18 40 Q20 10 50 8Z" fill="#C4F0DF" stroke-dasharray="7 9"></path><path d="M39 32 Q40 22 51 22 Q62 24 61 34 Q58 42 50 46 M50 58 v.1" stroke-width="5"></path></svg><div><h3>4D and up: a hyperplane</h3>Can’t draw it, still two regions</div></div>
+<p>IQ, CGPA and 12th marks make 3D. The plane is like a sheet of paper in your room.</p>
+</div>
+<div class="band pink"><div class="wrap">
+<h2>Its biggest limit</h2>
+<p>It works only when one line can split the data, or nearly split it.</p>
+<div class="two">
+<div class="card" style="padding:10px;margin:0"><svg viewBox="0 0 140 120" role="img" aria-label="One line splits two groups, with a stray point on each side" style="width: 100%; display: block" fill="none" stroke-linecap="round"><path d="M8 6 V112 H134" stroke="#16232F" stroke-width="3.5"></path><path d="M66 22 h.1 M84 34 h.1 M104 20 h.1 M118 44 h.1 M98 54 h.1 M122 70 h.1 M46 70 h.1" stroke="#0B7A5C" stroke-width="10"></path><path d="M22 46 l8 8 M30 46 l-8 8 M30 74 l8 8 M38 74 l-8 8 M24 94 l8 8 M32 94 l-8 8 M52 88 l8 8 M60 88 l-8 8 M76 94 l8 8 M84 94 l-8 8 M96 96 l8 8 M104 96 l-8 8 M76 44 l8 8 M84 44 l-8 8" stroke="#C22F2A" stroke-width="3.5"></path><path d="M12 12 L130 108" stroke="#2468B4" stroke-width="5"></path></svg><h3 class="good">Works</h3><div style="font-size:16px;line-height:1.35">A few stray points only lower accuracy a little</div></div>
+<div class="card" style="padding:10px;margin:0"><svg viewBox="0 0 140 120" role="img" aria-label="One group sits in a ring around the other, so no line can split them" style="width: 100%; display: block" fill="none" stroke-linecap="round"><path d="M8 6 V112 H134" stroke="#16232F" stroke-width="3.5"></path><path d="M42 18 h.1 M70 10 h.1 M100 18 h.1 M122 42 h.1 M124 72 h.1 M104 98 h.1 M72 103 h.1 M36 96 h.1 M22 68 h.1 M22 38 h.1" stroke="#0B7A5C" stroke-width="10"></path><path d="M58 42 l8 8 M66 42 l-8 8 M76 40 l8 8 M84 40 l-8 8 M68 54 l8 8 M76 54 l-8 8 M54 60 l8 8 M62 60 l-8 8 M82 60 l8 8 M90 60 l-8 8 M70 70 l8 8 M78 70 l-8 8" stroke="#C22F2A" stroke-width="3.5"></path><path d="M72 24 a33 33 0 1 0 .1 0" stroke="#7A3E9D" stroke-width="3" stroke-dasharray="4 8"></path><path d="M14 32 L132 86" stroke="#2468B4" stroke-width="4.5" stroke-dasharray="9 9"></path></svg><h3 class="bad">Fails</h3><div style="font-size:16px;line-height:1.35">It needs a curve, so accuracy is very low</div></div>
+</div>
+<p style="margin:18px 0 0">This is true in 2D, 3D, 4D and beyond. It led to the <strong>Multi-Layer Perceptron</strong>.</p>
+</div></div>
+<div class="wrap" id="next"></div>
+</main>
+<script src="../../assets/site.js"></script>
+<script src="perceptron.js"></script>
+</body>
+</html>
