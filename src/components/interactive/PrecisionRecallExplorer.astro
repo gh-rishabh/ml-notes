@@ -1,0 +1,205 @@
+---
+/** The mango machine at five thresholds: precision against recall, and the F score that weighs them with β. */
+import RangeSlider from './RangeSlider.astro';
+
+const scores = [
+  { id: 'precision', name: 'Precision' },
+  { id: 'recall', name: 'Recall' },
+  { id: 'f-score', name: 'F score' },
+];
+---
+
+<precision-recall-explorer>
+  <form autocomplete="off">
+    <dl>
+      <div>
+        <dt>TP</dt>
+        <dd data-count="truePositives">25</dd>
+      </div>
+      <div class="wrong">
+        <dt>FP</dt>
+        <dd data-count="falsePositives">15</dd>
+      </div>
+      <div class="wrong">
+        <dt>FN</dt>
+        <dd data-count="falseNegatives">5</dd>
+      </div>
+      <div>
+        <dt>TN</dt>
+        <dd data-count="trueNegatives">55</dd>
+      </div>
+    </dl>
+    <div class="bars">
+      {scores.map(({ id, name }) => (
+        <div class="row" data-score={id}>
+          <span>{name}</span>
+          <div class="track">
+            <div class:list={['bar', id]} />
+          </div>
+          <strong>0%</strong>
+        </div>
+      ))}
+    </div>
+    <div class="sliders">
+      <RangeSlider
+        id="metric-threshold"
+        name="Threshold"
+        min={0.1}
+        max={0.9}
+        step={0.2}
+        value={0.5}
+      />
+      <RangeSlider id="metric-beta" name="β" min={0.5} max={2} step={0.5} value={1} />
+    </div>
+    <p class="result" aria-live="polite">
+      25 of the 40 picked are ripe, and 5 ripe ones are missed
+    </p>
+  </form>
+</precision-recall-explorer>
+
+<script>
+  import {
+    fBeta,
+    MANGO_THRESHOLDS,
+    precision,
+    recall,
+    type Counts,
+  } from '@/lib/classification-metrics';
+  import { formatNumber } from '@/lib/format';
+
+  class PrecisionRecallExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string): number {
+      const slider = this.querySelector<HTMLInputElement>(`#metric-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, 1);
+      return value;
+    }
+
+    private showScore(id: string, value: number) {
+      const row = this.querySelector(`[data-score="${id}"]`)!;
+      row.querySelector<HTMLElement>('.bar')!.style.width = `${value * 100}%`;
+      row.querySelector('strong')!.textContent = `${formatNumber(value * 100, 0)}%`;
+    }
+
+    private update() {
+      const threshold = this.readSlider('threshold');
+      const beta = this.readSlider('beta');
+      // The slider value can be a tiny bit off, such as 0.30000000000000004.
+      const { counts } = MANGO_THRESHOLDS.find(
+        (row) => Math.abs(row.threshold - threshold) < 0.01,
+      )!;
+      for (const [name, value] of Object.entries(counts) as [keyof Counts, number][]) {
+        this.querySelector(`[data-count="${name}"]`)!.textContent = String(value);
+      }
+      this.showScore('precision', precision(counts));
+      this.showScore('recall', recall(counts));
+      this.showScore('f-score', fBeta(counts, beta));
+
+      const { truePositives, falsePositives, falseNegatives } = counts;
+      const missed =
+        falseNegatives === 0 ? 'none are missed' : `${falseNegatives} ripe ones are missed`;
+      this.querySelector('.result')!.textContent =
+        `${truePositives} of the ${truePositives + falsePositives} picked are ripe, and ${missed}`;
+    }
+  }
+
+  customElements.define('precision-recall-explorer', PrecisionRecallExplorer);
+</script>
+
+<style>
+  precision-recall-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 20px 20px 0;
+    text-align: center;
+  }
+
+  dl > div {
+    padding: 8px 4px;
+    background: var(--colour-mint-pale);
+  }
+
+  dl > .wrong {
+    background: var(--colour-pink-pale);
+  }
+
+  dt {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .bars {
+    padding: 20px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 54px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .row strong {
+    text-align: right;
+  }
+
+  .track {
+    background: var(--colour-paper);
+    outline: var(--line);
+  }
+
+  .bar {
+    height: 26px;
+  }
+
+  .precision {
+    background: var(--colour-blue);
+  }
+
+  .recall {
+    background: var(--colour-green);
+  }
+
+  .f-score {
+    background: var(--colour-yellow);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

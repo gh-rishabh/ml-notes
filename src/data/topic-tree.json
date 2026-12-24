@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "logistic-regression",
+  "featuredTopicId": "classification-metrics",
   "subjects": [
     {
       "id": "machine-learning",
@@ -36,8 +36,7 @@
         },
         {
           "id": "classification-metrics",
-          "name": "Classification metrics",
-          "isNext": true
+          "name": "Classification metrics"
         },
         {
           "id": "decision-trees",
@@ -45,7 +44,8 @@
         },
         {
           "id": "svm",
-          "name": "SVM"
+          "name": "SVM",
+          "isNext": true
         }
       ]
     },

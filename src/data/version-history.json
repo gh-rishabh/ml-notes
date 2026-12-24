@@ -1,5 +1,29 @@
 [
   {
+    "topicId": "website",
+    "version": 5,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "Short names keep their capitals",
+    "request": "",
+    "removed": ["Small letters in short names at the bottom of the page, such as \"svm\"."],
+    "added": ["\"Next to grow\" now writes short names in capitals, such as SVM."]
+  },
+  {
+    "topicId": "classification-metrics",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First classification metrics note",
+    "request": "Before going on can you explain me roc and auc in simple way",
+    "removed": [],
+    "added": [
+      "Three parts, from the ML algorithms notes: the confusion matrix and accuracy, then precision, recall and F-beta, then ROC and AUC.",
+      "Two sliders for the mango-sorting machine: precision against recall, and one point moving along the ROC curve.",
+      "The simple meaning of AUC from the chat, as a grid of 25 ripe and unripe pairs."
+    ]
+  },
+  {
     "topicId": "logistic-regression",
     "version": 1,
     "date": "2026-12-24",

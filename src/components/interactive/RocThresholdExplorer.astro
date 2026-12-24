@@ -1,0 +1,173 @@
+---
+/** Ten mangoes on a score line, and the ROC curve. Moving the threshold moves one point along the curve. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { RIPE_SCORES, TEN_MANGO_CURVE, UNRIPE_SCORES } from '@/lib/classification-metrics';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scales.
+const toScoreX = (score: number) => 30 + score * 420;
+const toX = (rate: number) => 80 + rate * 340;
+const toY = (rate: number) => 410 - rate * 280;
+const curve = TEN_MANGO_CURVE.map(
+  (point) => `${toX(point.falsePositiveRate)} ${toY(point.truePositiveRate)}`,
+).join(' L');
+---
+
+<roc-threshold-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 450"
+      role="img"
+      aria-label="Ten mangoes placed by score from 0 to 1, with a line for the threshold. Below, the ROC curve of these mangoes, with a diamond at the point for this threshold and a dashed diagonal for random guessing."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <rect class="picked" y="18" height="44"></rect>
+      <path class="axis" d="M30 62 H450"></path>
+      {RIPE_SCORES.map((score) => (
+        <DataPoint x={toScoreX(score)} y={40} classNumber={1} size={16} />
+      ))}
+      {UNRIPE_SCORES.map((score) => (
+        <DataPoint x={toScoreX(score)} y={40} classNumber={0} size={16} />
+      ))}
+      <path class="threshold"></path>
+      <text x="30" y="92" fill="var(--colour-ink-soft)">
+        score 0
+      </text>
+      <text x="450" y="92" text-anchor="end" fill="var(--colour-ink-soft)">
+        score 1
+      </text>
+      <path class="area" d={`M${curve} L${toX(1)} ${toY(0)}Z`}></path>
+      <path class="axis" d={`M80 122 V410 H434`}></path>
+      <path class="random" d={`M${toX(0)} ${toY(0)} L${toX(1)} ${toY(1)}`}></path>
+      <path class="curve" d={`M${curve}`}></path>
+      <path class="marker" d="M0 -14 L14 0 L0 14 L-14 0Z"></path>
+      <text x="410" y="380" text-anchor="end" fill="var(--colour-yes-text)">
+        AUC = 0.88
+      </text>
+      <text x="68" y="138" text-anchor="end" fill="var(--colour-ink-soft)">
+        1
+      </text>
+      <text x="68" y="416" text-anchor="end" fill="var(--colour-ink-soft)">
+        0
+      </text>
+      <text x="20" y="276" fill="var(--colour-ink)">
+        TPR
+      </text>
+      <text x="420" y="440" text-anchor="end" fill="var(--colour-ink)">
+        FPR
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="roc-threshold" name="Threshold" min={0} max={1} step={0.05} value={0.5} />
+    </div>
+    <p class="result" aria-live="polite">
+      Caught 4 of 5 ripe, let in 1 of 5 unripe
+    </p>
+  </form>
+</roc-threshold-explorer>
+
+<script>
+  import { RIPE_SCORES, rocPointAt, UNRIPE_SCORES } from '@/lib/classification-metrics';
+  import { formatNumber } from '@/lib/format';
+
+  const toScoreX = (score: number) => 30 + score * 420;
+  const toX = (rate: number) => 80 + rate * 340;
+  const toY = (rate: number) => 410 - rate * 280;
+
+  class RocThresholdExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#roc-threshold')!;
+      const threshold = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(threshold, 2);
+
+      const lineX = toScoreX(threshold);
+      this.querySelector('.threshold')!.setAttribute('d', `M${lineX} 8 V72`);
+      const picked = this.querySelector('.picked')!;
+      picked.setAttribute('x', String(lineX));
+      picked.setAttribute('width', String(toScoreX(1) - lineX));
+
+      const { truePositiveRate, falsePositiveRate } = rocPointAt(threshold);
+      this.querySelector('.marker')!.setAttribute(
+        'transform',
+        `translate(${toX(falsePositiveRate)} ${toY(truePositiveRate)})`,
+      );
+      const ripe = Math.round(truePositiveRate * RIPE_SCORES.length);
+      const unripe = Math.round(falsePositiveRate * UNRIPE_SCORES.length);
+      this.querySelector('.result')!.textContent =
+        `Caught ${ripe} of 5 ripe, let in ${unripe} of 5 unripe`;
+    }
+  }
+
+  customElements.define('roc-threshold-explorer', RocThresholdExplorer);
+</script>
+
+<style>
+  roc-threshold-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .picked,
+  .area {
+    fill: var(--colour-mint-pale);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .threshold {
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  .random {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 3;
+    stroke-dasharray: 8 7;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .marker {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

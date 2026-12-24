@@ -1,0 +1,63 @@
+---
+title: Confusion matrix and accuracy
+shortTitle: Confusion matrix
+intro: Classification metrics measure how well the predicted classes match the real ones. They all start from one small table.
+---
+
+<ConfusionMatrixDiagram />
+
+## The example
+
+A **mango-sorting machine** checks 100 mangoes. All the numbers in this topic are sample numbers.
+
+- **30** are really ripe. This is the positive class, **1**
+- **70** are really unripe. This is the negative class, **0**
+- The machine puts **40** in the "ripe" basket
+
+## The confusion matrix
+
+A **confusion matrix** is a table that compares the **actual** classes with the **predicted** classes.
+
+<TermList>
+  <Term name="TP, true positive">Ripe, and the machine picked it. **Right**</Term>
+  <Term name="FP, false positive">Unripe, but the machine picked it. A false alarm, also called a **Type I error**</Term>
+  <Term name="FN, false negative">Ripe, but the machine missed it. Also called a **Type II error**</Term>
+  <Term name="TN, true negative">Unripe, and the machine left it out. **Right**</Term>
+</TermList>
+
+<Callout title="Naming trick">
+  The **second** word is what the model said: positive or negative. The **first** word says if it was right: true or false.
+</Callout>
+
+## Accuracy
+
+**Accuracy** is the share of all predictions that are correct.
+
+<Formula>Accuracy = (TP + TN) / (TP + TN + FP + FN)</Formula>
+
+<Formula>(25 + 55) / 100 = 80%</Formula>
+
+## The accuracy trap
+
+Do not trust accuracy alone when the classes are **imbalanced**.
+
+Say you have 1000 records: 900 of class 1 and 100 of class 0. A useless model **always** says 1.
+
+<BarComparison
+  bars={[
+    { name: 'Accuracy, %', value: 90 },
+    { name: 'Class 0 found, %', value: 0 },
+  ]}
+/>
+
+It gets **90% accuracy** and never finds a single class 0 record. The next part has better metrics for this.
+
+## Quick check
+
+A small table has 7 rows: TP = 3, FP = 2, FN = 1 and TN = 1.
+
+<Formula>Accuracy = (3 + 1) / 7 = 4/7 ≈ 57%</Formula>
+
+<Callout title="Remember this">
+  Accuracy counts every mistake the same. But a false alarm and a miss often do not cost the same.
+</Callout>

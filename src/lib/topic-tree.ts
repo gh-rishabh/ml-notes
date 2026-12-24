@@ -27,3 +27,8 @@ export function getTopicName(topicId: string): string {
   if (topicId === 'website') return 'Website';
   return allTopics.find((topic) => topic.id === topicId)?.name ?? topicId;
 }
+
+/** The name inside a sentence. Short names in capitals, such as SVM, keep them. */
+export function toSentenceName(name: string): string {
+  return name === name.toUpperCase() ? name : name.toLowerCase();
+}

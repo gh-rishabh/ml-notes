@@ -1,0 +1,110 @@
+---
+title: ROC curve and AUC
+shortTitle: ROC and AUC
+intro: Precision and recall need one threshold. ROC shows every threshold at once, and AUC turns it into one number.
+---
+
+<RocCurveDiagram />
+
+## What they are
+
+- **ROC curve**: a graph of **TPR** against **FPR** at every threshold
+- **AUC**: the **area under** that curve. One number for how well the model separates the two classes
+
+## TPR and FPR
+
+<Formula>TPR = TP / (TP + FN)</Formula>
+
+Of the really **ripe** mangoes, how many did you catch? It is the same as recall. **Higher** is better.
+
+<Formula>FPR = FP / (FP + TN)</Formula>
+
+Of the really **unripe** mangoes, how many did you let in? **Lower** is better.
+
+## One threshold, one point
+
+The machine gives each mango a **ripeness score** from 0 to 1. Mangoes at or above the threshold go in the basket. Here are 10 **sample** mangoes. Green squares are ripe, pink crosses are unripe.
+
+<RocThresholdExplorer />
+
+Lower the threshold and you catch more ripe ones, but more unripe ones get in too.
+
+## The mango machine
+
+These are the five points in the picture at the top, for 30 ripe and 70 unripe mangoes.
+
+| Threshold | TPR | FPR |
+| --- | --- | --- |
+| 0.9, strict | 12/30 = 40% | 2/70 = 3% |
+| 0.7 | 20/30 = 67% | 7/70 = 10% |
+| 0.5 | 25/30 = 83% | 15/70 = 21% |
+| 0.3 | 28/30 = 93% | 35/70 = 50% |
+| 0.1, loose | 30/30 = 100% | 63/70 = 90% |
+
+## How to read it
+
+- **Top-left corner**: perfect. It catches all the ripe ones and lets in no unripe ones
+- **Diagonal**: random guessing
+- The more the curve bends towards the top-left, the better
+
+| AUC | Meaning |
+| --- | --- |
+| **1** | Perfect |
+| **0.87** | Our machine, quite good |
+| **0.5** | Random guessing |
+| Below 0.5 | Worse than guessing. The scores are probably flipped |
+
+## The easy meaning of AUC
+
+Pick one ripe and one unripe mango at random. AUC is the **chance that the ripe one has the higher score**.
+
+For the 10 mangoes there are 5 × 5 = **25 pairs**. The ripe one wins **22**.
+
+<AucPairsDiagram />
+
+<Formula>AUC = 22 / 25 = 0.88</Formula>
+
+It is the same number as the area under the curve in the slider.
+
+## What to use it for
+
+**Compare models.** A higher AUC is better **overall**. It is not always better at every threshold, because two curves can cross.
+
+**Choose a threshold.**
+
+- The shop picks **0.7**, for a low FPR
+- The juice factory picks **0.3**, for a high TPR
+
+<Callout title="Be careful">
+  When the positive class is very rare, such as fraud, AUC can look too good. Check precision and recall as well.
+</Callout>
+
+## In code
+
+```python
+from sklearn.metrics import (
+    confusion_matrix, f1_score, fbeta_score,
+    precision_score, recall_score, roc_auc_score,
+)
+
+# 25 TP, 15 FP, 5 FN, 55 TN
+actual    = [1] * 25 + [0] * 15 + [1] * 5 + [0] * 55
+predicted = [1] * 40 + [0] * 60
+
+confusion_matrix(actual, predicted)     # [[55, 15], [5, 25]]
+precision_score(actual, predicted)      # 0.625
+recall_score(actual, predicted)         # 0.833
+f1_score(actual, predicted)             # 0.714
+fbeta_score(actual, predicted, beta=2)  # 0.781
+
+# AUC needs the scores, not the 0s and 1s
+is_ripe = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0]
+scores = [0.95, 0.85, 0.75, 0.6, 0.35, 0.7, 0.45, 0.3, 0.2, 0.1]
+roc_auc_score(is_ripe, scores)          # 0.88
+```
+
+sklearn prints the matrix in another order: **[[TN, FP], [FN, TP]]**. The rows are the actual classes.
+
+<Callout title="Remember this">
+  ROC tries every threshold. AUC asks: does a real positive usually score higher than a real negative?
+</Callout>

@@ -1,0 +1,90 @@
+---
+title: Precision, recall and F-beta
+shortTitle: Precision and recall
+intro: Precision looks at what you picked. Recall looks at what you should have picked.
+---
+
+<PrecisionRecallExplorer />
+
+This is the mango machine. A **strict** machine has a high threshold and picks few mangoes. A **loose** one picks many.
+
+## Precision
+
+Of all the cases **predicted positive**, the share that are really positive.
+
+<Formula>Precision = TP / (TP + FP)</Formula>
+
+<Formula>25 / (25 + 15) = 62.5%</Formula>
+
+So more than 1 in 3 mangoes in the basket is unripe.
+
+Use it when a **false positive is costly**:
+
+- A shop sells the basket straight to customers. An unripe mango means an angry customer
+- A spam filter. A good email sent to spam is costly
+
+## Recall
+
+Of all the cases that are **really positive**, the share the model found. It is also called **sensitivity** or **TPR**.
+
+<Formula>Recall = TP / (TP + FN)</Formula>
+
+<Formula>25 / (25 + 5) ≈ 83%</Formula>
+
+So 5 ripe mangoes were missed.
+
+Use it when a **false negative is costly**:
+
+- A juice factory wants every ripe mango. A missed one is waste
+- Card fraud. A missed fraud costs money
+
+## The trade-off
+
+| Machine | Precision | Recall |
+| --- | --- | --- |
+| **Strict**, picks 20, all ripe | 100% | 67% |
+| **Loose**, picks 60, 30 are ripe | 50% | 100% |
+
+- Stricter → precision goes up ↑, recall goes down ↓
+- Looser → recall goes up ↑, precision goes down ↓
+
+Recall can only move that way. Precision **usually** does, but it can wobble a little.
+
+## F-beta: one score for both
+
+The **F-beta score** is a weighted harmonic mean of precision (P) and recall (R). **β** sets how much more recall counts than precision.
+
+<Formula>F<sub>β</sub> = (1 + β²) · P · R / (β² · P + R)</Formula>
+
+With β = 1 it is the **F1 score**:
+
+<Formula>F1 = 2 · P · R / (P + R)</Formula>
+
+<Formula>2 × 0.625 × 0.833 / 1.458 ≈ 0.71</Formula>
+
+| β | Use when | Example |
+| --- | --- | --- |
+| **1** | FP and FN matter equally | General use |
+| **0.5** | FP matters more | Spam filter, shop |
+| **2** | FN matters more | Fraud, juice factory |
+
+A stock-market crash alert also uses β = 2, because a missed crash is worse than a false alarm.
+
+Move the sliders at the top. With β = 0.5 the best threshold is **0.7**. With β = 2 it is **0.5**, and 0.3 is close behind.
+
+<Callout title="Common mistakes">
+  Do not swap precision and recall. And the bottom of F-beta is **β² · P + R**, not P + R.
+</Callout>
+
+## Why harmonic, not a normal average?
+
+A model picks **all 100** mangoes. Its recall is 100%, but its precision is only 30%.
+
+- Normal average: **65%**, which looks fine
+- F1: **46%**, which does not
+
+The harmonic mean stays close to the **smaller** number, so a model can't hide one bad score behind a good one.
+
+<Callout title="Memory trick">
+  **P**recision: how **P**ure are my picks? **R**ecall: did I **R**ecover all the real ones?
+</Callout>

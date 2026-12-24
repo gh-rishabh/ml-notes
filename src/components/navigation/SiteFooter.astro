@@ -1,13 +1,13 @@
 ---
 import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
 import { sitePath } from '@/lib/site-path';
-import { nextTopic } from '@/lib/topic-tree';
+import { nextTopic, toSentenceName } from '@/lib/topic-tree';
 ---
 
 <footer>
   <div class="page-container">
     <div class="message">
-      <h2>{nextTopic ? `Next to grow: ${nextTopic.name.toLowerCase()}` : 'Keep growing'}</h2>
+      <h2>{nextTopic ? `Next to grow: ${toSentenceName(nextTopic.name)}` : 'Keep growing'}</h2>
       <a href={sitePath('what-changed/')}>See what changed</a>
     </div>
     <PixelSprite name="tree" class="footer-tree" />

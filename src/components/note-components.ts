@@ -4,12 +4,14 @@
  */
 import ArchitectureChangesDiagram from './diagrams/ArchitectureChangesDiagram.astro';
 import AssumptionChecksDiagram from './diagrams/AssumptionChecksDiagram.astro';
+import AucPairsDiagram from './diagrams/AucPairsDiagram.astro';
 import BackpropNetworkDiagram from './diagrams/BackpropNetworkDiagram.astro';
 import BestFitLineDiagram from './diagrams/BestFitLineDiagram.astro';
 import BiasVarianceDiagram from './diagrams/BiasVarianceDiagram.astro';
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CoefficientShrinkDiagram from './diagrams/CoefficientShrinkDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
+import ConfusionMatrixDiagram from './diagrams/ConfusionMatrixDiagram.astro';
 import CostBowlDiagram from './diagrams/CostBowlDiagram.astro';
 import CostShapesDiagram from './diagrams/CostShapesDiagram.astro';
 import DataSplitDiagram from './diagrams/DataSplitDiagram.astro';
@@ -36,6 +38,7 @@ import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
 import PolynomialFitDiagram from './diagrams/PolynomialFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
+import RocCurveDiagram from './diagrams/RocCurveDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import StratifiedFoldsDiagram from './diagrams/StratifiedFoldsDiagram.astro';
@@ -64,8 +67,10 @@ import PenaltyCurveExplorer from './interactive/PenaltyCurveExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
 import PolynomialCurveExplorer from './interactive/PolynomialCurveExplorer.astro';
+import PrecisionRecallExplorer from './interactive/PrecisionRecallExplorer.astro';
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
 import RidgeLassoExplorer from './interactive/RidgeLassoExplorer.astro';
+import RocThresholdExplorer from './interactive/RocThresholdExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -79,6 +84,7 @@ export const noteComponents = {
   AdjustedRSquaredExplorer,
   ArchitectureChangesDiagram,
   AssumptionChecksDiagram,
+  AucPairsDiagram,
   BackpropNetworkDiagram,
   BackpropTrainingExplorer,
   BarComparison,
@@ -89,6 +95,7 @@ export const noteComponents = {
   Callout,
   CoefficientShrinkDiagram,
   CombinePerceptronsDiagram,
+  ConfusionMatrixDiagram,
   CostBowlDiagram,
   CostCurveExplorer,
   CostShapesDiagram,
@@ -134,10 +141,13 @@ export const noteComponents = {
   PlaneFitDiagram,
   PolynomialCurveExplorer,
   PolynomialFitDiagram,
+  PrecisionRecallExplorer,
   ProbabilityBandsDiagram,
   RSquaredDiagram,
   RegressionLossExplorer,
   RidgeLassoExplorer,
+  RocCurveDiagram,
+  RocThresholdExplorer,
   SideBySide,
   SlopeDirectionDiagram,
   StepFunctionGraph,

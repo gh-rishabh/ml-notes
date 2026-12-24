@@ -1,0 +1,91 @@
+---
+/** 100 mangoes in the four boxes of a confusion matrix. Squares are ripe and crosses are unripe. */
+import DataPoint from './DataPoint.astro';
+
+const boxes: { name: string; count: number; classNumber: 0 | 1; isRight: boolean }[] = [
+  { name: 'TP', count: 25, classNumber: 1, isRight: true },
+  { name: 'FP', count: 15, classNumber: 0, isRight: false },
+  { name: 'FN', count: 5, classNumber: 1, isRight: false },
+  { name: 'TN', count: 55, classNumber: 0, isRight: true },
+];
+const IN_A_ROW = 14;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 384"
+    role="img"
+    aria-label="A confusion matrix of 100 mangoes. In the basket, predicted ripe: 25 are really ripe, TP, and 15 are unripe, FP. Left out, predicted unripe: 5 are really ripe, FN, and 55 are unripe, TN."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="26" fill="var(--colour-yes-text)">
+      really ripe: 30
+    </text>
+    <text x="246" y="26" fill="var(--colour-no-text)">
+      really unripe: 70
+    </text>
+    <text x="10" y="66" fill="var(--colour-ink-soft)">
+      Predicted ripe, in the basket: 40
+    </text>
+    <text x="10" y="232" fill="var(--colour-ink-soft)">
+      Predicted unripe, left out: 60
+    </text>
+    {boxes.map(({ name, count, classNumber, isRight }, index) => {
+      const left = 10 + (index % 2) * 236;
+      const top = index < 2 ? 78 : 244;
+      return (
+        <>
+          <rect class={isRight ? 'right' : 'wrong'} x={left} y={top} width="224" height="118" />
+          <text x={left + 14} y={top + 32} fill="var(--colour-ink)">
+            {name} = {count}
+          </text>
+          <text
+            x={left + 210}
+            y={top + 32}
+            text-anchor="end"
+            fill={isRight ? 'var(--colour-yes-text)' : 'var(--colour-no-text)'}
+          >
+            {isRight ? 'right' : 'wrong'}
+          </text>
+          {Array.from({ length: count }, (_, i) => (
+            <DataPoint
+              x={left + 20 + (i % IN_A_ROW) * 14}
+              y={top + 54 + Math.floor(i / IN_A_ROW) * 16}
+              classNumber={classNumber}
+              size={9}
+            />
+          ))}
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .right {
+    fill: var(--colour-mint-pale);
+    stroke: var(--colour-green);
+    stroke-width: 3;
+  }
+
+  .wrong {
+    fill: var(--colour-surface);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3;
+    stroke-dasharray: 8 5;
+  }
+</style>

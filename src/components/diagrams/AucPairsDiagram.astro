@@ -1,0 +1,91 @@
+---
+/** Every ripe mango against every unripe one. AUC is the share of pairs where the ripe one scores higher. */
+import { RIPE_SCORES, UNRIPE_SCORES } from '@/lib/classification-metrics';
+
+const CELL = { width: 72, height: 46 };
+const LEFT = 100;
+const TOP = 74;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 314"
+    role="img"
+    aria-label="A grid of 5 ripe mangoes against 5 unripe mangoes. The ripe mango has the higher score in 22 of the 25 pairs. It loses 3: 0.6 loses to 0.7, and 0.35 loses to 0.7 and 0.45."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x={LEFT} y="26" fill="var(--colour-no-text)">
+      unripe scores
+    </text>
+    <text x="10" y="60" fill="var(--colour-yes-text)">
+      ripe
+    </text>
+    {UNRIPE_SCORES.map((score, column) => (
+      <text
+        x={LEFT + column * CELL.width + CELL.width / 2 - 2}
+        y="60"
+        text-anchor="middle"
+        fill="var(--colour-no-text)"
+      >
+        {score}
+      </text>
+    ))}
+    {RIPE_SCORES.map((ripe, row) => {
+      const y = TOP + row * CELL.height;
+      return (
+        <>
+          <text x="10" y={y + 29} fill="var(--colour-yes-text)">
+            {ripe}
+          </text>
+          {UNRIPE_SCORES.map((unripe, column) => {
+            const x = LEFT + column * CELL.width;
+            const middle = x + CELL.width / 2 - 2;
+            const isWon = ripe > unripe;
+            return (
+              <>
+                <rect class={isWon ? 'won' : 'lost'} x={x} y={y} width="68" height="42" />
+                <path
+                  class="mark"
+                  d={
+                    isWon
+                      ? `M${middle - 10} ${y + 21} l7 8 l13 -16`
+                      : `M${middle - 8} ${y + 13} l16 16 m0 -16 l-16 16`
+                  }
+                />
+              </>
+            );
+          })}
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  .won {
+    fill: var(--colour-mint);
+  }
+
+  .lost {
+    fill: var(--colour-pink);
+  }
+
+  .mark {
+    stroke: var(--colour-ink);
+    stroke-width: 3.5;
+  }
+</style>
