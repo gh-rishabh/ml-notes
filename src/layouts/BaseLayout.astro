@@ -9,9 +9,11 @@ interface Props {
   /** Name of this page. Leave out on the home page. */
   title?: string;
   description: string;
+  /** The topic to mark in the phone menu, on note pages. */
+  currentTopicId?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, currentTopicId } = Astro.props;
 ---
 
 <!doctype html>
@@ -27,7 +29,7 @@ const { title, description } = Astro.props;
     <a class="skip-link" href="#main-content">
       Skip to content
     </a>
-    <SiteHeader />
+    <SiteHeader currentTopicId={currentTopicId} />
     <main id="main-content">
       <slot />
     </main>

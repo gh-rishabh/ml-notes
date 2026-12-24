@@ -1,6 +1,16 @@
 [
   {
     "topicId": "website",
+    "version": 4,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "Topic menu on phones",
+    "request": "like in desktop there is side menu where we can navigate through topic what about there is must be slider click it can show us same right",
+    "removed": [],
+    "added": ["A menu button on phones. It slides in the same topic tree as the desktop side menu."]
+  },
+  {
+    "topicId": "website",
     "version": 3,
     "date": "2026-12-24",
     "author": "Claude",

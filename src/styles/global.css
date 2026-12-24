@@ -12,6 +12,11 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* The page behind an open menu must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   overflow-x: clip;

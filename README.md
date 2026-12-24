@@ -19,7 +19,7 @@ src/
 │   ├── topic-tree.json        Subjects and topics shown in the tree
 │   └── version-history.json   The "What changed" page
 ├── components/
-│   ├── navigation/            Header, footer, topic sidebar, progress bar, next button
+│   ├── navigation/            Header, footer, topic sidebar, phone menu, progress bar
 │   ├── home/                  Hero, subject boxes, topic tree
 │   ├── note-blocks/           Formula, callout, term list, comparison cards, bars
 │   ├── diagrams/              Drawings that explain an idea

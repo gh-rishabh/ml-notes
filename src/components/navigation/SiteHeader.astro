@@ -4,6 +4,13 @@ import { getFirstPartUrls } from '@/lib/notes';
 import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
 import { featuredTopic } from '@/lib/topic-tree';
+import TopicDrawer from './TopicDrawer.astro';
+
+interface Props {
+  currentTopicId?: string;
+}
+
+const { currentTopicId } = Astro.props;
 
 const homeUrl = sitePath('/');
 const historyUrl = sitePath('what-changed/');
@@ -13,6 +20,7 @@ const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
 ---
 
 <header>
+  <TopicDrawer currentTopicId={currentTopicId} />
   <nav aria-label="Main">
     <a class="logo" href={homeUrl}>
       <PixelSprite name="sprout" class="logo-sprite" />
@@ -21,9 +29,12 @@ const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
     <a class="wide-only" href={homeUrl} aria-current={isHome ? 'page' : undefined}>
       Topics
     </a>
-    <a href={historyUrl} aria-current={currentUrl === historyUrl ? 'page' : undefined}>
-      <span class="wide-only">What changed</span>
-      <span class="narrow-only">Changes</span>
+    <a
+      class="wide-only"
+      href={historyUrl}
+      aria-current={currentUrl === historyUrl ? 'page' : undefined}
+    >
+      What changed
     </a>
     <a class="main-action" href={isHome ? startReadingUrl : homeUrl}>
       {isHome ? 'Start reading' : 'All topics'}
@@ -32,9 +43,14 @@ const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
 </header>
 
 <style>
-  nav {
+  header {
     display: flex;
     border-bottom: var(--line);
+  }
+
+  nav {
+    display: flex;
+    flex: 1;
     font-size: 17px;
     font-weight: 500;
   }
@@ -72,21 +88,9 @@ const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
     color: var(--colour-surface);
   }
 
-  .narrow-only {
-    display: none;
-  }
-
   @media (max-width: 900px) {
-    a {
-      padding: 0 13px;
-    }
-
     .wide-only {
       display: none;
-    }
-
-    .narrow-only {
-      display: inline;
     }
   }
 </style>

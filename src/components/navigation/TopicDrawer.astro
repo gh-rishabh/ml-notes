@@ -1,0 +1,147 @@
+---
+/** Phone menu: a button in the header that slides in the topic tree from the left. */
+import { SITE_NAME } from '@/lib/site-name';
+import { sitePath } from '@/lib/site-path';
+import TopicTreeMenu from './TopicTreeMenu.astro';
+
+interface Props {
+  currentTopicId?: string;
+}
+
+const { currentTopicId } = Astro.props;
+---
+
+<topic-drawer>
+  <button type="button" class="open-button" aria-haspopup="dialog" aria-label="Open topics menu">
+    <svg viewBox="0 0 12 10" width="24" height="20" shape-rendering="crispEdges" aria-hidden="true">
+      <path fill="currentColor" d="M0 0h12v2h-12z M0 4h9v2h-9z M0 8h12v2h-12z"></path>
+    </svg>
+  </button>
+
+  <dialog aria-label="Topics">
+    <div class="drawer-header">
+      <strong>{SITE_NAME}</strong>
+      <button type="button" class="close-button" aria-label="Close topics menu">
+        <svg
+          viewBox="0 0 7 7"
+          width="21"
+          height="21"
+          shape-rendering="crispEdges"
+          aria-hidden="true"
+        >
+          <path
+            fill="currentColor"
+            d="M0 0h1v1h-1z M1 1h1v1h-1z M2 2h1v1h-1z M3 3h1v1h-1z M4 4h1v1h-1z M5 5h1v1h-1z M6 6h1v1h-1z M6 0h1v1h-1z M5 1h1v1h-1z M4 2h1v1h-1z M2 4h1v1h-1z M1 5h1v1h-1z M0 6h1v1h-1z"
+          ></path>
+        </svg>
+      </button>
+    </div>
+    <nav aria-label="Topics">
+      <TopicTreeMenu currentTopicId={currentTopicId} />
+      <a class="page-link" href={sitePath('/')}>
+        Home
+      </a>
+      <a class="page-link" href={sitePath('what-changed/')}>
+        What changed
+      </a>
+    </nav>
+  </dialog>
+</topic-drawer>
+
+<script>
+  class TopicDrawer extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector('dialog')!;
+      this.querySelector('.open-button')!.addEventListener('click', () => dialog.showModal());
+      this.querySelector('.close-button')!.addEventListener('click', () => dialog.close());
+
+      // The dialog's content fills it, so a click on the dialog itself is a click outside the drawer.
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+
+      // Do not leave the phone menu open when the screen becomes wide.
+      matchMedia('(min-width: 901px)').addEventListener('change', () => dialog.close());
+    }
+  }
+
+  customElements.define('topic-drawer', TopicDrawer);
+</script>
+
+<style>
+  topic-drawer {
+    display: none;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 0;
+    background: none;
+  }
+
+  .open-button {
+    border-right: var(--line);
+  }
+
+  dialog {
+    width: min(320px, 86vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    background: var(--colour-paper);
+    color: var(--colour-ink);
+    transform: translateX(-100%);
+    transition:
+      transform 0.25s ease-out,
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+
+  dialog[open] {
+    transform: none;
+  }
+
+  dialog::backdrop {
+    background: rgb(21 23 26 / 55%);
+  }
+
+  @starting-style {
+    dialog[open] {
+      transform: translateX(-100%);
+    }
+  }
+
+  .drawer-header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 18px;
+    border-bottom: var(--line);
+    background: var(--colour-mint);
+    font-size: 19px;
+  }
+
+  .page-link {
+    display: block;
+    padding: 14px 18px;
+    border-bottom: var(--line);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (max-width: 900px) {
+    topic-drawer {
+      display: block;
+    }
+  }
+</style>
