@@ -1,0 +1,69 @@
+---
+/** What each degree can draw: a flat line, a sloped line, one bend, and many bends. */
+const shapes: { name: string; shape: string; curve: (x: number) => number }[] = [
+  { name: 'Degree 0', shape: 'constant', curve: () => 0.5 },
+  { name: 'Degree 1', shape: 'straight line', curve: (x) => 0.15 + 0.7 * x },
+  { name: 'Degree 2', shape: 'parabola', curve: (x) => 0.12 + 3.1 * (x - 0.5) ** 2 },
+  {
+    name: 'High degree',
+    shape: 'wiggly curve',
+    curve: (x) => 0.5 + 0.32 * Math.sin(x * 15) * (0.5 + 0.6 * x),
+  },
+];
+const steps = Array.from({ length: 61 }, (_, index) => index / 60);
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 400"
+    role="img"
+    aria-label="Four small graphs. Degree 0 is a flat line. Degree 1 is a sloped straight line. Degree 2 is a parabola with one bend. A high degree is a wiggly curve with many bends."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {shapes.map(({ name, shape, curve }, index) => {
+      const left = index % 2 === 0 ? 10 : 254;
+      const top = index < 2 ? 0 : 204;
+      const path = steps
+        .map((x) => `${(left + 8 + x * 200).toFixed(1)} ${(top + 184 - curve(x) * 120).toFixed(1)}`)
+        .join(' L');
+      return (
+        <>
+          <text x={left} y={top + 24} fill="var(--colour-ink)">
+            {name}
+          </text>
+          <text x={left} y={top + 50} fill="var(--colour-blue)">
+            {shape}
+          </text>
+          <path class="axis" d={`M${left} ${top + 62} V${top + 186} H${left + 214}`} />
+          <path class="curve" d={`M${path}`} />
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+</style>

@@ -11,6 +11,7 @@ import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
 import CostBowlDiagram from './diagrams/CostBowlDiagram.astro';
 import DataSplitDiagram from './diagrams/DataSplitDiagram.astro';
+import DegreeShapesDiagram from './diagrams/DegreeShapesDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
 import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
@@ -29,6 +30,7 @@ import OlsAreasDiagram from './diagrams/OlsAreasDiagram.astro';
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
+import PolynomialFitDiagram from './diagrams/PolynomialFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
@@ -51,6 +53,7 @@ import ModelComplexityExplorer from './interactive/ModelComplexityExplorer.astro
 import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
+import PolynomialCurveExplorer from './interactive/PolynomialCurveExplorer.astro';
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
@@ -78,6 +81,7 @@ export const noteComponents = {
   CostCurveExplorer,
   DataSplitDiagram,
   DecisionBoundaryExplorer,
+  DegreeShapesDiagram,
   DependencyChainDiagram,
   DescentStepExplorer,
   DimensionsDiagram,
@@ -109,6 +113,8 @@ export const noteComponents = {
   PerceptronDiagram,
   PlacementPredictor,
   PlaneFitDiagram,
+  PolynomialCurveExplorer,
+  PolynomialFitDiagram,
   ProbabilityBandsDiagram,
   RSquaredDiagram,
   RegressionLossExplorer,

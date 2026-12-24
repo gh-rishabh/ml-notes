@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "overfitting-and-underfitting",
+  "featuredTopicId": "polynomial-regression",
   "subjects": [
     {
       "id": "machine-learning",
@@ -17,6 +17,10 @@
         {
           "id": "overfitting-and-underfitting",
           "name": "Overfitting and underfitting"
+        },
+        {
+          "id": "polynomial-regression",
+          "name": "Polynomial regression"
         },
         {
           "id": "logistic-regression",

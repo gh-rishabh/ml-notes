@@ -79,3 +79,19 @@ export function evaluatePolynomial(coefficients: number[], x: number): number {
 export function polynomialErrors(coefficients: number[], points: Point[]): number[] {
   return points.map(({ x, y }) => y - evaluatePolynomial(coefficients, x));
 }
+
+/** Made-up points that sit exactly on y = 10 − 6x + x², so the working in the notes has whole numbers. */
+export const PARABOLA_POINTS: Point[] = [
+  { x: 1, y: 5 },
+  { x: 2, y: 2 },
+  { x: 3, y: 1 },
+  { x: 4, y: 2 },
+  { x: 5, y: 5 },
+  { x: 6, y: 10 },
+  { x: 7, y: 17 },
+];
+
+/** Σ (y − ŷ)² for a polynomial. */
+export function polynomialSquaredError(coefficients: number[], points: Point[]): number {
+  return polynomialErrors(coefficients, points).reduce((sum, error) => sum + error ** 2, 0);
+}

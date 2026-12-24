@@ -1,0 +1,96 @@
+---
+title: Polynomial regression
+shortTitle: Polynomial regression
+intro: When the data is curved, add powers of x so the line can bend.
+---
+
+<PolynomialFitDiagram />
+
+## What it is
+
+**Polynomial regression** is a form of linear regression. It models a **non-linear** relationship by adding **powers of the features**, such as x² and x³.
+
+Use it when a straight line gives a **high error** on curved data.
+
+<Formula>h<sub>θ</sub>(x) = β<sub>0</sub> + β<sub>1</sub>x + β<sub>2</sub>x² + … + β<sub>n</sub>x<sup>n</sup></Formula>
+
+The biggest power, **n**, is the **degree**.
+
+## What each degree looks like
+
+<DegreeShapesDiagram />
+
+Degree 1 is just **simple linear regression**.
+
+## A small example
+
+This is **sample data**. The points sit exactly on a curve, to keep the numbers simple.
+
+| x | x² | y | Line | Curve |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 5 | 0 | 5 |
+| 2 | 4 | 2 | 2 | 2 |
+| 3 | 9 | 1 | 4 | 1 |
+| 4 | 16 | 2 | 6 | 2 |
+| 5 | 25 | 5 | 8 | 5 |
+| 6 | 36 | 10 | 10 | 10 |
+| 7 | 49 | 17 | 12 | 17 |
+
+- Best **line**: ŷ = −2 + 2x. Total squared error = **84**
+- Best **curve**: ŷ = 10 − 6x + x². Total squared error = **0**
+
+The trick is the new **x² column**. The model treats it like one more feature.
+
+## Try it
+
+It starts at the best straight line. Move β<sub>2</sub> to bend it, then adjust the other two.
+
+<PolynomialCurveExplorer />
+
+## Why it is still called linear
+
+The model is linear in the **coefficients** β. Each β is only multiplied by a number and added. Only the **features** (x², x³) are curved.
+
+So nothing new is needed to train it. OLS and gradient descent work as before. It is multiple linear regression with extra columns.
+
+## With two features
+
+Degree 2 adds the squares and also the **product** x<sub>1</sub>x<sub>2</sub>:
+
+<Formula>β<sub>0</sub> + β<sub>1</sub>x<sub>1</sub> + β<sub>2</sub>x<sub>2</sub> + β<sub>3</sub>x<sub>1</sub>² + β<sub>4</sub>x<sub>2</sub>² + β<sub>5</sub>x<sub>1</sub>x<sub>2</sub></Formula>
+
+The columns grow fast. With **10** features, degree 2 gives **65** columns.
+
+## Choosing the degree
+
+The degree is a **hyperparameter**. You choose it before training.
+
+- **Too low**: the curve misses the pattern → **underfitting**
+- **Too high**, such as 15: the curve chases the noise → **overfitting**
+- Pick the degree with the lowest **validation** error
+
+Also **scale** the features. Powers get big quickly: if x is 100, then x² is 10,000.
+
+## In code
+
+```python
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+
+X = [[1], [2], [3], [4], [5], [6], [7]]
+y = [5, 2, 1, 2, 5, 10, 17]
+
+model = make_pipeline(
+    PolynomialFeatures(degree=2, include_bias=False),
+    LinearRegression(),
+)
+model.fit(X, y)
+model[-1].intercept_    # 10
+model[-1].coef_         # -6, 1
+model.predict([[8]])    # 26
+```
+
+<Callout title="Remember this">
+  Curved features, linear coefficients. Add powers of x, then do normal linear regression.
+</Callout>

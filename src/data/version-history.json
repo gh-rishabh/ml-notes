@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "polynomial-regression",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First polynomial regression note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "One part, from the ML algorithms notes: what it is, what each degree looks like, two features, why it is still linear, and choosing the degree.",
+      "A small sample where a straight line has an error of 84 and a curve has 0.",
+      "A slider that bends a straight line into a parabola, and a short sklearn example."
+    ]
+  },
+  {
     "topicId": "overfitting-and-underfitting",
     "version": 1,
     "date": "2026-12-24",

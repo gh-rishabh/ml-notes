@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   evaluatePolynomial,
   fitPolynomial,
+  PARABOLA_POINTS,
   polynomialErrors,
+  polynomialSquaredError,
   TEST_POINTS,
   TRAINING_POINTS,
 } from '../src/lib/polynomial-fit';
@@ -22,6 +24,15 @@ describe('polynomial fit', () => {
     const coefficients = fitPolynomial(points, 2);
     [2, -1, 3].forEach((value, index) => expect(coefficients[index]).toBeCloseTo(value));
     expect(evaluatePolynomial(coefficients, 2)).toBeCloseTo(12);
+  });
+
+  it('fits the parabola in the polynomial regression note, where a line does badly', () => {
+    const line = fitPolynomial(PARABOLA_POINTS, 1);
+    [-2, 2].forEach((value, index) => expect(line[index]).toBeCloseTo(value));
+    expect(polynomialSquaredError(line, PARABOLA_POINTS)).toBeCloseTo(84);
+    const curve = fitPolynomial(PARABOLA_POINTS, 2);
+    [10, -6, 1].forEach((value, index) => expect(curve[index]).toBeCloseTo(value));
+    expect(polynomialSquaredError(curve, PARABOLA_POINTS)).toBeCloseTo(0);
   });
 
   it('gives the errors shown in the notes', () => {
