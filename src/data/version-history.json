@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "backpropagation",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First backpropagation note",
+    "request": "also add bias for mila like Wnew= Wold+something",
+    "removed": [],
+    "added": [
+      "Five parts made from the three backpropagation lectures: what it is, the algorithm, why it goes backward, coding it from scratch, and why the update works.",
+      "Update rules for all 6 weights and all 3 biases, written as old value plus something.",
+      "A slider that trains the network on sample students, and one that shows the effect of the learning rate."
+    ]
+  },
+  {
     "topicId": "loss-functions",
     "version": 1,
     "date": "2026-12-24",

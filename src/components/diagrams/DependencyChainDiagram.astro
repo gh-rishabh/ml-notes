@@ -1,0 +1,122 @@
+---
+/** What the loss depends on, layer by layer. Only weights and biases can change, so we go back from the loss. */
+const BLOCK_WIDTH = 84;
+const BLOCK_HEIGHT = 46;
+type Block = {
+  x: number;
+  base: string;
+  layer?: string;
+  index?: string;
+  kind: 'weight' | 'output' | 'data';
+};
+const secondRow: Block[] = [
+  { x: 4, base: 'w', layer: '2', index: '11', kind: 'weight' },
+  { x: 98, base: 'w', layer: '2', index: '21', kind: 'weight' },
+  { x: 192, base: 'b', layer: '2', index: '1', kind: 'weight' },
+  { x: 286, base: 'o', index: '11', kind: 'output' },
+  { x: 380, base: 'o', index: '12', kind: 'output' },
+];
+const thirdRow: Block[] = [
+  { x: 4, base: 'w', layer: '1', index: '11', kind: 'weight' },
+  { x: 98, base: 'w', layer: '1', index: '21', kind: 'weight' },
+  { x: 192, base: 'b', layer: '1', index: '1', kind: 'weight' },
+  { x: 286, base: 'x', index: '1', kind: 'data' },
+  { x: 380, base: 'x', index: '2', kind: 'data' },
+];
+const FILLS = {
+  weight: 'var(--colour-sky)',
+  output: 'var(--colour-mint)',
+  data: 'var(--colour-line)',
+};
+const centre = (block: Block) => block.x + BLOCK_WIDTH / 2;
+const O11 = secondRow[3]!;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 350"
+    role="img"
+    aria-label="The loss L depends on y hat. Y hat depends on w2-11, w2-21, b2-1 and the hidden outputs o11 and o12. The hidden output o11 depends on w1-11, w1-21, b1-1 and the inputs x1 and x2, which are data and cannot change."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    <g class="wire">
+      <path d="M240 54 V82"></path>
+      {secondRow.map((block) => (
+        <path d={`M240 128 L${centre(block)} 168`}></path>
+      ))}
+      {thirdRow.map((block) => (
+        <path class="dashed" d={`M${centre(O11)} 214 L${centre(block)} 256`}></path>
+      ))}
+    </g>
+    <rect x="198" y="8" width={BLOCK_WIDTH} height={BLOCK_HEIGHT} fill="var(--colour-pink)"></rect>
+    <text x="240" y="40" fill="var(--colour-ink)">
+      L
+    </text>
+    <rect
+      x="198"
+      y="82"
+      width={BLOCK_WIDTH}
+      height={BLOCK_HEIGHT}
+      fill="var(--colour-green)"
+    ></rect>
+    <text x="240" y="114" fill="var(--colour-ink)">
+      ŷ
+    </text>
+    {[
+      { row: secondRow, y: 168 },
+      { row: thirdRow, y: 256 },
+    ].map(({ row, y }) =>
+      row.map((block) => (
+        <>
+          <rect
+            x={block.x}
+            y={y}
+            width={BLOCK_WIDTH}
+            height={BLOCK_HEIGHT}
+            fill={FILLS[block.kind]}
+          ></rect>
+          <text x={centre(block) - 6} y={y + 31} fill="var(--colour-ink)">
+            {block.base}
+            {block.layer && (
+              <tspan font-size="15" dy="-10">
+                {block.layer}
+              </tspan>
+            )}
+            <tspan font-size="15" dx={block.layer ? -8 : 0} dy={block.layer ? 18 : 7}>
+              {block.index}
+            </tspan>
+          </text>
+        </>
+      )),
+    )}
+    <text x="476" y="342" text-anchor="end" fill="var(--colour-ink-soft)">
+      grey = data, can't change
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .wire {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .dashed {
+    stroke-dasharray: 7 6;
+  }
+</style>

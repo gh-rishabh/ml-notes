@@ -1,0 +1,116 @@
+---
+/** The 2-2-1 network used in the backpropagation note, with all 6 weights and 3 biases labelled. */
+const INPUTS = [
+  { y: 90, name: '1' },
+  { y: 250, name: '2' },
+];
+const HIDDEN = [
+  { y: 90, name: '11' },
+  { y: 250, name: '12' },
+];
+const OUTPUT_Y = 170;
+const weightLabels = [
+  { x: 120, y: 72, layer: '1', index: '11' },
+  { x: 96, y: 150, layer: '1', index: '12' },
+  { x: 96, y: 206, layer: '1', index: '21' },
+  { x: 120, y: 284, layer: '1', index: '22' },
+  { x: 318, y: 112, layer: '2', index: '11' },
+  { x: 318, y: 250, layer: '2', index: '21' },
+];
+const biasLabels = [
+  { x: 210, y: 36, layer: '1', index: '1' },
+  { x: 210, y: 318, layer: '1', index: '2' },
+  { x: 398, y: 114, layer: '2', index: '1' },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label="Inputs x1 and x2 connect to two hidden nodes with outputs o11 and o12 through weights w1-11, w1-12, w1-21 and w1-22. Biases b1-1 and b1-2 are added at the hidden nodes. The hidden nodes connect to the output y hat through weights w2-11 and w2-21, and bias b2-1 is added at the output."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <g class="wire">
+      {INPUTS.map((input) =>
+        HIDDEN.map((node) => <path d={`M78 ${input.y} L200 ${node.y}`}></path>),
+      )}
+      {HIDDEN.map((node) => (
+        <path d={`M270 ${node.y} L390 ${OUTPUT_Y}`}></path>
+      ))}
+    </g>
+    {INPUTS.map((input) => (
+      <>
+        <rect x="10" y={input.y - 32} width="68" height="64" fill="var(--colour-yellow)"></rect>
+        <text x="30" y={input.y + 9} fill="var(--colour-ink)">
+          x
+          <tspan font-size="15" dy="6">
+            {input.name}
+          </tspan>
+        </text>
+      </>
+    ))}
+    {HIDDEN.map((node) => (
+      <>
+        <rect x="200" y={node.y - 35} width="70" height="70" fill="var(--colour-sky)"></rect>
+        <text x="214" y={node.y + 9} fill="var(--colour-ink)">
+          o
+          <tspan font-size="15" dy="6">
+            {node.name}
+          </tspan>
+        </text>
+      </>
+    ))}
+    <rect x="390" y={OUTPUT_Y - 40} width="80" height="80" fill="var(--colour-green)"></rect>
+    <text x="418" y={OUTPUT_Y + 9} fill="var(--colour-ink)">
+      ŷ
+    </text>
+    <g fill="var(--colour-no-text)">
+      {weightLabels.map((label) => (
+        <text x={label.x} y={label.y}>
+          w
+          <tspan font-size="15" dy="-10">
+            {label.layer}
+          </tspan>
+          <tspan font-size="15" dx="-8" dy="18">
+            {label.index}
+          </tspan>
+        </text>
+      ))}
+    </g>
+    <g fill="var(--colour-blue)">
+      {biasLabels.map((label) => (
+        <text x={label.x} y={label.y}>
+          b
+          <tspan font-size="15" dy="-10">
+            {label.layer}
+          </tspan>
+          <tspan font-size="15" dx="-8" dy="18">
+            {label.index}
+          </tspan>
+        </text>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .wire {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+</style>

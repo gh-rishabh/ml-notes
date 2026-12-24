@@ -1,0 +1,47 @@
+---
+title: Why it goes backward
+shortTitle: Why backward
+intro: The loss depends on ŷ, and ŷ depends on the layers before it. So we start at the loss and go back.
+---
+
+<DependencyChainDiagram />
+
+## Follow what depends on what
+
+- L = (y − ŷ)². We **can't change y**, because it is data. We can only change ŷ
+- ŷ depends on 5 things: w<sup>2</sup><sub>11</sub>, w<sup>2</sup><sub>21</sub>, b<sup>2</sup><sub>1</sub>, o<sub>11</sub> and o<sub>12</sub>
+- o<sub>11</sub> depends on w<sup>1</sup><sub>11</sub>, w<sup>1</sup><sub>21</sub>, b<sup>1</sup><sub>1</sub> and the inputs
+- The inputs are data too, so only the weights and biases can change
+- So we start at the loss and go **back, layer by layer**
+
+## The chain rule
+
+A weight changes the loss only **through** ŷ, so multiply the slopes along the path:
+
+<Formula>∂L/∂w<sup>2</sup><sub>11</sub> = ∂L/∂ŷ · ∂ŷ/∂w<sup>2</sup><sub>11</sub></Formula>
+
+<Formula>∂L/∂w<sup>1</sup><sub>11</sub> = ∂L/∂ŷ · ∂ŷ/∂o<sub>11</sub> · ∂o<sub>11</sub>/∂w<sup>1</sup><sub>11</sub></Formula>
+
+The first slope, ∂L/∂ŷ = −2(y − ŷ), is **shared** by all 9. Everything else is known after forward propagation, so you just plug the numbers in.
+
+## Update rules for all 9
+
+Each slope starts with −2(y − ŷ). Put it into w<sub>new</sub> = w<sub>old</sub> − η · slope, and minus times minus gives **plus**:
+
+| Parameter | New value = old value + … |
+| --- | --- |
+| w<sup>2</sup><sub>11</sub> | 2η(y − ŷ) · o<sub>11</sub> |
+| w<sup>2</sup><sub>21</sub> | 2η(y − ŷ) · o<sub>12</sub> |
+| b<sup>2</sup><sub>1</sub> | 2η(y − ŷ) |
+| w<sup>1</sup><sub>11</sub> | 2η(y − ŷ) · w<sup>2</sup><sub>11</sub> · x<sub>1</sub> |
+| w<sup>1</sup><sub>21</sub> | 2η(y − ŷ) · w<sup>2</sup><sub>11</sub> · x<sub>2</sub> |
+| b<sup>1</sup><sub>1</sub> | 2η(y − ŷ) · w<sup>2</sup><sub>11</sub> |
+| w<sup>1</sup><sub>12</sub> | 2η(y − ŷ) · w<sup>2</sup><sub>21</sub> · x<sub>1</sub> |
+| w<sup>1</sup><sub>22</sub> | 2η(y − ŷ) · w<sup>2</sup><sub>21</sub> · x<sub>2</sub> |
+| b<sup>1</sup><sub>2</sub> | 2η(y − ŷ) · w<sup>2</sup><sub>21</sub> |
+
+For example, the output bias: new b<sup>2</sup><sub>1</sub> = old b<sup>2</sup><sub>1</sub> + 2η(y − ŷ).
+
+<Callout title="Biases follow the same rule">
+  A bias is a weight on a constant input of 1. So its update is the weight's update with the input part left out.
+</Callout>

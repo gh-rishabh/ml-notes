@@ -3,8 +3,10 @@
  * To add one: import it here, add it to the list, then write <ItsName /> in a note.
  */
 import ArchitectureChangesDiagram from './diagrams/ArchitectureChangesDiagram.astro';
+import BackpropNetworkDiagram from './diagrams/BackpropNetworkDiagram.astro';
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
+import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
 import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
@@ -20,11 +22,14 @@ import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro'
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
+import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
+import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
+import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
@@ -40,11 +45,14 @@ import TermList from './note-blocks/TermList.astro';
 
 export const noteComponents = {
   ArchitectureChangesDiagram,
+  BackpropNetworkDiagram,
+  BackpropTrainingExplorer,
   BarComparison,
   BiologicalNeuronDiagram,
   Callout,
   CombinePerceptronsDiagram,
   DecisionBoundaryExplorer,
+  DependencyChainDiagram,
   DimensionsDiagram,
   Formula,
   ForwardBackwardDiagram,
@@ -52,6 +60,7 @@ export const noteComponents = {
   ForwardPassCalculator,
   GradientDescentGraph,
   LayerShapesDiagram,
+  LearningRateExplorer,
   LineScoreDiagram,
   LinearLimitDiagram,
   LogLossExplorer,
@@ -69,6 +78,7 @@ export const noteComponents = {
   ProbabilityBandsDiagram,
   RegressionLossExplorer,
   SideBySide,
+  SlopeDirectionDiagram,
   StepFunctionGraph,
   Term,
   TermList,

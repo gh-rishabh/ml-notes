@@ -1,0 +1,100 @@
+---
+/** Loss against one bias. Where the slope is positive we decrease b; where it is negative we increase b. */
+const LEFT = 30;
+const RIGHT = 460;
+const TOP = 20;
+const BOTTOM = 250;
+const toX = (b: number) => LEFT + ((b + 4) / 8) * (RIGHT - LEFT);
+const toY = (loss: number) => BOTTOM - (loss / 16) * (BOTTOM - TOP);
+const curve = Array.from({ length: 33 }, (_, index) => -4 + index * 0.25)
+  .map((b, index) => `${index === 0 ? 'M' : 'L'}${toX(b).toFixed(1)} ${toY(b * b).toFixed(1)}`)
+  .join(' ');
+const tangent = (b: number) => {
+  const slope = 2 * b;
+  const reach = 0.9;
+  return `M${toX(b - reach)} ${toY(b * b - slope * reach)} L${toX(b + reach)} ${toY(b * b + slope * reach)}`;
+};
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 300"
+    role="img"
+    aria-label="A U-shaped curve of loss against the bias b. On the right side the slope is positive, so an arrow points left: decrease b. On the left side the slope is negative, so an arrow points right: increase b. Both arrows lead to the lowest point."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="axis" d={`M${LEFT} ${TOP - 10} V${BOTTOM} H${RIGHT + 10}`}></path>
+    <path class="curve" d={curve}></path>
+    <path class="tangent positive" d={tangent(2.8)}></path>
+    <path class="tangent negative" d={tangent(-2.8)}></path>
+    <path class="arrow positive" d={`M${toX(2.5)} 196 H${toX(1.3)}`}></path>
+    <path fill="var(--colour-pink-deep)" d={`M${toX(1.3)} 196 l14 -9 v18Z`}></path>
+    <path class="arrow negative" d={`M${toX(-2.5)} 196 H${toX(-1.3)}`}></path>
+    <path fill="var(--colour-green)" d={`M${toX(-1.3)} 196 l-14 -9 v18Z`}></path>
+    <rect x={toX(0) - 9} y={toY(0) - 9} width="18" height="18" fill="var(--colour-green)"></rect>
+    <text x={toX(3.05)} y={toY(9)} fill="var(--colour-no-text)">
+      slope +
+    </text>
+    <text x={toX(2.6)} y="232" text-anchor="end" fill="var(--colour-no-text)">
+      decrease b
+    </text>
+    <text x={toX(-3.95)} y={toY(9.6)} fill="var(--colour-yes-text)">
+      slope −
+    </text>
+    <text x={toX(-2.6)} y="232" fill="var(--colour-yes-text)">
+      increase b
+    </text>
+    <text x={toX(0)} y={toY(0) + 36} text-anchor="middle" fill="var(--colour-ink-soft)">
+      minimum
+    </text>
+    <text x={RIGHT + 10} y={BOTTOM + 36} text-anchor="end" fill="var(--colour-ink-soft)">
+      b
+    </text>
+    <text x={LEFT + 10} y={TOP + 6} fill="var(--colour-ink-soft)">
+      loss
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .tangent {
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
+  }
+
+  .arrow {
+    stroke-width: 5;
+  }
+
+  .positive {
+    stroke: var(--colour-pink-deep);
+  }
+
+  .negative {
+    stroke: var(--colour-green);
+  }
+</style>

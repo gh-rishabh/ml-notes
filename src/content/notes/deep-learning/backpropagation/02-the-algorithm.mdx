@@ -1,0 +1,40 @@
+---
+title: The algorithm, step by step
+shortTitle: The algorithm
+intro: Predict, measure the error, then update every weight and bias. Repeat until the loss stops falling.
+---
+
+<TrainingLoopDiagram />
+
+## The steps
+
+0. **Start** the weights and biases. Here every weight is 1 and every bias is 0. Random values also work
+1. **Pick** one row, one student
+2. **Forward propagation** gives the prediction ŷ
+3. **Loss**: compare ŷ with the true y. For regression, use MSE, (y − ŷ)²
+4. **Update** all 9 weights and biases with gradient descent
+
+Then pick the next row. One pass over all the rows is one **epoch**. Run many epochs, until the loss stops falling. This is called **convergence**.
+
+For example, the first student has y = 3, but the starting network says ŷ = 18. The loss is (3 − 18)² = **225**, so the weights are clearly wrong.
+
+## The update rule
+
+The same rule works for every weight and every bias. η (eta) is the learning rate, such as 0.1.
+
+<Formula>w<sub>new</sub> = w<sub>old</sub> − η · ∂L/∂w</Formula>
+
+<Formula>b<sub>new</sub> = b<sub>old</sub> − η · ∂L/∂b</Formula>
+
+The only missing pieces are the 9 slopes, ∂L/∂w and ∂L/∂b. Finding them is the real work of backpropagation.
+
+```python
+initialise w, b
+for epoch in range(epochs):      # outer loop
+    for x, y in rows:            # inner loop
+        y_hat = forward(x)       # predict
+        loss = (y - y_hat) ** 2  # measure
+        for every w and b:       # 9 updates
+            w = w - lr * dL_dw
+    print(average loss)
+```

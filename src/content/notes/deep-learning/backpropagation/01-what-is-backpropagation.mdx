@@ -1,0 +1,28 @@
+---
+title: What is backpropagation?
+shortTitle: What it is
+intro: The algorithm that trains a neural network. It finds the best values for every weight and bias.
+---
+
+<BackpropNetworkDiagram />
+
+## The idea
+
+- Backpropagation is the algorithm used to **train** neural networks
+- For the given data, it finds the best values of all the **weights and biases**
+- The name is short for **backward propagation of errors**
+- It uses **gradient descent**, so it needs the gradient (slope) of the loss for every weight
+
+Before this topic, know **gradient descent** and **forward propagation** well.
+
+## The example setup
+
+- Data: CGPA and IQ of 4 students, and their package in LPA. This is a regression problem
+- Network: 2 inputs → 2 hidden nodes → 1 output
+- Every node uses a **linear** activation
+- 6 weights and 3 biases make **9 trainable parameters**
+- The hidden nodes give o<sub>11</sub> and o<sub>12</sub>, and the output gives ŷ
+
+<Callout title="Three lectures">
+  **What** it is, **how** to code it, and **why** it works. This note covers all three.
+</Callout>

@@ -1,0 +1,48 @@
+---
+title: Why the update works
+shortTitle: Why it works
+intro: The slope tells you which way the loss goes up. Step the other way.
+---
+
+<SlopeDirectionDiagram />
+
+## The ideas behind it
+
+- The loss is a function of **all 9 parameters**. y and the inputs are constants
+- Think of the network as a box with **9 knobs**. Turn them until the loss is smallest
+- **Gradient** is a fancy word for derivative. With one variable you write d. With many, you take partial derivatives, ∂
+- A derivative is a **rate of change**. Its **size** says how much, and its **sign** says which way
+- For y = x² + x, dy/dx = 2x + 1. At x = 5 it is 11
+- At a minimum the derivative is 0. For y = x², that is x = 0
+
+## Why the minus sign is smart
+
+Say only one bias changes and everything else stays fixed:
+
+| ∂L/∂b is | Meaning | The update |
+| --- | --- | --- |
+| Positive | Raising b raises the loss | Subtracts, so b goes down |
+| Negative | Raising b lowers the loss | Adds, so b goes up |
+
+So we always move in the **negative direction of the gradient**. The minus sign handles both cases by itself.
+
+## The learning rate
+
+Start at b = −5, where the slope is −50.
+
+- Without a learning rate: b = −5 − (−50) = **45**. It jumps far past the minimum
+- With η = 0.01: b = −5 − 0.01 × (−50) = **−4.5**. A small, safe step
+
+<LearningRateExplorer />
+
+- Too big: the steps zig-zag or fly away
+- Too small: training is very slow
+- Usual values are 0.1 or 0.01. The steps shrink near the minimum, because the slope gets smaller
+
+## When to stop
+
+**Convergence** means w<sub>new</sub> is almost w<sub>old</sub>, because the slope is close to 0. In practice, people just run a fixed number of epochs, such as 100 or 1000.
+
+<Callout title="Exam tip">
+  Backpropagation is forward propagation, then the loss, then chain-rule slopes, then gradient descent updates, repeated until convergence.
+</Callout>

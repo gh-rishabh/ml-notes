@@ -1,0 +1,172 @@
+---
+/** Gradient descent on a U-shaped loss, starting at b = −5. The learning rate decides how big each step is. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<learning-rate-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 290"
+      role="img"
+      aria-label="A U-shaped loss curve with steps of gradient descent marked as squares. With a small learning rate the steps walk slowly down; with a big one they zig-zag across or fly off."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="learning-rate-area">
+          <rect x="20" y="10" width="450" height="235"></rect>
+        </clipPath>
+      </defs>
+      <path class="axis" d="M20 245 H470 M245 257 V10"></path>
+      <path class="curve" data-curve></path>
+      <g clip-path="url(#learning-rate-area)">
+        <path class="steps" data-steps></path>
+        <g data-dots></g>
+      </g>
+      <text x="26" y="276" fill="var(--colour-ink-soft)">
+        b = −6
+      </text>
+      <text x="466" y="276" text-anchor="end" fill="var(--colour-ink-soft)">
+        b = 6
+      </text>
+      <text x="255" y="34" fill="var(--colour-ink-soft)">
+        loss
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider
+        id="learning-rate"
+        name="Learning rate, η"
+        min={0.02}
+        max={1.1}
+        step={0.02}
+        value={0.1}
+      />
+    </div>
+    <p class="result" data-state="good" aria-live="polite">
+      Smooth steps down to the minimum
+    </p>
+  </form>
+</learning-rate-explorer>
+
+<script>
+  import { gradientDescentPath } from '@/lib/backpropagation';
+  import { formatNumber } from '@/lib/format';
+
+  // b runs from −6 to 6 across the graph, and the loss b² from 0 to 36 upwards.
+  const toX = (b: number) => 245 + b * 37.5;
+  const toY = (b: number) => 245 - ((b * b) / 36) * 230;
+  const NS = 'http://www.w3.org/2000/svg';
+  const STEPS = 8;
+
+  class LearningRateExplorer extends HTMLElement {
+    connectedCallback() {
+      const curve = Array.from({ length: 49 }, (_, index) => -6 + index * 0.25).map(
+        (b) => `${toX(b).toFixed(1)} ${toY(b).toFixed(1)}`,
+      );
+      this.querySelector('[data-curve]')!.setAttribute('d', `M${curve.join(' L')}`);
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#learning-rate')!;
+      const rate = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(rate, 2);
+
+      const path = gradientDescentPath(-5, rate, STEPS);
+      const visible = path.map((b) => Math.max(-40, Math.min(40, b)));
+      this.querySelector('[data-steps]')!.setAttribute(
+        'd',
+        `M${visible.map((b) => `${toX(b).toFixed(1)} ${toY(b).toFixed(1)}`).join(' L')}`,
+      );
+      this.querySelector('[data-dots]')!.replaceChildren(
+        ...visible.map((b, index) => {
+          const dot = document.createElementNS(NS, 'rect');
+          dot.setAttribute('x', String(toX(b) - 7));
+          dot.setAttribute('y', String(toY(b) - 7));
+          dot.setAttribute('width', '14');
+          dot.setAttribute('height', '14');
+          dot.setAttribute('fill', index === 0 ? 'var(--colour-ink)' : 'var(--colour-pink-deep)');
+          return dot;
+        }),
+      );
+
+      const end = path.at(-1)!;
+      const result = this.querySelector<HTMLElement>('.result')!;
+      const crossesOver = path.slice(1).some((b) => b > 0);
+      if (Math.abs(end) > 5) {
+        result.dataset.state = 'bad';
+        result.textContent = 'Too big: the steps fly away from the minimum';
+      } else if (crossesOver) {
+        result.dataset.state = 'warn';
+        result.textContent = `Big: zig-zags across, b = ${formatNumber(end, 2)} after ${STEPS} steps`;
+      } else if (Math.abs(end) > 1.5) {
+        result.dataset.state = 'warn';
+        result.textContent = `Small: slow, still at b = ${formatNumber(end, 2)} after ${STEPS} steps`;
+      } else {
+        result.dataset.state = 'good';
+        result.textContent = `Good: smooth steps, b = ${formatNumber(end, 2)} after ${STEPS} steps`;
+      }
+    }
+  }
+
+  customElements.define('learning-rate-explorer', LearningRateExplorer);
+</script>
+
+<style>
+  learning-rate-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .steps {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='warn'] {
+    background: var(--colour-yellow);
+  }
+
+  .result[data-state='bad'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

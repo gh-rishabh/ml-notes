@@ -1,0 +1,40 @@
+---
+title: Coding it from scratch
+shortTitle: Code from scratch
+intro: The same steps in Python, first for regression and then for classification.
+---
+
+<BackpropTrainingExplorer />
+
+## Regression
+
+- Data: CGPA and **resume score** (0 to 10), and the package
+- The resume score replaces IQ because neural networks train better when the inputs are in the **same range**
+- **initialize_parameters([2, 2, 1])** makes the weights and biases: weights 0.1, biases 0
+- **linear_forward** gives the output of one node
+- **L_layer_forward** gives ŷ and also o<sub>11</sub> and o<sub>12</sub>, which the slopes need
+- **update_parameters** makes the 9 updates from the previous part
+- A learning rate of 0.001, 5 epochs, and the average loss printed after each epoch
+- The loss fell every epoch, and Keras with the same setup gave almost the same loss
+
+## Classification
+
+Data: CGPA and profile score, and placed (1) or not (0). Only two things change:
+
+- All 3 nodes use **sigmoid**
+- The loss is **binary cross-entropy**
+
+So the slopes change. The shared part becomes −(y − ŷ), with no 2. The hidden layer also gets sigmoid's slope, o(1 − o):
+
+| Parameter | New value = old value + … |
+| --- | --- |
+| w<sup>2</sup><sub>11</sub> | η(y − ŷ) · o<sub>11</sub> |
+| b<sup>2</sup><sub>1</sub> | η(y − ŷ) |
+| w<sup>1</sup><sub>11</sub> | η(y − ŷ) · w<sup>2</sup><sub>11</sub> · o<sub>11</sub>(1 − o<sub>11</sub>) · x<sub>1</sub> |
+| b<sup>1</sup><sub>1</sub> | η(y − ŷ) · w<sup>2</sup><sub>11</sub> · o<sub>11</sub>(1 − o<sub>11</sub>) |
+
+The rest follow the same pattern. Here the loss got stuck near **0.6**, but Keras also got stuck at 0.6. So the code was right, and the tiny dataset was the problem.
+
+<Callout title="Practice">
+  Run the code yourself, and work out one update with pen and paper.
+</Callout>
