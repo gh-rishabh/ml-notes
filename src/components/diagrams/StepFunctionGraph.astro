@@ -1,0 +1,57 @@
+---
+/** The output is 0 while z is below 0, and jumps to 1 when z reaches 0. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 230"
+    role="img"
+    aria-label="The output is 0 while z is below 0 and jumps to 1 from z equals 0"
+    fill="none"
+    font-size="25"
+    font-weight="600"
+  >
+    <path class="axis" d="M16 184 H464 M240 206 V22"></path>
+    <path stroke="var(--colour-pink-deep)" stroke-width="10" d="M20 184 H232"></path>
+    <path stroke="var(--colour-green)" stroke-width="10" d="M240 66 H452"></path>
+    <rect class="open-end" x="231" y="175" width="18" height="18"></rect>
+    <rect x="229" y="55" width="22" height="22" fill="var(--colour-green)"></rect>
+    <text x="30" y="164" fill="var(--colour-no-text)">
+      z &lt; 0 gives 0
+    </text>
+    <text x="266" y="44" fill="var(--colour-yes-text)">
+      z ≥ 0 gives 1
+    </text>
+    <text x="452" y="216" fill="var(--colour-ink-soft)">
+      z
+    </text>
+    <text x="202" y="75" fill="var(--colour-ink-soft)">
+      1
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+
+  .open-end {
+    fill: var(--colour-surface);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 5;
+  }
+</style>

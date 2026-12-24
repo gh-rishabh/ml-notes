@@ -1,0 +1,49 @@
+{
+  "featuredTopicId": "perceptron",
+  "subjects": [
+    {
+      "id": "machine-learning",
+      "name": "Machine learning",
+      "sprite": "scatterPlot",
+      "topics": [
+        { "id": "linear-regression", "name": "Linear regression" },
+        { "id": "logistic-regression", "name": "Logistic regression" },
+        { "id": "decision-trees", "name": "Decision trees" },
+        { "id": "svm", "name": "SVM" }
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "name": "Deep learning",
+      "sprite": "neuralNetwork",
+      "topics": [
+        { "id": "perceptron", "name": "Perceptron" },
+        { "id": "perceptron-training", "name": "Perceptron training", "isNext": true },
+        { "id": "multi-layer-perceptron", "name": "Multi-Layer Perceptron" },
+        { "id": "cnn", "name": "CNN" },
+        { "id": "rnn", "name": "RNN" },
+        { "id": "transformers", "name": "Transformers" }
+      ]
+    },
+    {
+      "id": "generative-ai",
+      "name": "Generative AI",
+      "sprite": "spark",
+      "topics": [
+        { "id": "large-language-models", "name": "Large language models" },
+        { "id": "diffusion-models", "name": "Diffusion models" },
+        { "id": "rag", "name": "RAG" }
+      ]
+    },
+    {
+      "id": "maths-for-ai",
+      "name": "Maths for AI",
+      "sprite": "mathsSigns",
+      "topics": [
+        { "id": "linear-algebra", "name": "Linear algebra" },
+        { "id": "probability", "name": "Probability" },
+        { "id": "calculus", "name": "Calculus" }
+      ]
+    }
+  ]
+}

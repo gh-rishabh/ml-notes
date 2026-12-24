@@ -1,0 +1,55 @@
+---
+import type { NotePart } from '@/lib/notes';
+import { getTopicName } from '@/lib/topic-tree';
+
+interface Props {
+  part: NotePart;
+  topicParts: NotePart[];
+}
+
+const { part, topicParts } = Astro.props;
+const currentIndex = topicParts.indexOf(part);
+---
+
+<nav aria-label="Parts of this note">
+  {topicParts.map((topicPart, index) => (
+    <a
+      href={topicPart.url}
+      class:list={{ reached: index <= currentIndex }}
+      aria-current={index === currentIndex ? 'page' : undefined}
+      aria-label={`Part ${index + 1}: ${topicPart.entry.data.shortTitle}`}
+    />
+  ))}
+</nav>
+<p>
+  {getTopicName(part.topicId)}, part {currentIndex + 1} of {topicParts.length}
+</p>
+
+<style>
+  nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  /* The link is taller than the bar, so it is easy to tap. */
+  a {
+    flex: 1;
+    padding: 12px 0;
+  }
+
+  a::before {
+    display: block;
+    height: 10px;
+    background: #e4e5de;
+    content: '';
+  }
+
+  a.reached::before {
+    background: var(--colour-green);
+  }
+
+  p {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

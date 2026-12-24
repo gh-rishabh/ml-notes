@@ -1,0 +1,145 @@
+---
+/** Inputs travel along their weights into the sum, then through the step. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 300"
+    role="img"
+    aria-label="Inputs x1, x2 and 1 pass through weights w1, w2 and b into a sum, then a step, giving 0 or 1"
+    fill="none"
+    font-size="25"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    <g stroke="var(--colour-ink)" stroke-width="3">
+      <path d="M68 40 H138 V130 H184"></path>
+      <path d="M68 150 H184"></path>
+      <path d="M68 260 H138 V170 H184"></path>
+      <path d="M268 150 H312"></path>
+      <path d="M384 150 H424"></path>
+    </g>
+    <g fill="var(--colour-pink-deep)">
+      <rect class="signal from-x1" x="63" y="35" width="10" height="10"></rect>
+      <rect class="signal from-x2" x="63" y="145" width="10" height="10"></rect>
+      <rect class="signal from-bias" x="63" y="255" width="10" height="10"></rect>
+    </g>
+    <g fill="var(--colour-ink)">
+      <rect x="4" y="8" width="64" height="64" fill="var(--colour-sky)"></rect>
+      <text x="36" y="49">
+        x
+        <tspan font-size="16" dy="5">
+          1
+        </tspan>
+      </text>
+      <rect x="4" y="118" width="64" height="64" fill="var(--colour-sky)"></rect>
+      <text x="36" y="159">
+        x
+        <tspan font-size="16" dy="5">
+          2
+        </tspan>
+      </text>
+      <rect x="4" y="228" width="64" height="64" fill="var(--colour-sky)"></rect>
+      <text x="36" y="269">
+        1
+      </text>
+    </g>
+    <rect x="184" y="108" width="84" height="84" fill="var(--colour-green)"></rect>
+    <path
+      d="M242 130 H210 L228 150 L210 170 H242"
+      stroke="var(--colour-ink)"
+      stroke-width="6"
+    ></path>
+    <rect x="312" y="114" width="72" height="72" fill="var(--colour-pink)"></rect>
+    <path d="M326 168 H348 V132 H370" stroke="var(--colour-ink)" stroke-width="6"></path>
+    <g fill="var(--colour-ink)">
+      <text x="450" y="159">
+        0/1
+      </text>
+      <text x="226" y="222">
+        Sum
+      </text>
+      <text x="348" y="222">
+        Step
+      </text>
+      <g fill="var(--colour-no-text)">
+        <text x="106" y="30">
+          w
+          <tspan font-size="16" dy="5">
+            1
+          </tspan>
+        </text>
+        <text x="106" y="138">
+          w
+          <tspan font-size="16" dy="5">
+            2
+          </tspan>
+        </text>
+        <text x="106" y="250">
+          b
+        </text>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    margin-bottom: 0;
+    padding: 26px 16px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .signal {
+    animation: 3s steps(14) infinite;
+  }
+
+  .from-x1 {
+    animation-name: travel-down;
+  }
+
+  .from-x2 {
+    animation-name: travel-across;
+  }
+
+  .from-bias {
+    animation-name: travel-up;
+  }
+
+  @keyframes travel-down {
+    30% {
+      transform: translate(70px, 0);
+    }
+    65% {
+      transform: translate(70px, 90px);
+    }
+    100% {
+      transform: translate(114px, 90px);
+    }
+  }
+
+  @keyframes travel-across {
+    100% {
+      transform: translate(114px, 0);
+    }
+  }
+
+  @keyframes travel-up {
+    30% {
+      transform: translate(70px, 0);
+    }
+    65% {
+      transform: translate(70px, -90px);
+    }
+    100% {
+      transform: translate(114px, -90px);
+    }
+  }
+</style>

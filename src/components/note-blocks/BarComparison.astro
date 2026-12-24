@@ -1,0 +1,41 @@
+---
+/** Horizontal bars that compare numbers. */
+interface Props {
+  bars: { name: string; value: number }[];
+}
+
+const { bars } = Astro.props;
+const COLOURS = [
+  'var(--colour-sky)',
+  'var(--colour-green)',
+  'var(--colour-pink)',
+  'var(--colour-yellow)',
+];
+const largest = Math.max(...bars.map((bar) => bar.value));
+---
+
+<div class="bars">
+  {bars.map((bar, index) => (
+    <>
+      <span>{bar.name}</span>
+      <span
+        class="bar"
+        style={`width: ${(bar.value / largest) * 100}%; background: ${COLOURS[index % COLOURS.length]}`}
+      />
+      <strong>{bar.value}</strong>
+    </>
+  ))}
+</div>
+
+<style>
+  .bars {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .bar {
+    height: 40px;
+  }
+</style>

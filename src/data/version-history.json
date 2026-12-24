@@ -1,0 +1,28 @@
+[
+  {
+    "topicId": "website",
+    "version": 2,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "New pixel grid design",
+    "request": "I want this type of looking website",
+    "removed": ["The hand-drawn notebook design."],
+    "added": [
+      "A clean grid design with pixel art, on every page.",
+      "A topic tree: AI, then a subject, then its topics.",
+      "Notes are now simple text files, and the code is split into clearly named files."
+    ]
+  },
+  {
+    "topicId": "perceptron",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First perceptron note",
+    "request": "",
+    "removed": [],
+    "added": [
+      "Four parts made from the handwritten-style perceptron notes: what it is, making a prediction, why it is a line, and neuron, terms and code."
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+---
+import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import { sitePath } from '@/lib/site-path';
+import { nextTopic } from '@/lib/topic-tree';
+---
+
+<footer>
+  <div class="page-container">
+    <div class="message">
+      <h2>{nextTopic ? `Next to grow: ${nextTopic.name.toLowerCase()}` : 'Keep growing'}</h2>
+      <a href={sitePath('what-changed/')}>See what changed</a>
+    </div>
+    <PixelSprite name="tree" class="footer-tree" />
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+  }
+
+  .page-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 48px;
+    padding-top: 44px;
+  }
+
+  .message {
+    flex: 1 1 260px;
+    padding-bottom: 36px;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+    font-size: clamp(30px, 4vw, 44px);
+  }
+
+  a {
+    display: inline-block;
+    padding: 10px 0;
+    color: var(--colour-mint);
+  }
+
+  .page-container :global(.footer-tree) {
+    width: 140px;
+  }
+</style>

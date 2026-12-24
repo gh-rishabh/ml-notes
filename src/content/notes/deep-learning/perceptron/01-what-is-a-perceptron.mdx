@@ -1,0 +1,44 @@
+---
+title: What is a perceptron?
+shortTitle: What it is
+intro: The building block of deep learning. Numbers go in, and a 0 or 1 comes out.
+---
+
+<PerceptronDiagram />
+<Formula>z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b</Formula>
+
+- A **supervised** ML algorithm, like linear and logistic regression or SVM
+- Also a mathematical model, or function
+- Invented by **Frank Rosenblatt**
+
+## Its five parts
+
+<TermList>
+  <Term name="Inputs" colour="sky">x<sub>1</sub> and x<sub>2</sub>, one for each column</Term>
+  <Term name="Weights" colour="pink-deep">w<sub>1</sub> and w<sub>2</sub>, the connection strength</Term>
+  <Term name="Bias" colour="yellow">b, the weight on a constant input of 1</Term>
+  <Term name="Summation" colour="green">Multiply and add to get z (a dot product)</Term>
+  <Term name="Activation" colour="pink">Brings z into a fixed range, such as 0 to 1 or −1 to 1, because z can be any number</Term>
+</TermList>
+
+## The step function
+
+<StepFunctionGraph />
+
+This is the activation we use here. Others, like ReLU and tanh, come later.
+
+## First train, then predict
+
+From 1000 students, learn to predict placement.
+
+| IQ (x<sub>1</sub>) | CGPA (x<sub>2</sub>) | Placed (y) |
+| --- | --- | --- |
+| 78 | 7.8 | **1 (yes)** |
+| 69 | 5.1 | **0 (no)** |
+
+- **Training**: feed students one by one and adjust. The goal is to find w<sub>1</sub>, w<sub>2</sub> and b. Details come next lecture.
+- **Prediction**: a new IQ and CGPA give 1 or 0.
+
+<Callout title="Learn one perceptron first.">
+  Then its training, then its problem, then the Multi-Layer Perceptron. Don’t skip ahead.
+</Callout>

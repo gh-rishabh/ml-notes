@@ -1,0 +1,27 @@
+---
+import { spriteToPaths, type SpriteName } from '@/lib/pixel-sprites';
+
+interface Props {
+  name: SpriteName;
+  /** What the picture shows. Leave out if it is only decoration. */
+  label?: string;
+  class?: string;
+}
+
+const { name, label, class: className } = Astro.props;
+const { width, height, paths } = spriteToPaths(name);
+const accessibility = label
+  ? ({ role: 'img', 'aria-label': label } as const)
+  : { 'aria-hidden': true };
+---
+
+<svg
+  viewBox={`0 0 ${width} ${height}`}
+  shape-rendering="crispEdges"
+  class={className}
+  {...accessibility}
+>
+  {paths.map(({ colour, d }) => (
+    <path fill={colour} d={d} />
+  ))}
+</svg>

@@ -1,0 +1,61 @@
+/* How plain Markdown looks inside a note: headings, text, lists, tables and code. */
+.note-content {
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.note-content > * {
+  margin-block: 0 18px;
+}
+
+.note-content > h2 {
+  margin-block: 52px 16px;
+  font-size: clamp(30px, 4vw, 38px);
+  line-height: 1.1;
+}
+
+.note-content > ul,
+.note-content > ol {
+  padding-left: 24px;
+}
+
+.note-content > ul li::marker {
+  content: '■  ';
+  color: var(--colour-green);
+  font-size: 0.6em;
+}
+
+.note-content > ul li {
+  margin-bottom: 8px;
+}
+
+.note-content table {
+  width: 100%;
+  border-collapse: collapse;
+  border: var(--line);
+  background: var(--colour-surface);
+}
+
+.note-content th,
+.note-content td {
+  padding: 11px 14px;
+  border: var(--line);
+  text-align: left;
+}
+
+.note-content th {
+  background: var(--colour-mint);
+  font-weight: 600;
+}
+
+.note-content pre {
+  overflow-x: auto;
+  padding: 18px;
+  font: 15px/1.7 var(--font-code);
+}
+
+.note-content :not(pre) > code {
+  padding: 1px 6px;
+  background: var(--colour-mint-pale);
+  font: 0.88em var(--font-code);
+}

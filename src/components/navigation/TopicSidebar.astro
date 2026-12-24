@@ -1,0 +1,80 @@
+---
+/** The topic tree beside a note. It shows the topics of the open subject. Hidden on phones. */
+import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import { getFirstPartUrls } from '@/lib/notes';
+import { subjects } from '@/lib/topic-tree';
+
+interface Props {
+  currentTopicId: string;
+}
+
+const { currentTopicId } = Astro.props;
+const firstPartUrls = await getFirstPartUrls();
+---
+
+<aside aria-label="Topics">
+  {subjects.map((subject) => (
+    <details open={subject.topics.some((topic) => topic.id === currentTopicId)}>
+      <summary>
+        <PixelSprite name={subject.sprite} class="subject-sprite" />
+        {subject.name}
+      </summary>
+      {subject.topics.map((topic) => {
+        const url = firstPartUrls.get(topic.id);
+        const isCurrent = topic.id === currentTopicId;
+        return url ? (
+          <a class="topic" href={url} aria-current={isCurrent ? 'true' : undefined}>
+            {topic.name}
+          </a>
+        ) : (
+          <span class="topic">{topic.name}</span>
+        );
+      })}
+    </details>
+  ))}
+</aside>
+
+<style>
+  aside {
+    border-right: var(--line);
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 18px;
+    border-bottom: var(--line);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  summary :global(.subject-sprite) {
+    width: 22px;
+  }
+
+  .topic {
+    display: block;
+    padding: 11px 18px 11px 52px;
+    border-bottom: var(--line);
+    color: var(--colour-ink-soft);
+    text-decoration: none;
+  }
+
+  a.topic {
+    color: var(--colour-ink);
+    font-weight: 600;
+  }
+
+  a.topic[aria-current] {
+    background: var(--colour-pink-pale);
+  }
+
+  @media (max-width: 900px) {
+    aside {
+      display: none;
+    }
+  }
+</style>

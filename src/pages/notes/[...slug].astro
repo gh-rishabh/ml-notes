@@ -1,0 +1,23 @@
+---
+/** Makes one page for each file in src/content/notes. */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { noteComponents } from '@/components/note-components';
+import NoteLayout from '@/layouts/NoteLayout.astro';
+import { getAllNoteParts } from '@/lib/notes';
+
+export const getStaticPaths = (async () => {
+  const allParts = await getAllNoteParts();
+  return allParts.map((part) => ({
+    params: { slug: part.slug },
+    props: { part, topicParts: allParts.filter(({ topicId }) => topicId === part.topicId) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { part, topicParts } = Astro.props;
+const { Content } = await render(part.entry);
+---
+
+<NoteLayout part={part} topicParts={topicParts}>
+  <Content components={noteComponents} />
+</NoteLayout>

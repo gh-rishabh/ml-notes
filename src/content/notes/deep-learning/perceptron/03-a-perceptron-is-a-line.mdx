@@ -1,0 +1,39 @@
+---
+title: It is just a line
+shortTitle: It is just a line
+intro: A perceptron draws one line and makes two regions. A new point gets the class of its region.
+---
+
+<DecisionBoundaryExplorer />
+
+## Why a line? Rename the symbols
+
+| In the perceptron | In the line |
+| --- | --- |
+| w<sub>1</sub> | A |
+| w<sub>2</sub> | B |
+| b | C |
+| x<sub>1</sub> | x |
+| x<sub>2</sub> | y |
+
+So w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b = 0 becomes the equation of a line:
+
+<Formula>Ax + By + C = 0</Formula>
+
+- Ax + By + C ≥ 0: **placed (1)**
+- Ax + By + C &lt; 0: **not placed (0)**
+- Two regions make it a **binary classifier**
+
+## More inputs, same idea
+
+<DimensionsDiagram />
+
+IQ, CGPA and 12th marks make 3D. The plane is like a sheet of paper in your room.
+
+## Its biggest limit
+
+It works only when one line can split the data, or nearly split it.
+
+<LinearLimitDiagram />
+
+This is true in 2D, 3D, 4D and beyond. It led to the **Multi-Layer Perceptron**.

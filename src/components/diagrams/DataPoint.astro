@@ -1,0 +1,22 @@
+---
+/** One point on a graph. Class 1 is a green square, class 0 is a pink cross. */
+interface Props {
+  x: number;
+  y: number;
+  classNumber: 0 | 1;
+  size?: number;
+}
+
+const { x, y, classNumber, size = 10 } = Astro.props;
+const half = size / 2;
+---
+
+{classNumber === 1 ? (
+  <rect x={x - half} y={y - half} width={size} height={size} fill="var(--colour-green)" />
+) : (
+  <path
+    d={`M${x - half} ${y - half} l${size} ${size} M${x + half} ${y - half} l${-size} ${size}`}
+    stroke="var(--colour-pink-deep)"
+    stroke-width={size / 3}
+  />
+)}

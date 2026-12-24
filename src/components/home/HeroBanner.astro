@@ -1,0 +1,178 @@
+---
+import PixelArrow from '@/components/pixel-art/PixelArrow.astro';
+import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import { getFirstPartUrls } from '@/lib/notes';
+import { featuredTopic } from '@/lib/topic-tree';
+
+const featuredUrl = (await getFirstPartUrls()).get(featuredTopic.id);
+---
+
+<section>
+  <div class="guide-lines" aria-hidden="true"></div>
+  <div class="message">
+    <h1>
+      Learn AI, one <PixelSprite name="sprout" class="headline-sprout" /> topic at a time.
+    </h1>
+    <a href={featuredUrl}>
+      <PixelSprite name="neuralNetwork" class="link-sprite" />
+      Read {featuredTopic.name}
+      <PixelArrow />
+    </a>
+  </div>
+  <div class="scenery" aria-hidden="true">
+    <div class="left-stack">
+      <PixelSprite name="robot" class="robot" />
+      <div class="block mint"></div>
+      <div class="block green"></div>
+    </div>
+    <div class="diamond"></div>
+    <div class="small-block"></div>
+    <div class="right-stack">
+      <PixelSprite name="tree" class="tree" />
+      <div class="block pink"></div>
+    </div>
+    <div class="medium-block"></div>
+  </div>
+</section>
+
+<style>
+  section {
+    /* Size of one colour block. Everything in the scenery is measured from it. */
+    --block: clamp(74px, 9.4vw, 120px);
+
+    position: relative;
+    overflow: hidden;
+    min-height: 740px;
+    border-bottom: var(--line);
+  }
+
+  .guide-lines {
+    position: absolute;
+    inset: 0 var(--block);
+    border-inline: var(--line);
+  }
+
+  .message {
+    position: relative;
+    padding: clamp(56px, 11vw, 130px) var(--page-gutter) 0;
+    text-align: center;
+  }
+
+  h1 {
+    max-width: 960px;
+    margin-inline: auto;
+    font-size: clamp(46px, 8vw, 104px);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  h1 :global(.headline-sprout) {
+    display: inline-block;
+    width: 0.72em;
+    vertical-align: -0.04em;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+    margin-top: 44px;
+    padding: 0 18px;
+    border: var(--line);
+    border-radius: 10px;
+    background: var(--colour-surface);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover {
+    border-color: var(--colour-ink);
+  }
+
+  a :global(.link-sprite) {
+    width: 34px;
+  }
+
+  .left-stack,
+  .right-stack,
+  .diamond,
+  .small-block,
+  .medium-block {
+    position: absolute;
+    bottom: 0;
+  }
+
+  .left-stack {
+    left: 0;
+    width: var(--block);
+  }
+
+  .right-stack {
+    right: 0;
+    width: var(--block);
+  }
+
+  .block {
+    height: var(--block);
+  }
+
+  .mint,
+  .small-block {
+    background: var(--colour-mint);
+  }
+
+  .green,
+  .medium-block {
+    background: var(--colour-green);
+  }
+
+  .pink,
+  .diamond {
+    background: var(--colour-pink);
+  }
+
+  .diamond {
+    bottom: calc(var(--block) * 0.14);
+    left: calc(var(--block) * 1.14);
+    width: calc(var(--block) * 0.66);
+    height: calc(var(--block) * 0.66);
+    transform: rotate(45deg);
+  }
+
+  .small-block {
+    left: calc(var(--block) * 1.96);
+    width: calc(var(--block) * 0.3);
+    height: calc(var(--block) * 0.3);
+  }
+
+  .medium-block {
+    right: var(--block);
+    width: calc(var(--block) * 0.6);
+    height: calc(var(--block) * 0.6);
+  }
+
+  .left-stack :global(.robot) {
+    width: 82%;
+    margin-inline: auto;
+    animation: bob 1.6s steps(2, jump-none) infinite;
+  }
+
+  .right-stack :global(.tree) {
+    width: 118%;
+    max-width: none;
+    margin-left: -18%;
+  }
+
+  @keyframes bob {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (max-width: 900px) {
+    section {
+      min-height: 540px;
+    }
+  }
+</style>

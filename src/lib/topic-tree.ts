@@ -1,0 +1,29 @@
+import topicTree from '@/data/topic-tree.json';
+import type { SpriteName } from '@/lib/pixel-sprites';
+
+export interface Topic {
+  id: string;
+  name: string;
+  isNext?: boolean;
+}
+
+export interface Subject {
+  id: string;
+  name: string;
+  sprite: SpriteName;
+  topics: Topic[];
+}
+
+export const subjects = topicTree.subjects as Subject[];
+
+const allTopics = subjects.flatMap((subject) =>
+  subject.topics.map((topic) => ({ ...topic, subjectId: subject.id })),
+);
+
+export const featuredTopic = allTopics.find((topic) => topic.id === topicTree.featuredTopicId)!;
+export const nextTopic = allTopics.find((topic) => topic.isNext);
+
+export function getTopicName(topicId: string): string {
+  if (topicId === 'website') return 'Website';
+  return allTopics.find((topic) => topic.id === topicId)?.name ?? topicId;
+}

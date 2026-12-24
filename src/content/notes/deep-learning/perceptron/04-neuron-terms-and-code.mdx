@@ -1,0 +1,78 @@
+---
+title: Is it a brain neuron?
+shortTitle: Neuron, terms and code
+intro: No. A perceptron is only loosely inspired by one.
+---
+
+<BiologicalNeuronDiagram />
+
+## How the parts match
+
+| Neuron | Perceptron |
+| --- | --- |
+| Dendrites | Inputs and weights |
+| Nucleus | Sum and step function |
+| Axon | Output |
+| Brain | Neural network |
+
+## Where they differ
+
+<SideBySide
+  left="Neuron"
+  right="Perceptron"
+  rows={[
+    { name: 'Complexity', left: 'Very complex', right: 'Very simple' },
+    { name: 'Processing', left: 'Unknown chemistry', right: 'Just sum and step' },
+    { name: 'Plasticity', left: 'Links change over time', right: 'Links stay fixed' },
+  ]}
+/>
+
+<Callout title="Memory trick: DNA">
+  **D**endrites = i**N**put, **N**ucleus = thi**N**k, **A**xon = **A**nswer out
+</Callout>
+
+## Important terms
+
+<TermList>
+  <Term name="Perceptron">The simplest binary classifier</Term>
+  <Term name="Weights (w)">Importance of each input</Term>
+  <Term name="Bias (b)">Weight on the constant input 1</Term>
+  <Term name="z">Weighted sum, w·x + b</Term>
+  <Term name="Step function">1 if z ≥ 0, else 0</Term>
+  <Term name="Decision boundary">The line splitting the classes</Term>
+  <Term name="Linearly separable">One line can split the data</Term>
+  <Term name="Neuroplasticity">Links in the brain change</Term>
+</TermList>
+
+## In code
+
+100 students, placed or not. Inputs are CGPA and resume score (0 to 10). The scatter plot is roughly linearly separable.
+
+```python
+from sklearn.linear_model import Perceptron
+
+p = Perceptron()
+p.fit(X, y)     # train
+p.coef_         # w1, w2
+p.intercept_    # b
+
+from mlxtend.plotting import plot_decision_regions
+
+plot_decision_regions(X.values, y.values, clf=p)  # draws the line
+```
+
+<NumberTiles
+  tiles={[
+    { value: '≈ 40', label: 'w<sub>1</sub>, CGPA' },
+    { value: '≈ −36', label: 'w<sub>2</sub>, resume' },
+    { value: '≈ −25', label: 'b' },
+  ]}
+/>
+
+- Draws one line, which makes 2 regions
+- Not perfect: no tuning and little data
+- **Homework**: use 3 or more columns and check accuracy
+
+<Callout title="Remember this">
+  A perceptron is a line in 2D, a plane in 3D and a hyperplane in 4D and up. It makes 2 regions to classify 2 classes.
+</Callout>

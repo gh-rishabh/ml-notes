@@ -1,0 +1,31 @@
+---
+title: Make a prediction
+shortTitle: Make a prediction
+intro: The training is done. Will this new student be placed?
+---
+
+After training, w<sub>1</sub> = 1, w<sub>2</sub> = 2 and b = 3. The new student has an IQ of 100 and a CGPA of 5.1.
+
+<PlacementPredictor />
+
+Pull the bias far down and z turns negative. The answer flips to 0.
+
+## A bigger weight means a more important input
+
+Say w<sub>1</sub> = 2, w<sub>2</sub> = 4 and b = 1.
+
+<BarComparison bars={[{ name: 'IQ', value: 2 }, { name: 'CGPA', value: 4 }]} />
+
+- Weight means connection strength
+- The CGPA weight is twice the IQ weight, so CGPA matters more for placement
+- The role of bias is discussed later
+
+## More columns, more inputs
+
+Add a third column, such as the student’s state. It gets its own input x<sub>3</sub> and weight w<sub>3</sub>.
+
+<Formula>z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + w<sub>3</sub>x<sub>3</sub> + b</Formula>
+
+The number of inputs is the number of columns. In general:
+
+<Formula>z = Σ w<sub>i</sub>x<sub>i</sub> + b</Formula>

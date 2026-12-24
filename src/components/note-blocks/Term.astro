@@ -1,0 +1,52 @@
+---
+interface Props {
+  name: string;
+  /** Colour of the small square, to match a part of a diagram. */
+  colour?: 'sky' | 'pink-deep' | 'yellow' | 'green' | 'pink';
+}
+
+const { name, colour } = Astro.props;
+---
+
+<div class="term">
+  {colour && <span class="swatch" style={`background: var(--colour-${colour})`} />}
+  <dt>{name}</dt>
+  <dd>
+    <slot />
+  </dd>
+</div>
+
+<style>
+  .term {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 18px;
+    padding: 13px 0;
+    border-bottom: var(--line);
+    line-height: 1.45;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+  }
+
+  dt {
+    flex: 0 0 180px;
+    font-weight: 600;
+  }
+
+  .swatch + dt {
+    flex-basis: 120px;
+  }
+
+  dd {
+    flex: 1 1 280px;
+    margin: 0;
+  }
+
+  dd :global(p) {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+/** A slider with its name and current value. Its script must keep the <output> up to date. */
+interface Props {
+  id: string;
+  name: string;
+  min: number;
+  max: number;
+  step?: number;
+  value: number;
+}
+
+const { id, name, min, max, step = 1, value } = Astro.props;
+---
+
+<label for={id}>
+  <span>{name}</span>
+  <output for={id}>{value}</output>
+</label>
+<input id={id} name={id} type="range" min={min} max={max} step={step} value={value} />
+
+<style>
+  label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  input {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: #04664a;
+  }
+</style>

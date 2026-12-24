@@ -1,0 +1,31 @@
+/* Every colour, line and font of the site. Change the look here. */
+:root {
+  color-scheme: light;
+  --font-main: 'Host Grotesk Variable', Helvetica, Arial, sans-serif;
+  --font-code: ui-monospace, Menlo, Consolas, monospace;
+
+  --colour-paper: #fbfbf8;
+  --colour-surface: #ffffff;
+  --colour-ink: #15171a;
+  --colour-ink-soft: #4c5158;
+  --colour-line: #d9dad3;
+  --colour-line-strong: #c9cbc2;
+
+  --colour-green: #12b47a;
+  --colour-mint: #9be7c4;
+  --colour-mint-pale: #ddf6ea;
+  --colour-pink: #ff86b7;
+  --colour-pink-pale: #ffc2da;
+  --colour-pink-deep: #d93a7c;
+  --colour-sky: #b5d6ff;
+  --colour-blue: #2f62e8;
+  --colour-yellow: #ffc93c;
+
+  --colour-yes-text: #04664a;
+  --colour-no-text: #ad1d57;
+
+  --line: 1px solid var(--colour-line);
+  --page-width: 1180px;
+  --reading-width: 760px;
+  --page-gutter: 20px;
+}

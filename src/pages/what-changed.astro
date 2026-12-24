@@ -1,0 +1,196 @@
+---
+import versionHistory from '@/data/version-history.json';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate } from '@/lib/format';
+import { getTopicName } from '@/lib/topic-tree';
+
+const REPOSITORY = 'gh-rishabh/ml-notes';
+
+const versions = versionHistory.map((version, index) => ({
+  ...version,
+  id: `${version.topicId}-${version.version}`,
+  name: getTopicName(version.topicId),
+  isOpen: index === 0,
+  // The list is newest first, so the first entry of a topic is the one online now.
+  isOnline: versionHistory.findIndex((v) => v.topicId === version.topicId) === index,
+}));
+---
+
+<BaseLayout title="What changed | ML Notes" description="Every version of your notes.">
+  <div class="page-container">
+    <h1>What changed</h1>
+    <p class="intro">Every version of your notes. Pick one to see its edits.</p>
+
+    <div class="history">
+      <div class="version-list">
+        {versions.map((version) => (
+          <button type="button" data-version-button={version.id} aria-pressed={version.isOpen}>
+            <span class="number">{version.version}</span>
+            <span>
+              <strong>{version.title}</strong>
+              {version.name}, {formatDate(version.date)}, by {version.author}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div class="details">
+        {versions.map((version) => (
+          <article data-version-panel={version.id} hidden={!version.isOpen}>
+            <h2>
+              {version.name}, version {version.version}
+            </h2>
+            {version.request && <p class="request">You asked: “{version.request}”</p>}
+            {version.removed.length > 0 && <h3 class="removed-title">Removed</h3>}
+            {version.removed.map((text) => (
+              <p class="removed">{text}</p>
+            ))}
+            {version.added.length > 0 && <h3 class="added-title">Added</h3>}
+            {version.added.map((text) => (
+              <p class="added">{text}</p>
+            ))}
+            <p class="status">
+              {version.isOnline
+                ? 'This is the version on your site now.'
+                : `To go back, tell Claude: “Bring back version ${version.version} of ${version.name} in ${REPOSITORY}”.`}
+            </p>
+          </article>
+        ))}
+        <a href={`https://github.com/${REPOSITORY}/commits/main`}>See the full history on GitHub</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-version-button]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-version-panel]');
+
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.versionPanel !== button.dataset.versionButton;
+      });
+    }),
+  );
+</script>
+
+<style>
+  .page-container {
+    padding-block: 56px 80px;
+  }
+
+  h1 {
+    font-size: clamp(46px, 7vw, 88px);
+    letter-spacing: -0.045em;
+  }
+
+  .intro {
+    margin: 14px 0 36px;
+    font-size: 22px;
+  }
+
+  .history {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 32px;
+  }
+
+  .version-list {
+    border-top: var(--line);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 16px;
+    border: var(--line);
+    border-top: 0;
+    background: var(--colour-surface);
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  button:hover {
+    background: var(--colour-mint-pale);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--colour-mint);
+  }
+
+  button strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  .number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .details {
+    padding: 26px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  h2 {
+    margin-bottom: 10px;
+    font-size: 32px;
+  }
+
+  h3 {
+    margin: 22px 0 8px;
+    font-size: 18px;
+    letter-spacing: 0;
+  }
+
+  .request {
+    color: var(--colour-ink-soft);
+  }
+
+  .added,
+  .removed {
+    margin-bottom: 6px;
+    padding: 13px 16px;
+  }
+
+  .added {
+    background: var(--colour-mint-pale);
+  }
+
+  .added-title {
+    color: var(--colour-yes-text);
+  }
+
+  .removed {
+    background: #ffe3ee;
+    text-decoration: line-through;
+  }
+
+  .removed-title {
+    color: var(--colour-no-text);
+  }
+
+  .status {
+    margin: 22px 0 12px;
+  }
+
+  @media (max-width: 900px) {
+    .history {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

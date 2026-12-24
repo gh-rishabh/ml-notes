@@ -1,0 +1,70 @@
+---
+/** A brain neuron drawn with blocks. A signal moves along the axon. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 250"
+    role="img"
+    aria-label="A neuron: dendrites take input, the nucleus processes it and the axon sends output"
+    font-size="23"
+    font-weight="600"
+  >
+    <path
+      class="branches"
+      d="M96 98 H66 V62 H34 M66 82 H40 M96 128 H24 M52 128 V112 H26 M96 158 H66 V194 H34 M66 174 H40 M176 128 H400 M400 128 V78 H446 M400 104 H430 M400 128 H456 M400 128 V178 H446 M400 152 H430"
+    ></path>
+    <path
+      fill="var(--colour-pink-pale)"
+      d="M112 76 H160 V92 H176 V164 H160 V180 H112 V164 H96 V92 H112Z"
+    ></path>
+    <rect x="120" y="112" width="32" height="32" fill="var(--colour-pink-deep)"></rect>
+    <g fill="var(--colour-yellow)">
+      <rect x="196" y="114" width="48" height="28"></rect>
+      <rect x="260" y="114" width="48" height="28"></rect>
+      <rect x="324" y="114" width="48" height="28"></rect>
+    </g>
+    <rect class="signal" x="180" y="122" width="12" height="12" fill="var(--colour-ink)"></rect>
+    <g fill="var(--colour-ink)">
+      <text x="14" y="34">
+        Dendrites: input
+      </text>
+      <text x="84" y="226">
+        Nucleus: processing
+      </text>
+      <text x="466" y="52" text-anchor="end">
+        Axon: output
+      </text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .branches {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  .signal {
+    animation: move-along-axon 2.4s steps(16) infinite;
+  }
+
+  @keyframes move-along-axon {
+    100% {
+      transform: translate(204px, 0);
+    }
+  }
+</style>

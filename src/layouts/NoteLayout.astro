@@ -1,0 +1,66 @@
+---
+import NextPartLink from '@/components/navigation/NextPartLink.astro';
+import NoteProgressBar from '@/components/navigation/NoteProgressBar.astro';
+import TopicSidebar from '@/components/navigation/TopicSidebar.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { NotePart } from '@/lib/notes';
+import '@/styles/note-content.css';
+
+interface Props {
+  part: NotePart;
+  /** All parts of this topic, in reading order. */
+  topicParts: NotePart[];
+}
+
+const { part, topicParts } = Astro.props;
+const { title, intro } = part.entry.data;
+const nextPart = topicParts[topicParts.indexOf(part) + 1];
+---
+
+<BaseLayout title={`${title} | ML Notes`} description={intro}>
+  <div class="note-page">
+    <TopicSidebar currentTopicId={part.topicId} />
+    <article>
+      <NoteProgressBar part={part} topicParts={topicParts} />
+      <h1>{title}</h1>
+      <p class="intro">{intro}</p>
+      <div class="note-content">
+        <slot />
+      </div>
+      <NextPartLink nextPart={nextPart} />
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .note-page {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+
+  article {
+    width: 100%;
+    max-width: calc(var(--reading-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: 40px var(--page-gutter) 72px;
+  }
+
+  h1 {
+    margin: 20px 0 16px;
+    font-size: clamp(44px, 6.4vw, 78px);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .intro {
+    margin-bottom: 30px;
+    font-size: 23px;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 900px) {
+    .note-page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

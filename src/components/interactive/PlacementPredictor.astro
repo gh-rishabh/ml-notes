@@ -1,0 +1,136 @@
+---
+/** The solved example from the notes, with sliders for IQ, CGPA and bias. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<placement-predictor>
+  <form autocomplete="off">
+    <div class="sliders">
+      <RangeSlider id="predictor-iq" name="IQ" min={60} max={140} value={100} />
+      <RangeSlider id="predictor-cgpa" name="CGPA" min={0} max={10} step={0.1} value={5.1} />
+      <RangeSlider id="predictor-bias" name="Bias" min={-160} max={20} value={3} />
+    </div>
+    <dl>
+      <dt>IQ × 1</dt>
+      <dd data-term="iq">100</dd>
+      <dt>CGPA × 2</dt>
+      <dd data-term="cgpa">10.2</dd>
+      <dt>Bias × 1</dt>
+      <dd data-term="bias">3</dd>
+      <dt class="total">z</dt>
+      <dd class="total" data-term="z">
+        113.2
+      </dd>
+    </dl>
+    <p class="result" data-result="1" aria-live="polite">
+      z ≥ 0, so 1: placed
+    </p>
+    <button type="reset">Back to the example</button>
+  </form>
+</placement-predictor>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { stepFunction, weightedSum } from '@/lib/perceptron-math';
+
+  const WEIGHTS = { iq: 1, cgpa: 2 };
+
+  class PlacementPredictor extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      form.addEventListener('input', () => this.update());
+      // The browser puts the old values back just after the reset event.
+      form.addEventListener('reset', () => setTimeout(() => this.update()));
+      this.update();
+    }
+
+    private readSlider(id: string, decimals = 0): number {
+      const slider = this.querySelector<HTMLInputElement>(`#predictor-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, decimals);
+      return value;
+    }
+
+    private showTerm(name: string, text: string) {
+      this.querySelector(`[data-term="${name}"]`)!.textContent = text;
+    }
+
+    private update() {
+      const iq = this.readSlider('iq');
+      const cgpa = this.readSlider('cgpa', 1);
+      const bias = this.readSlider('bias');
+      const z = weightedSum([iq, cgpa], [WEIGHTS.iq, WEIGHTS.cgpa], bias);
+      const answer = stepFunction(z);
+
+      this.showTerm('iq', formatNumber(iq * WEIGHTS.iq));
+      this.showTerm('cgpa', formatNumber(cgpa * WEIGHTS.cgpa, 1));
+      this.showTerm('bias', formatNumber(bias));
+      this.showTerm('z', formatNumber(z, 1));
+
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.result = String(answer);
+      result.textContent = answer === 1 ? 'z ≥ 0, so 1: placed' : 'z < 0, so 0: not placed';
+    }
+  }
+
+  customElements.define('placement-predictor', PlacementPredictor);
+</script>
+
+<style>
+  placement-predictor {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .sliders {
+    padding: 20px 20px 8px;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 16px 20px;
+    border-top: var(--line);
+    line-height: 1.4;
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .total {
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 22px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .result[data-result='0'] {
+    background: var(--colour-pink-pale);
+  }
+
+  button {
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button:hover {
+    background: var(--colour-mint-pale);
+  }
+</style>

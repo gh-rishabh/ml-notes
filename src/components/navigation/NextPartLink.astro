@@ -1,0 +1,36 @@
+---
+/** Black button at the end of a note part. On the last part it goes back to the topics. */
+import PixelArrow from '@/components/pixel-art/PixelArrow.astro';
+import type { NotePart } from '@/lib/notes';
+import { sitePath } from '@/lib/site-path';
+
+interface Props {
+  nextPart?: NotePart;
+}
+
+const { nextPart } = Astro.props;
+const url = nextPart?.url ?? sitePath('/');
+const text = nextPart ? `Next: ${nextPart.entry.data.shortTitle}` : 'Back to all topics';
+---
+
+<a href={url}>
+  {text}
+  <PixelArrow />
+</a>
+
+<style>
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 62px;
+    margin-top: 44px;
+    padding: 8px 18px;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+    font-size: 19px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>

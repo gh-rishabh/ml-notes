@@ -1,0 +1,68 @@
+---
+/** Compares two things, one card for each row. */
+interface Props {
+  left: string;
+  right: string;
+  rows: { name: string; left: string; right: string }[];
+}
+
+const { left, right, rows } = Astro.props;
+---
+
+<div class="cards">
+  {rows.map((row) => (
+    <section>
+      <h3>{row.name}</h3>
+      <div class="pair">
+        <p>
+          <span class="label">{left}</span>
+          {row.left}
+        </p>
+        <p>
+          <span class="label">{right}</span>
+          {row.right}
+        </p>
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  section {
+    border: var(--line);
+    background: var(--colour-surface);
+    line-height: 1.35;
+  }
+
+  h3 {
+    padding: 11px 16px;
+    background: var(--colour-sky);
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  p {
+    padding: 12px 16px 14px;
+  }
+
+  p + p {
+    border-left: var(--line);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

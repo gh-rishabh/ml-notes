@@ -1,28 +1,55 @@
-# ML Notes: rules for Claude
+# Rules for AI assistants working on ML Notes
 
-This repo is a study-notes website with hand-drawn style, served by GitHub Pages from `main`.
-It has no build step: what is in the repo is the site. The owner chats, you write the note.
+The owner chats, and you write the note. The site is built with Astro and published from `main`
+by `.github/workflows/deploy-website.yml`. Read `README.md` for the folder map.
 
-## When asked to add or change a note
-1. Read `data/notes.json`, `data/changes.json` and one existing part, such as `notes/perceptron/1-what-it-is.html`.
-2. New topic: make `notes/<topic-id>/` with one HTML file per part (1 to 5 short parts). Copy the page shell from an existing part. Set `data-topic` and `data-part` on `<body>`.
-3. Add the topic to the END of `topics` in `data/notes.json` (the home page features the last one). Each part needs `file`, `name`, `sub`, `color` and a two-path `icon` drawn on a 64x64 grid. Update `roadmap` if it applies.
-4. Add an entry at the TOP of `data/changes.json`: next version number for that topic, today's date, `by`, a short `title`, what the owner `asked`, and the `removed` and `added` text in plain words. Never edit or delete older entries.
-5. Check it: run `python3 -m http.server` and open the page at 390px and 1280px wide. No sideways scroll, no script errors, sliders work.
-6. Commit as `<topic>: v<number> <what changed>`. Say which topic changed and give the page link.
+## Add or change a note
 
-## Bringing back an old version
-Find it with `git log -- notes/<topic-id>`, restore those files with `git checkout <commit> -- notes/<topic-id>`, and record it as a NEW version. Never rewrite history or force-push.
+1. Read `src/data/topic-tree.json`, the top of `src/data/version-history.json`, and one existing note.
+2. Put each part at `src/content/notes/<subject-id>/<topic-id>/<01>-<page-name>.mdx`. Use 1 to 5 short parts.
+   The path decides the page address, and the ids must be in `topic-tree.json`.
+3. Start each file with `title`, `shortTitle` (used on the "Next" button) and `intro`.
+4. In `topic-tree.json`, add the topic if it is missing, move `"isNext": true` to the next topic, and set
+   `featuredTopicId` to the newest written topic. "Ready to read" appears by itself.
+5. Add an entry at the TOP of `src/data/version-history.json`: `topicId`, the next `version` for that topic,
+   today's `date`, `author`, a short `title`, the owner's own words in `request` (empty if none), and what was
+   `removed` and `added` in plain words. Use the topicId `website` for design or code changes.
+   Never edit or delete older entries.
+6. Run `npm install`, then `npm run verify`. Look at the page at 390px and 1280px wide.
+7. Commit as `note(<topic-id>): v<number> <what changed>`. For code, use `feat:`, `fix:`, `docs:` or `refactor:`.
+   Tell the owner what changed and give the page link.
 
 ## Writing
-- Simple English, short sentences, one idea per section. Start with what it is, then a picture, then details.
-- Keep the owner's facts, numbers and examples. If something looks wrong, tell them; do not silently change it.
-- Mark invented data as sample data on the page.
-- Never put private information here: the repo and site are public.
 
-## Style
-- Use the classes in `assets/style.css`: `hl`, `lead`, `card`, `chip`, `band`, `two`, `three`, `row`, `trick`, `diff`, `bars`, `code`, `sum`, `verdict`, `btn`. Add a class there only if none fits.
-- Draw diagrams as inline SVG: ink `#16232F` outlines 3.5 to 5px, round caps, slightly uneven curves, flat fills from the colours at the top of `style.css`, text 16px or larger, an `aria-label` that describes the picture.
-- Every part should have one picture, graph or slider that explains the idea. Animate with CSS transforms; reduced motion is already handled.
-- Do not tell classes apart by colour alone: also use shape or a label.
-- No emoji, no frameworks, no libraries unless a note truly needs one.
+- Simple English, short sentences, one idea per section. First what it is, then a picture, then details.
+- Keep the owner's facts, numbers and examples. If something looks wrong, tell them. Do not change it silently.
+- Say on the page when data is only a sample.
+- The repo and site are public. Never add private information.
+- In MDX, write `&lt;` for a "less than" sign, and `x<sub>1</sub>` for a small number.
+
+## Components for notes
+
+Use these without an import: `Formula`, `Callout`, `TermList` with `Term`, `SideBySide`, `BarComparison`,
+`NumberTiles`, and the diagrams and sliders listed in `src/components/note-components.ts`.
+Give every part at least one picture, graph or slider. For a new one:
+
+- Drawings go in `components/diagrams/`, things with controls go in `components/interactive/`.
+  Then add them to `note-components.ts`.
+- Name the file after what it shows, such as `GradientDescentGraph.astro`. No short forms like `gd.astro`.
+- Draw with blocks and straight lines, in the colours from `styles/design-tokens.css`. Text at least 23 units
+  high in a 480-unit-wide drawing, and an `aria-label` that says what the picture shows.
+- Tell classes apart by shape too, not only by colour.
+- Put maths in `src/lib/` as small functions, with a test in `tests/`.
+
+## Code
+
+- One job per file. Folders and files in kebab-case, components in PascalCase, and full words in names.
+- Styles stay inside their component. Shared colours and sizes go in `design-tokens.css`.
+- A comment says why, or what a file is for. Do not repeat the code in words.
+- No new library unless a note truly needs it.
+
+## Bring back an old version
+
+Find it with `git log -- src/content/notes/<subject-id>/<topic-id>`, restore those files with
+`git checkout <commit> -- <path>`, and record it as a NEW version. Never rewrite history or force-push.
+The first design of the website (hand-drawn, no build step) is commit `cf0c880`.

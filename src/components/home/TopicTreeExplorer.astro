@@ -1,0 +1,283 @@
+---
+/**
+ * The tree on the home page: AI, then a subject, then its topics.
+ * Every subject's topics are already in the page. The script only shows and hides them.
+ */
+import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import { getFirstPartUrls } from '@/lib/notes';
+import { featuredTopic, subjects } from '@/lib/topic-tree';
+
+const TOPIC_HEIGHT = 64;
+const SUBJECT_HEIGHT = 96;
+const LINE_WIDTH = 84;
+
+const mostTopics = Math.max(...subjects.map((subject) => subject.topics.length));
+const treeHeight = Math.max(mostTopics * TOPIC_HEIGHT, subjects.length * SUBJECT_HEIGHT);
+const middle = treeHeight / 2;
+
+/** Height of the middle of one row, when all rows are centred in the tree. */
+const rowMiddle = (index: number, count: number, rowHeight: number) =>
+  middle + (index - (count - 1) / 2) * rowHeight;
+const connect = (fromY: number, toY: number) =>
+  `M0 ${fromY} H${LINE_WIDTH / 2} V${toY} H${LINE_WIDTH}`;
+
+const firstPartUrls = await getFirstPartUrls();
+const branches = subjects.map((subject, index) => {
+  const subjectY = rowMiddle(index, subjects.length, SUBJECT_HEIGHT);
+  return {
+    ...subject,
+    isOpen: subject.id === featuredTopic.subjectId,
+    lineFromRoot: connect(middle, subjectY),
+    linesToTopics: subject.topics
+      .map((_, i) => connect(subjectY, rowMiddle(i, subject.topics.length, TOPIC_HEIGHT)))
+      .join(' '),
+    topics: subject.topics.map((topic) => ({
+      ...topic,
+      url: firstPartUrls.get(topic.id),
+      status: firstPartUrls.has(topic.id)
+        ? 'Ready to read'
+        : topic.isNext
+          ? 'Next lecture'
+          : 'Coming later',
+    })),
+  };
+});
+---
+
+<section class="page-container">
+  <h2>Follow the tree to a note.</h2>
+  <div class="tree" style={`--tree-height: ${treeHeight}px; --topic-height: ${TOPIC_HEIGHT}px`}>
+    <div class="root">
+      <PixelSprite name="robot" class="root-robot" />
+      <strong>AI</strong>
+    </div>
+
+    <svg
+      class="lines"
+      viewBox={`0 0 ${LINE_WIDTH} ${treeHeight}`}
+      width={LINE_WIDTH}
+      aria-hidden="true"
+    >
+      {branches.map((branch) => (
+        <path class="line" d={branch.lineFromRoot} />
+      ))}
+      {branches.map((branch) => (
+        <path
+          class="open-line"
+          d={branch.lineFromRoot}
+          data-subject-panel={branch.id}
+          {...{ hidden: !branch.isOpen }}
+        />
+      ))}
+    </svg>
+
+    <div class="subjects">
+      {branches.map((branch) => (
+        <button type="button" data-subject-button={branch.id} aria-pressed={branch.isOpen}>
+          {branch.name}
+        </button>
+      ))}
+    </div>
+
+    {branches.map((branch) => (
+      <div class="branch" data-subject-panel={branch.id} hidden={!branch.isOpen}>
+        <svg
+          class="lines"
+          viewBox={`0 0 ${LINE_WIDTH} ${treeHeight}`}
+          width={LINE_WIDTH}
+          aria-hidden="true"
+        >
+          <path class="topic-line" d={branch.linesToTopics} />
+        </svg>
+        <div class="topics">
+          <h3>{branch.name}</h3>
+          <ul>
+            {branch.topics.map((topic) => (
+              <li>
+                {topic.url ? (
+                  <a href={topic.url}>
+                    <span>{topic.name}</span>
+                    <small>{topic.status}</small>
+                  </a>
+                ) : (
+                  <div>
+                    <span>{topic.name}</span>
+                    <small>{topic.status}</small>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  // SubjectGrid uses the same data-subject-button attribute, so its boxes work here too.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-subject-button]');
+  const panels = document.querySelectorAll<HTMLElement | SVGElement>('[data-subject-panel]');
+
+  function openSubject(subjectId: string) {
+    buttons.forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.subjectButton === subjectId)),
+    );
+    panels.forEach((panel) =>
+      panel.toggleAttribute('hidden', panel.dataset.subjectPanel !== subjectId),
+    );
+  }
+
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => openSubject(button.dataset.subjectButton!)),
+  );
+</script>
+
+<style>
+  section {
+    padding-block: 64px 72px;
+  }
+
+  h2 {
+    margin-bottom: 34px;
+    font-size: clamp(34px, 5vw, 60px);
+  }
+
+  .tree {
+    display: grid;
+    grid-template-columns: 150px 84px 250px minmax(0, 1fr);
+    align-items: center;
+    min-height: var(--tree-height);
+  }
+
+  .root {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 150px;
+    padding: 14px;
+    background: var(--colour-green);
+    font-size: 34px;
+    line-height: 1;
+  }
+
+  .root :global(.root-robot) {
+    width: 58px;
+  }
+
+  .lines {
+    height: var(--tree-height);
+    fill: none;
+  }
+
+  .line {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .open-line {
+    stroke: var(--colour-green);
+    stroke-width: 6;
+  }
+
+  .topic-line {
+    stroke: var(--colour-green);
+    stroke-width: 3;
+  }
+
+  .subjects {
+    display: grid;
+    grid-auto-rows: 96px;
+    align-items: center;
+  }
+
+  button {
+    height: 66px;
+    padding: 0 18px;
+    border: 1px solid var(--colour-line-strong);
+    background: var(--colour-surface);
+    font-size: 20px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  button:hover {
+    background: var(--colour-mint-pale);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--colour-green);
+    background: var(--colour-mint);
+  }
+
+  .branch {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  h3 {
+    display: none;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    border-top: var(--line);
+    list-style: none;
+  }
+
+  li > * {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: var(--topic-height);
+    padding: 0 16px;
+    border: var(--line);
+    border-top: 0;
+    background: var(--colour-surface);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+
+  li > a {
+    background: var(--colour-pink-pale);
+    font-weight: 700;
+  }
+
+  li > a:hover {
+    background: var(--colour-pink);
+  }
+
+  li span {
+    flex: 1;
+  }
+
+  small {
+    color: #3e4349;
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  @media (max-width: 900px) {
+    .tree,
+    .branch {
+      display: block;
+    }
+
+    /* On a phone, the boxes in SubjectGrid choose the subject. */
+    .root,
+    .lines,
+    .subjects {
+      display: none;
+    }
+
+    h3 {
+      display: block;
+      margin-bottom: 14px;
+      font-size: 24px;
+    }
+  }
+</style>

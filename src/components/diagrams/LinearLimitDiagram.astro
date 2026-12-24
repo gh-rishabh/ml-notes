@@ -1,0 +1,154 @@
+---
+/** Two small graphs: data that one line can split, and data that needs a curve. */
+import DataPoint from './DataPoint.astro';
+
+type Point = [x: number, y: number];
+
+const splitByLine: Record<0 | 1, Point[]> = {
+  1: [
+    [72, 22],
+    [92, 34],
+    [112, 20],
+    [128, 44],
+    [106, 54],
+    [130, 70],
+    [50, 74],
+  ],
+  0: [
+    [28, 50],
+    [36, 80],
+    [30, 100],
+    [60, 94],
+    [84, 98],
+    [106, 102],
+    [86, 48],
+  ],
+};
+const needsCurve: Record<0 | 1, Point[]> = {
+  1: [
+    [44, 20],
+    [74, 12],
+    [106, 20],
+    [130, 44],
+    [132, 74],
+    [110, 100],
+    [76, 104],
+    [38, 98],
+    [24, 70],
+    [24, 40],
+  ],
+  0: [
+    [66, 48],
+    [84, 46],
+    [76, 60],
+    [62, 66],
+    [90, 66],
+    [78, 76],
+  ],
+};
+---
+
+<div class="limits">
+  <figure>
+    <svg
+      viewBox="0 0 150 124"
+      role="img"
+      aria-label="One line splits two groups, with one stray point on each side"
+    >
+      <path class="axis" d="M12 6 V114 H144"></path>
+      <path class="boundary" d="M16 14 L140 110"></path>
+      {splitByLine[1].map(([x, y]) => (
+        <DataPoint x={x} y={y} classNumber={1} size={8} />
+      ))}
+      {splitByLine[0].map(([x, y]) => (
+        <DataPoint x={x} y={y} classNumber={0} size={8} />
+      ))}
+    </svg>
+    <figcaption>
+      <strong class="works">Works</strong>A few stray points only lower accuracy a little.
+    </figcaption>
+  </figure>
+  <figure>
+    <svg
+      viewBox="0 0 150 124"
+      role="img"
+      aria-label="One group sits in a ring around the other, so no line can split them"
+    >
+      <path class="axis" d="M12 6 V114 H144"></path>
+      <path class="boundary failed" d="M16 34 L140 88"></path>
+      <path class="curve" d="M58 32 H96 V44 H108 V78 H96 V90 H58 V78 H46 V44 H58Z"></path>
+      {needsCurve[1].map(([x, y]) => (
+        <DataPoint x={x} y={y} classNumber={1} size={8} />
+      ))}
+      {needsCurve[0].map(([x, y]) => (
+        <DataPoint x={x} y={y} classNumber={0} size={8} />
+      ))}
+    </svg>
+    <figcaption>
+      <strong class="fails">Fails</strong>
+      It needs a curve, so accuracy is very low.
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .limits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  figure {
+    margin: 0;
+    padding: 16px;
+  }
+
+  figure + figure {
+    border-left: var(--line);
+  }
+
+  svg {
+    width: 100%;
+    fill: none;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  strong {
+    display: block;
+    font-size: 21px;
+  }
+
+  .works {
+    color: var(--colour-yes-text);
+  }
+
+  .fails {
+    color: var(--colour-no-text);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .boundary {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .failed {
+    stroke-dasharray: 8 7;
+  }
+
+  .curve {
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+</style>

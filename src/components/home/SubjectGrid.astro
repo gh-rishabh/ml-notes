@@ -1,0 +1,65 @@
+---
+/** Four boxes under the hero. Each one opens its subject in TopicTreeExplorer. */
+import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import { featuredTopic, subjects } from '@/lib/topic-tree';
+---
+
+<div class="subject-grid">
+  {subjects.map((subject) => (
+    <button
+      type="button"
+      data-subject-button={subject.id}
+      aria-pressed={subject.id === featuredTopic.subjectId}
+    >
+      <PixelSprite name={subject.sprite} class="subject-sprite" />
+      <span class="name">{subject.name}</span>
+      <span class="count">{subject.topics.length} topics</span>
+    </button>
+  ))}
+</div>
+
+<style>
+  .subject-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px 20px;
+    border: 0;
+    border-right: var(--line);
+    border-bottom: var(--line);
+    background: none;
+    text-align: left;
+  }
+
+  button:hover,
+  button[aria-pressed='true'] {
+    background: var(--colour-mint-pale);
+  }
+
+  button :global(.subject-sprite) {
+    height: 58px;
+    margin-bottom: 18px;
+  }
+
+  .name {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .count {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .subject-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

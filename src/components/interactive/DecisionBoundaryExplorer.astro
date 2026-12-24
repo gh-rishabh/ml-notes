@@ -1,0 +1,196 @@
+---
+/** A graph of sample students and one line. Two sliders move the new student. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import RangeSlider from './RangeSlider.astro';
+
+const placedStudents = [
+  [112, 46],
+  [150, 58],
+  [176, 88],
+  [196, 74],
+  [214, 104],
+  [186, 122],
+  [240, 64],
+  [268, 90],
+  [294, 76],
+  [250, 150],
+  [284, 140],
+  [298, 184],
+  [270, 172],
+] as const;
+const otherStudents = [
+  [52, 92],
+  [72, 128],
+  [58, 150],
+  [96, 116],
+  [92, 158],
+  [118, 142],
+  [78, 184],
+  [112, 186],
+  [142, 170],
+  [60, 212],
+  [136, 214],
+  [168, 198],
+  [196, 236],
+] as const;
+---
+
+<decision-boundary-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 330 296"
+      role="img"
+      aria-label="Students by IQ and CGPA. A line splits placed students, drawn as squares, from students not placed, drawn as crosses. A yellow diamond is the new student."
+      font-size="16"
+      font-weight="600"
+    >
+      <path fill="var(--colour-mint-pale)" d="M24 26 H318 V266Z"></path>
+      <path fill="#ffe8f1" d="M24 26 L318 266 H24Z"></path>
+      <path class="axis" d="M24 14 V266 H324"></path>
+      {placedStudents.map(([x, y]) => (
+        <DataPoint x={x} y={y} classNumber={1} />
+      ))}
+      {otherStudents.map(([x, y]) => (
+        <DataPoint x={x} y={y} classNumber={0} />
+      ))}
+      <path class="boundary" d="M24 26 L318 266"></path>
+      <path
+        class="new-student"
+        d="M0 -14 L14 0 L0 14 L-14 0Z"
+        transform="translate(237.2 112.4)"
+      ></path>
+      <text x="312" y="46" text-anchor="end" fill="var(--colour-yes-text)">
+        placed
+      </text>
+      <text x="34" y="256" fill="var(--colour-no-text)">
+        not placed
+      </text>
+      <text x="34" y="18">
+        CGPA
+      </text>
+      <text x="318" y="288" text-anchor="end">
+        IQ
+      </text>
+    </svg>
+    <div class="sliders">
+      <p>Move the new student</p>
+      <RangeSlider id="boundary-iq" name="IQ" min={60} max={140} value={118} />
+      <RangeSlider id="boundary-cgpa" name="CGPA" min={0} max={10} step={0.1} value={6.4} />
+    </div>
+    <p class="result" data-result="1" aria-live="polite">
+      Above the line: placed (1)
+    </p>
+  </form>
+  <small>Sample points and line, to show the idea.</small>
+</decision-boundary-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { stepFunction, weightedSum } from '@/lib/perceptron-math';
+
+  // The graph shows IQ 60 to 140 from left to right, and CGPA 0 to 10 from bottom to top.
+  const GRAPH = { left: 24, width: 294, bottom: 266, height: 240 };
+  const IQ_RANGE = { min: 60, max: 140 };
+  const CGPA_MAX = 10;
+
+  // Sample line from corner to corner: (IQ - 60) / 80 + CGPA / 10 - 1 = 0
+  const WEIGHTS = [1 / 80, 1 / 10];
+  const BIAS = -60 / 80 - 1;
+
+  class DecisionBoundaryExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string, decimals = 0): number {
+      const slider = this.querySelector<HTMLInputElement>(`#boundary-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, decimals);
+      return value;
+    }
+
+    private update() {
+      const iq = this.readSlider('iq');
+      const cgpa = this.readSlider('cgpa', 1);
+
+      const iqShare = (iq - IQ_RANGE.min) / (IQ_RANGE.max - IQ_RANGE.min);
+      const x = GRAPH.left + iqShare * GRAPH.width;
+      const y = GRAPH.bottom - (cgpa / CGPA_MAX) * GRAPH.height;
+      this.querySelector('.new-student')!.setAttribute('transform', `translate(${x} ${y})`);
+
+      const answer = stepFunction(weightedSum([iq, cgpa], WEIGHTS, BIAS));
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.result = String(answer);
+      result.textContent =
+        answer === 1 ? 'Above the line: placed (1)' : 'Below the line: not placed (0)';
+    }
+  }
+
+  customElements.define('decision-boundary-explorer', DecisionBoundaryExplorer);
+</script>
+
+<style>
+  decision-boundary-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .boundary {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .new-student {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .sliders p {
+    margin-bottom: 8px;
+    color: var(--colour-ink-soft);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-result='0'] {
+    background: var(--colour-pink-pale);
+  }
+
+  small {
+    display: block;
+    margin-top: 10px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

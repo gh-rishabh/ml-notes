@@ -1,0 +1,22 @@
+---
+/** A formula in a full-width colour bar. */
+---
+
+<div class="formula">
+  <slot />
+</div>
+
+<style>
+  .formula {
+    padding: 18px 14px;
+    background: var(--colour-mint);
+    font-size: clamp(21px, 3vw, 26px);
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .formula :global(p) {
+    margin: 0;
+  }
+</style>
