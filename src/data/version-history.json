@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "logistic-regression",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First logistic regression note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Two parts, from the ML algorithms notes: the sigmoid and the threshold, then log loss with the corrected formula.",
+      "Sliders for the study hours example: one adds an outlier and tilts a straight line, and one moves the hours and the threshold.",
+      "A drawing of why MSE gets stuck and log loss does not, worked out from five sample rows."
+    ]
+  },
+  {
     "topicId": "cross-validation",
     "version": 1,
     "date": "2026-12-24",

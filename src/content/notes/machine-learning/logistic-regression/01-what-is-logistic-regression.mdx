@@ -1,0 +1,83 @@
+---
+title: What is logistic regression?
+shortTitle: What it is
+intro: It predicts the probability of a class, a number from 0 to 1. Then a threshold turns it into yes or no.
+---
+
+<LineOrSigmoidDiagram />
+
+## What it is
+
+**Logistic regression** is a **supervised learning** algorithm for **classification**.
+
+1. It predicts the **probability** (0 to 1) that an input belongs to a class
+2. It turns that probability into a class with a **threshold**
+
+**Binary classification** means the output has exactly two classes: 1 (yes) or 0 (no).
+
+Example: study hours → pass (1) or fail (0).
+
+| Hours studied | Result |
+| --- | --- |
+| 2, 3, 4 | **Fail (0)** |
+| 5, 6, 7, 12 | **Pass (1)** |
+
+## Why not linear regression?
+
+**1. The output goes outside 0 to 1.** For these seven students, the best straight line gives **1.33** at 12 hours and **−0.08** at 0 hours. Those are not valid probabilities.
+
+**2. Outliers move the line.** Add one more student who passed, and raise their hours up to 20:
+
+<OutlierLineExplorer />
+
+The line tilts, and the 5-hour student who **passed** is now predicted to **fail**. A student who studied a lot should not change that.
+
+## The sigmoid
+
+The **sigmoid** is an S-shaped function. It squashes any number into the range **0 to 1**.
+
+<Formula>z = θ<sub>0</sub> + θ<sub>1</sub>x</Formula>
+
+<Formula>h<sub>θ</sub>(x) = σ(z) = 1 / (1 + e<sup>−z</sup>)</Formula>
+
+- z is a very **negative** number → close to **0**
+- z = **0** → exactly **0.5**
+- z is a very **positive** number → close to **1**
+
+## The decision rule
+
+- ŷ ≥ 0.5 → class **1**
+- ŷ &lt; 0.5 → class **0**
+
+Example: a student studied **6 hours**. The model gives **0.85**, an 85% chance of passing. 0.85 ≥ 0.5, so predict **pass (1)**.
+
+<PassProbabilityExplorer />
+
+The θ values here are **sample values**: z = −5.2 + 1.15 × hours.
+
+## The threshold can change
+
+It does not have to be 0.5.
+
+- **Lower** it → more cases are called 1 → **recall** goes up ↑
+- **Raise** it → fewer cases are called 1 → **precision** usually goes up ↑
+
+Precision and recall are explained in the next topic, classification metrics.
+
+## More than two classes
+
+Use **One-vs-Rest**. Train one yes/no model for each class, and pick the most confident one. For example, with 3 fruits:
+
+<BarComparison
+  bars={[
+    { name: 'Apple or not', value: 0.7 },
+    { name: 'Banana or not', value: 0.2 },
+    { name: 'Orange or not', value: 0.4 },
+  ]}
+/>
+
+The answer is **apple**. These are sample numbers. They do not have to add up to 1, because each model works alone.
+
+<Callout title="A common question">
+  Is it regression or classification? **Classification.** The word "regression" is there because of the linear part inside, z = θ<sub>0</sub> + θ<sub>1</sub>x.
+</Callout>

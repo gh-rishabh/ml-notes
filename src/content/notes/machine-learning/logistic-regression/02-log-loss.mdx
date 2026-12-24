@@ -1,0 +1,88 @@
+---
+title: Log loss
+shortTitle: Log loss
+intro: The cost function of logistic regression. It punishes confident wrong predictions heavily.
+---
+
+<LogLossExplorer />
+
+## What it is
+
+**Log loss** is also called **binary cross-entropy**. It measures how wrong the predicted **probabilities** are.
+
+For one point:
+
+<Formula>Loss = −log(ŷ) if y = 1, or −log(1 − ŷ) if y = 0</Formula>
+
+Say the student really **passed** (y = 1):
+
+| The model is | ŷ | Loss |
+| --- | --- | --- |
+| Confident and **right** | 0.9 | **0.11** |
+| Confident and **wrong** | 0.1 | **2.30** |
+
+The wrong one costs about **20 times** more. The log here is the natural log, ln.
+
+## The full formula
+
+<Formula>J(θ) = −(1/m) Σ [ y log(ŷ) + (1 − y) log(1 − ŷ) ]</Formula>
+
+It is the same rule in one line. One part always disappears:
+
+- If **y = 1**, then 1 − y = 0, so only **log(ŷ)** is left
+- If **y = 0**, only **log(1 − ŷ)** is left
+
+<Callout title="A common mistake">
+  Inside the bracket there is a **plus** between the two parts, not a minus. The usual form also has **1/m**, not 1/2m.
+</Callout>
+
+## Worked example
+
+The seven students, with the **sample** model from part 1:
+
+| Hours | y | ŷ | Loss |
+| --- | --- | --- | --- |
+| 2 | 0 | 0.05 | 0.05 |
+| 3 | 0 | 0.15 | 0.16 |
+| 4 | 0 | 0.35 | 0.44 |
+| 5 | 1 | 0.63 | 0.46 |
+| 6 | 1 | 0.85 | 0.17 |
+| 7 | 1 | 0.95 | 0.06 |
+| 12 | 1 | 1.00 | 0.00 |
+
+The average is **J ≈ 0.19**. The biggest losses are at 4 and 5 hours, where the model is least sure.
+
+## Why not MSE?
+
+MSE with a sigmoid is **non-convex**: a wavy curve with several valleys. Gradient descent can get stuck in the wrong one. Log loss is **convex**, so there is only one valley.
+
+<CostShapesDiagram />
+
+Both curves use the same model and the same five sample rows. Only the cost is different. The green square is the lowest point, and the pink ones are traps.
+
+## Training
+
+It uses the same gradient descent rule as linear regression:
+
+<Formula>θ<sub>j</sub> := θ<sub>j</sub> − α · ∂J/∂θ<sub>j</sub></Formula>
+
+There is no direct formula like OLS here, so we always go step by step.
+
+## In code
+
+```python
+from sklearn.linear_model import LogisticRegression
+
+X = [[2], [3], [4], [5], [6], [7], [12]]
+y = [0, 0, 0, 1, 1, 1, 1]
+
+model = LogisticRegression().fit(X, y)
+model.predict([[4], [6]])       # 0, 1
+model.predict_proba([[6]])      # chance of fail, chance of pass
+```
+
+sklearn adds an L2 penalty by default, so its probabilities are not exactly the same as in the table.
+
+<Callout title="Remember this">
+  Sigmoid makes a probability. Log loss checks how good that probability is. The threshold makes the final yes or no.
+</Callout>

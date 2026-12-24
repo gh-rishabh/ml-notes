@@ -1,0 +1,100 @@
+---
+/** Two costs of the same model on the same five rows. MSE has several valleys, and log loss has one. */
+import { logLossCost, squaredCost } from '@/lib/study-hours';
+
+const slopes = Array.from({ length: 101 }, (_, index) => -5 + index * 0.1);
+const panels = [
+  { name: 'MSE', result: 'many valleys', cost: squaredCost, isGood: false },
+  { name: 'Log loss', result: 'one valley', cost: logLossCost, isGood: true },
+].map((panel, index) => {
+  const values = slopes.map(panel.cost);
+  const lowest = Math.min(...values);
+  const highest = Math.max(...values);
+  const left = index === 0 ? 10 : 254;
+  const place = (position: number) => ({
+    x: left + 6 + (position / (slopes.length - 1)) * 204,
+    y: 236 - ((values[position]! - lowest) / (highest - lowest)) * 150,
+  });
+  const valleys = values.flatMap((value, i) =>
+    i > 0 && value < values[i - 1]! && value < (values[i + 1] ?? -Infinity) ? [i] : [],
+  );
+  return {
+    ...panel,
+    left,
+    path: slopes.map((_, i) => `${place(i).x.toFixed(1)} ${place(i).y.toFixed(1)}`).join(' L'),
+    valleys: valleys.map((i) => ({
+      ...place(i),
+      isLowest: values[i] === Math.min(...valleys.map((v) => values[v]!)),
+    })),
+  };
+});
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 290"
+    role="img"
+    aria-label="Cost against theta 1 for the same model and rows. With MSE the curve is wavy with three valleys, and only one is the lowest. With log loss the curve has a single valley."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {panels.map(({ name, result, isGood, left, path, valleys }) => (
+      <>
+        <text x={left} y="26" fill="var(--colour-ink)">
+          {name}
+        </text>
+        <text x={left} y="54" fill={`var(--colour-${isGood ? 'yes' : 'no'}-text)`}>
+          {result}
+        </text>
+        <path class="axis" d={`M${left} 70 V250 H${left + 216}`} />
+        <path class="curve" d={`M${path}`} />
+        {valleys.map(({ x, y, isLowest }) => (
+          <rect class={isLowest ? 'lowest' : 'trap'} x={x - 8} y={y - 8} width="16" height="16" />
+        ))}
+        <text x={left + 214} y="278" text-anchor="end" fill="var(--colour-ink-soft)">
+          θ
+          <tspan dy="5" font-size="17">
+            1
+          </tspan>
+        </text>
+      </>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .trap {
+    fill: var(--colour-pink-deep);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+
+  .lowest {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+</style>

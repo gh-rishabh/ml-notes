@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "cross-validation",
+  "featuredTopicId": "logistic-regression",
   "subjects": [
     {
       "id": "machine-learning",
@@ -32,7 +32,11 @@
         },
         {
           "id": "logistic-regression",
-          "name": "Logistic regression",
+          "name": "Logistic regression"
+        },
+        {
+          "id": "classification-metrics",
+          "name": "Classification metrics",
           "isNext": true
         },
         {

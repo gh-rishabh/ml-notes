@@ -11,6 +11,7 @@ import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CoefficientShrinkDiagram from './diagrams/CoefficientShrinkDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
 import CostBowlDiagram from './diagrams/CostBowlDiagram.astro';
+import CostShapesDiagram from './diagrams/CostShapesDiagram.astro';
 import DataSplitDiagram from './diagrams/DataSplitDiagram.astro';
 import DegreeShapesDiagram from './diagrams/DegreeShapesDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
@@ -20,6 +21,7 @@ import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
 import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
 import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
 import LayerShapesDiagram from './diagrams/LayerShapesDiagram.astro';
+import LineOrSigmoidDiagram from './diagrams/LineOrSigmoidDiagram.astro';
 import LineScoreDiagram from './diagrams/LineScoreDiagram.astro';
 import LinearLimitDiagram from './diagrams/LinearLimitDiagram.astro';
 import LogicGatesDiagram from './diagrams/LogicGatesDiagram.astro';
@@ -56,6 +58,8 @@ import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import ModelComplexityExplorer from './interactive/ModelComplexityExplorer.astro';
 import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
+import OutlierLineExplorer from './interactive/OutlierLineExplorer.astro';
+import PassProbabilityExplorer from './interactive/PassProbabilityExplorer.astro';
 import PenaltyCurveExplorer from './interactive/PenaltyCurveExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
@@ -87,6 +91,7 @@ export const noteComponents = {
   CombinePerceptronsDiagram,
   CostBowlDiagram,
   CostCurveExplorer,
+  CostShapesDiagram,
   DataSplitDiagram,
   DecisionBoundaryExplorer,
   DegreeShapesDiagram,
@@ -105,6 +110,7 @@ export const noteComponents = {
   KFoldExplorer,
   LayerShapesDiagram,
   LearningRateExplorer,
+  LineOrSigmoidDiagram,
   LineScoreDiagram,
   LinearLimitDiagram,
   LogLossExplorer,
@@ -118,7 +124,9 @@ export const noteComponents = {
   NumberTiles,
   OlsAreasDiagram,
   OlsFitExplorer,
+  OutlierLineExplorer,
   OutlierPullDiagram,
+  PassProbabilityExplorer,
   PenaltyCurveExplorer,
   PerceptronCombiner,
   PerceptronDiagram,

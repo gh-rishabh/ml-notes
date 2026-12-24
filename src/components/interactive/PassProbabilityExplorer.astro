@@ -1,0 +1,160 @@
+---
+/** Hours studied go through z and the sigmoid to a probability, and the threshold turns it into pass or fail. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { passProbability, STUDENTS } from '@/lib/study-hours';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (hours: number) => 44 + hours * 34;
+const toY = (value: number) => 214 - value * 180;
+const curve = Array.from({ length: 51 }, (_, index) => index * 0.25)
+  .map((hours) => `${toX(hours).toFixed(1)} ${toY(passProbability(hours)).toFixed(1)}`)
+  .join(' L');
+---
+
+<pass-probability-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 260"
+      role="img"
+      aria-label="An S-shaped curve of the probability of passing against hours studied, with seven students. A yellow diamond marks the chosen hours. A dashed line marks the threshold."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d="M44 14 V214 H474"></path>
+      <path class="threshold"></path>
+      <path class="curve" d={`M${curve}`}></path>
+      {STUDENTS.map(({ hours, passed }) => (
+        <DataPoint x={toX(hours)} y={toY(passed)} classNumber={passed} size={13} />
+      ))}
+      <path class="marker" d="M0 -14 L14 0 L0 14 L-14 0Z"></path>
+      <text x="32" y={toY(1) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        1
+      </text>
+      <text x="32" y={toY(0) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        0
+      </text>
+      <text class="threshold-name" x="472" text-anchor="end" fill="var(--colour-ink-soft)">
+        threshold
+      </text>
+      <text x="472" y="246" text-anchor="end" fill="var(--colour-ink-soft)">
+        hours studied
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="pass-hours" name="Hours studied" min={0} max={12} step={0.5} value={6} />
+      <RangeSlider
+        id="pass-threshold"
+        name="Threshold"
+        min={0.1}
+        max={0.9}
+        step={0.05}
+        value={0.5}
+      />
+    </div>
+    <p class="result" aria-live="polite">
+      z = 1.70, ŷ = 0.85: pass
+    </p>
+  </form>
+</pass-probability-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { PASS_MODEL, passProbability } from '@/lib/study-hours';
+
+  const toX = (hours: number) => 44 + hours * 34;
+  const toY = (value: number) => 214 - value * 180;
+
+  class PassProbabilityExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string, decimals: number): number {
+      const slider = this.querySelector<HTMLInputElement>(`#pass-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, decimals);
+      return value;
+    }
+
+    private update() {
+      const hours = this.readSlider('hours', 1);
+      const threshold = this.readSlider('threshold', 2);
+      const z = PASS_MODEL.intercept + PASS_MODEL.slope * hours;
+      const probability = passProbability(hours);
+      const passes = probability >= threshold;
+
+      this.querySelector('.marker')!.setAttribute(
+        'transform',
+        `translate(${toX(hours)} ${toY(probability)})`,
+      );
+      this.querySelector('.threshold')!.setAttribute('d', `M44 ${toY(threshold)} H474`);
+      this.querySelector('.threshold-name')!.setAttribute('y', String(toY(threshold) + 26));
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = passes ? 'pass' : 'fail';
+      result.textContent = `z = ${formatNumber(z, 2)}, ŷ = ${formatNumber(probability, 2)}: ${passes ? 'pass (1)' : 'fail (0)'}`;
+    }
+  }
+
+  customElements.define('pass-probability-explorer', PassProbabilityExplorer);
+</script>
+
+<style>
+  pass-probability-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .threshold {
+    stroke: var(--colour-line-strong);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .marker {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='fail'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

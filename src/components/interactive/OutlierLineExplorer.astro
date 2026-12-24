@@ -1,0 +1,161 @@
+---
+/** Add one student who studied a lot. The straight line tilts, and the 5-hour student drops below 0.5. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { STUDENTS } from '@/lib/study-hours';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale. Hours run from 0 to 21, and the output from −0.1 to 1.4.
+const toX = (hours: number) => 44 + hours * 20;
+const toY = (value: number) => 222 - value * 140;
+---
+
+<outlier-line-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 290"
+      role="img"
+      aria-label="Seven students and one new student who passed, with a straight line through them. As the new student's hours grow, the line gets flatter. A dashed line marks 0.5, and a yellow diamond marks what the line gives for 5 hours."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d="M44 14 V240 M44 222 H474"></path>
+      <path class="threshold" d={`M44 ${toY(0.5)} H474`}></path>
+      <path class="line"></path>
+      {STUDENTS.map(({ hours, passed }) => (
+        <DataPoint x={toX(hours)} y={toY(passed)} classNumber={passed} size={13} />
+      ))}
+      <rect class="new-student" y={toY(1) - 10} width="20" height="20"></rect>
+      <path class="five-hours" d="M0 -13 L13 0 L0 13 L-13 0Z"></path>
+      <text x="32" y={toY(1) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        1
+      </text>
+      <text x="32" y={toY(0) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        0
+      </text>
+      <text x="472" y={toY(0.5) + 28} text-anchor="end" fill="var(--colour-ink-soft)">
+        0.5
+      </text>
+      <text x="472" y="280" text-anchor="end" fill="var(--colour-ink-soft)">
+        hours studied
+      </text>
+      <path class="five-hours-key" d="M58 260 l12 12 l-12 12 l-12 -12Z"></path>
+      <text x="80" y="280" fill="var(--colour-ink-soft)">
+        at 5 hours
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="outlier-hours" name="New student's hours" min={7} max={20} value={7} />
+    </div>
+    <p class="result" aria-live="polite">
+      At 5 hours the line gives 0.538: pass
+    </p>
+  </form>
+</outlier-line-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { fitStraightLine, STUDENTS } from '@/lib/study-hours';
+
+  const toX = (hours: number) => 44 + hours * 20;
+  const toY = (value: number) => 222 - value * 140;
+
+  class OutlierLineExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#outlier-hours')!;
+      const hours = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+
+      const { intercept, slope } = fitStraightLine([...STUDENTS, { hours, passed: 1 }]);
+      const at = (x: number) => intercept + slope * x;
+      // The line stops at the top of the graph.
+      const end = Math.min(21, (1.45 - intercept) / slope);
+      this.querySelector('.line')!.setAttribute(
+        'd',
+        `M${toX(0)} ${toY(at(0))} L${toX(end)} ${toY(at(end))}`,
+      );
+      this.querySelector('.new-student')!.setAttribute('x', String(toX(hours) - 10));
+      this.querySelector('.five-hours')!.setAttribute(
+        'transform',
+        `translate(${toX(5)} ${toY(at(5))})`,
+      );
+
+      const passes = at(5) >= 0.5;
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = passes ? 'good' : 'bad';
+      result.textContent = `At 5 hours the line gives ${formatNumber(at(5), 3)}: ${passes ? 'pass' : 'fail, but this student passed!'}`;
+    }
+  }
+
+  customElements.define('outlier-line-explorer', OutlierLineExplorer);
+</script>
+
+<style>
+  outlier-line-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .threshold {
+    stroke: var(--colour-line-strong);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
+  }
+
+  .line {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .new-student {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .five-hours,
+  .five-hours-key {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='bad'] {
+    background: var(--colour-pink-pale);
+  }
+</style>
