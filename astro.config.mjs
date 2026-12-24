@@ -3,8 +3,7 @@ import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 
 export default defineConfig({
-  site: 'https://gh-rishabh.github.io',
-  base: '/ml-notes',
+  site: 'https://linearly.net',
   trailingSlash: 'always',
   integrations: [mdx()],
   markdown: { shikiConfig: { theme: 'github-dark-high-contrast' } },

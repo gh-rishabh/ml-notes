@@ -1,7 +1,7 @@
 # ML Notes
 
 Machine learning notes with diagrams, sliders and version history.
-Live site: https://gh-rishabh.github.io/ml-notes/
+Live site: https://linearly.net/
 
 Built with [Astro](https://astro.build). Notes are text files (MDX), and each file becomes one page.
 
