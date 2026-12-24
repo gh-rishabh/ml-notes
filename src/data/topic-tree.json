@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "backpropagation",
+  "featuredTopicId": "linear-regression",
   "subjects": [
     {
       "id": "machine-learning",
@@ -12,7 +12,8 @@
         },
         {
           "id": "logistic-regression",
-          "name": "Logistic regression"
+          "name": "Logistic regression",
+          "isNext": true
         },
         {
           "id": "decision-trees",
@@ -55,8 +56,7 @@
         },
         {
           "id": "cnn",
-          "name": "CNN",
-          "isNext": true
+          "name": "CNN"
         },
         {
           "id": "rnn",

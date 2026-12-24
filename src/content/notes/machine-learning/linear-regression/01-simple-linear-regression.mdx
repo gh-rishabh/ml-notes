@@ -1,0 +1,70 @@
+---
+title: Simple linear regression
+shortTitle: Simple linear regression
+intro: Draw the straight line that fits the data best, then use it to predict a number.
+---
+
+<BestFitLineDiagram />
+
+## What it is
+
+- **Linear regression** is a **supervised learning** algorithm
+- It finds the relationship between the **inputs** (independent variables) and the **output** (dependent variable)
+- It fits a straight line that makes the **squared error** as small as possible
+- It is used for **regression**, which means predicting a continuous number
+
+**Simple** linear regression has exactly **one** input feature.
+
+Example: weight (input x) → height (output y).
+
+## The equation
+
+<Formula>h<sub>θ</sub>(x) = θ<sub>0</sub> + θ<sub>1</sub>x</Formula>
+
+You may also see it as y = mx + c, or ŷ = β<sub>0</sub> + β<sub>1</sub>x. They all mean the same line.
+
+<TermList>
+  <Term name="θ₀, intercept" colour="yellow">The value of ŷ when x = 0. It is where the line starts</Term>
+  <Term name="θ₁, slope" colour="sky">How much ŷ changes when x goes up by 1. Also called the coefficient</Term>
+  <Term name="y">The true value</Term>
+  <Term name="ŷ (y-hat)">The predicted value. It is the same as h<sub>θ</sub>(x)</Term>
+</TermList>
+
+## Make a prediction
+
+The five people in the picture are **sample data**. Their best line is:
+
+<Formula>ŷ = 110 + 0.8x</Formula>
+
+- **Slope 0.8**: for each extra 1 kg, the predicted height goes up by 0.8 cm
+- **Intercept 110**: the prediction at 0 kg. Nobody weighs 0 kg, so here it only sets where the line starts
+- A new person weighs **70 kg**: ŷ = 110 + 0.8 × 70 = **166 cm**
+
+## The error
+
+The error is also called the **residual**. It is the true height minus the predicted height.
+
+<Formula>Error = y − ŷ</Formula>
+
+| x | y | ŷ | Error | Error² |
+| --- | --- | --- | --- | --- |
+| 45 | 150 | 146 | 4 | 16 |
+| 55 | 146 | 154 | −8 | 64 |
+| 65 | 170 | 162 | 8 | 64 |
+| 75 | 162 | 170 | −8 | 64 |
+| 85 | 182 | 178 | 4 | 16 |
+
+- **Plus** error: the point is above the line
+- **Minus** error: the point is below the line
+- The errors add up to 0, because plus and minus cancel. So we **square** them first
+- Total squared error = **224**
+
+## Find the best fit line
+
+The **best fit line** is the line with the **minimum total squared error**. Move the line and make the pink squares as small as you can.
+
+<BestFitLineExplorer />
+
+<Callout title="Remember this">
+  Training means finding the θ<sub>0</sub> and θ<sub>1</sub> that give the smallest total squared error.
+</Callout>

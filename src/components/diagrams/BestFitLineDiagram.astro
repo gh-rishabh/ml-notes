@@ -1,0 +1,98 @@
+---
+/** Weight against height with the best fit line, its intercept, its slope and the errors. */
+import DataPoint from './DataPoint.astro';
+import { findBestFitLine, predictHeight, SAMPLE_PEOPLE } from '@/lib/linear-regression';
+
+// Weight runs from 0 to 95 kg across, and height from 95 to 190 cm upwards.
+const toX = (weight: number) => 40 + (weight * 420) / 95;
+const toY = (height: number) => 290 - ((height - 95) * 270) / 95;
+const best = findBestFitLine(SAMPLE_PEOPLE);
+const lineY = (weight: number) => toY(predictHeight(best, weight));
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label="Five people drawn as squares, with weight across and height upwards. A rising line passes between them. It meets the height axis at the intercept. A step under the line shows the slope. Dashed lines from each person to the line show the errors."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="axis" d="M40 10 V290 H470"></path>
+    <path class="slope" d={`M${toX(10)} ${lineY(10)} H${toX(30)} V${lineY(30)}`}></path>
+    {SAMPLE_PEOPLE.map(({ weight, height }) => (
+      <path class="error" d={`M${toX(weight)} ${toY(height)} V${lineY(weight)}`} />
+    ))}
+    <path class="best" d={`M${toX(0)} ${lineY(0)} L${toX(95)} ${lineY(95)}`}></path>
+    {SAMPLE_PEOPLE.map(({ weight, height }) => (
+      <DataPoint x={toX(weight)} y={toY(height)} classNumber={1} size={14} />
+    ))}
+    <rect class="intercept" x={toX(0) - 9} y={lineY(0) - 9} width="18" height="18"></rect>
+    <text x="52" y="30" fill="var(--colour-ink-soft)">
+      height (y)
+    </text>
+    <text x="466" y="318" text-anchor="end" fill="var(--colour-ink-soft)">
+      weight (x)
+    </text>
+    <text x="58" y="275" fill="var(--colour-ink)">
+      intercept, θ
+      <tspan dy="5" font-size="17">
+        0
+      </tspan>
+    </text>
+    <text x={toX(30) + 10} y="214" fill="var(--colour-blue)">
+      slope, θ
+      <tspan dy="5" font-size="17">
+        1
+      </tspan>
+    </text>
+    <text x="362" y="48" text-anchor="end" fill="var(--colour-yes-text)">
+      best fit line
+    </text>
+    <text x={toX(75) + 12} y="108" fill="var(--colour-no-text)">
+      error
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .best {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+  }
+
+  .slope {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .error {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 5 4;
+  }
+
+  .intercept {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+</style>

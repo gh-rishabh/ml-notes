@@ -4,6 +4,7 @@
  */
 import ArchitectureChangesDiagram from './diagrams/ArchitectureChangesDiagram.astro';
 import BackpropNetworkDiagram from './diagrams/BackpropNetworkDiagram.astro';
+import BestFitLineDiagram from './diagrams/BestFitLineDiagram.astro';
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
@@ -27,6 +28,7 @@ import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
+import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
@@ -48,6 +50,8 @@ export const noteComponents = {
   BackpropNetworkDiagram,
   BackpropTrainingExplorer,
   BarComparison,
+  BestFitLineDiagram,
+  BestFitLineExplorer,
   BiologicalNeuronDiagram,
   Callout,
   CombinePerceptronsDiagram,

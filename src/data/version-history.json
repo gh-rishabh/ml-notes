@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "linear-regression",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First linear regression note",
+    "request": "let's add one by one topic",
+    "removed": [],
+    "added": [
+      "Simple linear regression, from the ML algorithms notes: what it is, the equation, the intercept and slope, the error and the best fit line.",
+      "A worked example with five sample people, from weight to height.",
+      "A slider that moves the line and draws each squared error as a real square."
+    ]
+  },
+  {
     "topicId": "backpropagation",
     "version": 1,
     "date": "2026-12-24",

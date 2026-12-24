@@ -1,0 +1,191 @@
+---
+/** Move a line through five people. Each error is drawn as a real square, so its area is the squared error. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { SAMPLE_PEOPLE } from '@/lib/linear-regression';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (weight: number) => 40 + (weight * 420) / 95;
+const toY = (height: number) => 290 - ((height - 95) * 270) / 95;
+---
+
+<best-fit-line-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 330"
+      role="img"
+      aria-label="Five people with weight across and height upwards, and a line you can move. A pink square on each person shows the squared error. The squares are smallest in total at the best fit line."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="best-fit-area">
+          <rect x="40" y="10" width="430" height="280"></rect>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#best-fit-area)">
+        {SAMPLE_PEOPLE.map(() => (
+          <rect class="squared-error" />
+        ))}
+        <path class="line"></path>
+      </g>
+      <path class="axis" d="M40 10 V290 H470"></path>
+      {SAMPLE_PEOPLE.map(({ weight, height }) => (
+        <DataPoint x={toX(weight)} y={toY(height)} classNumber={1} size={14} />
+      ))}
+      <text x="52" y="30" fill="var(--colour-ink-soft)">
+        height (y)
+      </text>
+      <text x="466" y="318" text-anchor="end" fill="var(--colour-ink-soft)">
+        weight (x)
+      </text>
+    </svg>
+    <div class="controls">
+      <RangeSlider id="best-fit-intercept" name="Intercept (cm)" min={100} max={130} value={120} />
+      <RangeSlider
+        id="best-fit-slope"
+        name="Slope (cm per kg)"
+        min={0.4}
+        max={1.2}
+        step={0.05}
+        value={0.4}
+      />
+      <button type="button">Show the best line</button>
+    </div>
+    <p class="result" aria-live="polite">
+      Total squared error: 1664. Keep going, it can be smaller.
+    </p>
+  </form>
+</best-fit-line-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import {
+    findBestFitLine,
+    predictHeight,
+    SAMPLE_PEOPLE,
+    totalSquaredError,
+  } from '@/lib/linear-regression';
+
+  const UNIT_Y = 270 / 95;
+  const toX = (weight: number) => 40 + (weight * 420) / 95;
+  const toY = (height: number) => 290 - (height - 95) * UNIT_Y;
+  const best = findBestFitLine(SAMPLE_PEOPLE);
+  const lowestError = totalSquaredError(best, SAMPLE_PEOPLE);
+
+  class BestFitLineExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.querySelector('button')!.addEventListener('click', () => {
+        this.slider('intercept').value = String(best.intercept);
+        this.slider('slope').value = String(best.slope);
+        this.update();
+      });
+      this.update();
+    }
+
+    private slider(id: string): HTMLInputElement {
+      return this.querySelector<HTMLInputElement>(`#best-fit-${id}`)!;
+    }
+
+    private readSlider(id: string, decimals: number): number {
+      const slider = this.slider(id);
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, decimals);
+      return value;
+    }
+
+    private update() {
+      const line = {
+        intercept: this.readSlider('intercept', 0),
+        slope: this.readSlider('slope', 2),
+      };
+      const lineY = (weight: number) => toY(predictHeight(line, weight));
+      this.querySelector('.line')!.setAttribute(
+        'd',
+        `M${toX(0)} ${lineY(0)} L${toX(95)} ${lineY(95)}`,
+      );
+
+      this.querySelectorAll('.squared-error').forEach((square, index) => {
+        const { weight, height } = SAMPLE_PEOPLE[index]!;
+        const side = Math.abs(toY(height) - lineY(weight));
+        // Drawn on the side away from the line, so the line does not cut through the square.
+        const isAbove = toY(height) < lineY(weight);
+        square.setAttribute('x', String(isAbove ? toX(weight) - side : toX(weight)));
+        square.setAttribute('y', String(Math.min(toY(height), lineY(weight))));
+        square.setAttribute('width', String(side));
+        square.setAttribute('height', String(side));
+      });
+
+      const total = totalSquaredError(line, SAMPLE_PEOPLE);
+      const isBest = total - lowestError < 0.01;
+      this.querySelector('.result')!.textContent =
+        `Total squared error: ${formatNumber(total, 0)}. ` +
+        (isBest ? 'This is the best fit line!' : 'Keep going, it can be smaller.');
+    }
+  }
+
+  customElements.define('best-fit-line-explorer', BestFitLineExplorer);
+</script>
+
+<style>
+  best-fit-line-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .line {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .squared-error {
+    fill: var(--colour-pink);
+    fill-opacity: 0.35;
+    stroke: var(--colour-pink-deep);
+    stroke-width: 2;
+  }
+
+  .controls {
+    padding: 14px 20px 18px;
+    border-top: var(--line);
+  }
+
+  button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 6px;
+    border: 0;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>
