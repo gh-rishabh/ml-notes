@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "forward-propagation",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First forward propagation note",
+    "request": "add it also mentioned the bias in the diagram",
+    "removed": [],
+    "added": [
+      "Five parts made from the forward propagation notes: forward vs backward, the 4-3-2-1 network and its 26 parameters, the weight matrix, layer by layer, and a small example.",
+      "The network drawing shows a bias node for every layer.",
+      "A slider that moves two inputs through a tiny network."
+    ]
+  },
+  {
     "topicId": "multi-layer-perceptron",
     "version": 1,
     "date": "2026-12-24",

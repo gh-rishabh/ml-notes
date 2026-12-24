@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "multi-layer-perceptron",
+  "featuredTopicId": "forward-propagation",
   "subjects": [
     {
       "id": "machine-learning",
@@ -40,6 +40,10 @@
         {
           "id": "multi-layer-perceptron",
           "name": "Multi-Layer Perceptron"
+        },
+        {
+          "id": "forward-propagation",
+          "name": "Forward propagation"
         },
         {
           "id": "cnn",

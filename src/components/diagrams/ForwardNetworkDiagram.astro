@@ -1,0 +1,144 @@
+---
+/** The 4-3-2-1 example network. Each layer after the input also gets a bias from a constant 1. */
+const NODE = 30;
+const GAP = 64;
+const CENTRE_Y = 230;
+const layers = [
+  { x: 108, count: 4, fill: 'var(--colour-yellow)' },
+  { x: 228, count: 3, fill: 'var(--colour-sky)' },
+  { x: 338, count: 2, fill: 'var(--colour-sky)' },
+  { x: 438, count: 1, fill: 'var(--colour-green)' },
+];
+const nodeYs = (count: number) =>
+  Array.from({ length: count }, (_, index) => CENTRE_Y + (index - (count - 1) / 2) * GAP);
+const inputNames = ['CGPA', 'IQ', '10th', '12th'];
+// A bias node sits above and before each layer it feeds.
+const biases = layers.slice(1).map((layer, index) => ({
+  x: (layers[index]!.x + layer.x) / 2,
+  y: 40,
+  layer,
+  number: index + 1,
+}));
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 420"
+    role="img"
+    aria-label="Four inputs, CGPA, IQ, 10th and 12th marks, connect to 3 hidden nodes, then 2 hidden nodes, then 1 output. A bias node holding 1 sits above each layer: b1 feeds the 3 nodes, b2 feeds the 2 nodes and b3 feeds the output."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <g class="wire">
+      {layers
+        .slice(0, -1)
+        .map((layer, index) =>
+          nodeYs(layer.count).map((from) =>
+            nodeYs(layers[index + 1]!.count).map((to) => (
+              <path
+                d={`M${layer.x + NODE / 2} ${from} L${layers[index + 1]!.x - NODE / 2} ${to}`}
+              ></path>
+            )),
+          ),
+        )}
+    </g>
+    <g class="bias-wire">
+      {biases.map((bias) =>
+        nodeYs(bias.layer.count).map((to) => (
+          <path d={`M${bias.x} ${bias.y + NODE / 2} L${bias.layer.x - NODE / 2} ${to}`}></path>
+        )),
+      )}
+    </g>
+    {layers.map((layer) =>
+      nodeYs(layer.count).map((y) => (
+        <rect
+          x={layer.x - NODE / 2}
+          y={y - NODE / 2}
+          width={NODE}
+          height={NODE}
+          fill={layer.fill}
+        ></rect>
+      )),
+    )}
+    {biases.map((bias) => (
+      <>
+        <rect
+          class="bias-node"
+          x={bias.x - NODE / 2}
+          y={bias.y - NODE / 2}
+          width={NODE}
+          height={NODE}
+        ></rect>
+        <text
+          x={bias.x}
+          y={bias.y + 8}
+          text-anchor="middle"
+          font-size="20"
+          fill="var(--colour-ink)"
+        >
+          1
+        </text>
+        <text x={bias.x + 22} y={bias.y + 6} fill="var(--colour-no-text)">
+          b
+          <tspan font-size="15" dy="-9">
+            {bias.number}
+          </tspan>
+        </text>
+      </>
+    ))}
+    {nodeYs(4).map((y, index) => (
+      <text x={layers[0]!.x - 24} y={y + 8} text-anchor="end" fill="var(--colour-ink)">
+        {inputNames[index]}
+      </text>
+    ))}
+    <text x="440" y="292" text-anchor="middle" fill="var(--colour-ink)">
+      ŷ
+    </text>
+    <g font-size="23" text-anchor="middle" fill="var(--colour-ink-soft)">
+      <text x="108" y="408">
+        4
+      </text>
+      <text x="228" y="408">
+        3
+      </text>
+      <text x="338" y="408">
+        2
+      </text>
+      <text x="438" y="408">
+        1
+      </text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .wire {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .bias-wire {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+
+  .bias-node {
+    fill: var(--colour-pink-pale);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 2;
+  }
+</style>

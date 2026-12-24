@@ -1,0 +1,189 @@
+---
+/** The tiny 2-2-1 network from the notes. Move the two inputs and watch the values flow forward. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<forward-pass-calculator>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 270"
+      role="img"
+      aria-label="A tiny network. Two inputs on the left feed two hidden nodes, which feed one output. Each node shows its current value."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+      text-anchor="middle"
+    >
+      <g class="wire">
+        <path d="M100 80 L200 80 M100 80 L200 190 M100 190 L200 80 M100 190 L200 190"></path>
+        <path d="M280 80 L380 135 M280 190 L380 135"></path>
+      </g>
+      <g font-size="17" fill="var(--colour-no-text)">
+        <text x="150" y="70">
+          0.5
+        </text>
+        <text x="118" y="122">
+          −1
+        </text>
+        <text x="118" y="164">
+          1
+        </text>
+        <text x="150" y="214">
+          0.5
+        </text>
+        <text x="336" y="92">
+          1
+        </text>
+        <text x="336" y="190">
+          1
+        </text>
+      </g>
+      <rect x="20" y="52" width="80" height="56" fill="var(--colour-yellow)"></rect>
+      <rect x="20" y="162" width="80" height="56" fill="var(--colour-yellow)"></rect>
+      <rect x="200" y="52" width="80" height="56" fill="var(--colour-sky)"></rect>
+      <rect x="200" y="162" width="80" height="56" fill="var(--colour-sky)"></rect>
+      <rect x="380" y="104" width="88" height="62" fill="var(--colour-green)"></rect>
+      <g fill="var(--colour-ink)">
+        <text class="value" data-value="x1" x="60" y="88">
+          1.0
+        </text>
+        <text class="value" data-value="x2" x="60" y="198">
+          2.0
+        </text>
+        <text class="value" data-value="h1" x="240" y="88">
+          0.92
+        </text>
+        <text class="value" data-value="h2" x="240" y="198">
+          0.50
+        </text>
+        <text class="value" data-value="y" x="424" y="143">
+          0.60
+        </text>
+      </g>
+      <g font-size="18" fill="var(--colour-ink-soft)">
+        <text x="240" y="40">
+          b = 0
+        </text>
+        <text x="240" y="241">
+          b = 0
+        </text>
+        <text x="424" y="92">
+          b = −1
+        </text>
+        <text x="60" y="262">
+          input
+        </text>
+        <text x="240" y="268">
+          hidden
+        </text>
+        <text x="424" y="196">
+          ŷ
+        </text>
+      </g>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="forward-x1" name="Input x₁" min={-3} max={3} step={0.5} value={1} />
+      <RangeSlider id="forward-x2" name="Input x₂" min={-3} max={3} step={0.5} value={2} />
+    </div>
+    <p class="result" aria-live="polite">
+      ŷ = 0.60, about a 60% chance of placement
+    </p>
+  </form>
+  <small>Sample weights and biases, to show the idea.</small>
+</forward-pass-calculator>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { forwardPass } from '@/lib/forward-pass';
+
+  // The same sample network as the worked example in the note.
+  const NETWORK = [
+    {
+      weights: [
+        [0.5, -1],
+        [1, 0.5],
+      ],
+      biases: [0, 0],
+    },
+    { weights: [[1], [1]], biases: [-1] },
+  ];
+
+  class ForwardPassCalculator extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string): number {
+      const slider = this.querySelector<HTMLInputElement>(`#forward-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, 1);
+      return value;
+    }
+
+    private show(name: string, value: number, decimals: number) {
+      this.querySelector(`[data-value="${name}"]`)!.textContent = formatNumber(value, decimals);
+    }
+
+    private update() {
+      const x1 = this.readSlider('x1');
+      const x2 = this.readSlider('x2');
+      const [, hidden, output] = forwardPass([x1, x2], NETWORK);
+      const prediction = output![0]!;
+
+      this.show('x1', x1, 1);
+      this.show('x2', x2, 1);
+      this.show('h1', hidden![0]!, 2);
+      this.show('h2', hidden![1]!, 2);
+      this.show('y', prediction, 2);
+      this.querySelector('.result')!.textContent =
+        `ŷ = ${formatNumber(prediction, 2)}, about a ${Math.round(prediction * 100)}% chance of placement`;
+    }
+  }
+
+  customElements.define('forward-pass-calculator', ForwardPassCalculator);
+</script>
+
+<style>
+  forward-pass-calculator {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .wire {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  small {
+    display: block;
+    margin-top: 10px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

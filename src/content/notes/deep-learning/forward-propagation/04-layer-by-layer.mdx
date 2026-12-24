@@ -1,0 +1,21 @@
+---
+title: Layer by layer
+shortTitle: Layer by layer
+intro: Every layer does the same three things. Multiply, add, squash.
+---
+
+<Formula>a<sup>l</sup> = σ(W<sup>l</sup><sup>T</sup> · a<sup>l−1</sup> + b<sup>l</sup>)</Formula>
+
+Transpose the weights, take the dot product with the last layer's output, add the bias, then apply sigmoid.
+
+<LayerShapesDiagram />
+
+## What to notice
+
+- Each layer's output becomes the **next layer's input**
+- Shape check: (nodes × inputs) · (inputs × 1) = (nodes × 1)
+- A whole row of 4 numbers ends as **one number**, the prediction
+
+<Callout title="Memory trick">
+  Every layer: **multiply, add, squash**, then pass it on.
+</Callout>

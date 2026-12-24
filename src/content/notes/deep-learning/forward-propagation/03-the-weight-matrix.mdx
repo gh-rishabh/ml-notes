@@ -1,0 +1,24 @@
+---
+title: The weight matrix
+shortTitle: The weight matrix
+intro: All the weights between two layers fit in one grid, with the biases in a column beside it.
+---
+
+<WeightMatrixDiagram />
+
+## How to read it
+
+- W<sup>1</sup> holds the weights into layer 1. Its shape is **4 × 3**: 4 inputs, 3 nodes
+- w<sup>l</sup><sub>ij</sub> is the weight in layer l, from node i to node j
+- A **row** holds every weight **leaving one input**
+- A **column** holds every weight **entering one node**
+- The biases b<sup>1</sup> form one column, **3 × 1**, one for each node
+
+The other layers follow the same pattern. W<sup>2</sup> is 3 × 2 with b<sup>2</sup> (2 × 1). W<sup>3</sup> is 2 × 1 with b<sup>3</sup> (1 × 1).
+
+## Naming the outputs
+
+- a<sup>l</sup> is the output, or activation, of layer l
+- a<sup>0</sup> is the input
+- a<sup>1</sup> and a<sup>2</sup> come from the hidden layers
+- a<sup>3</sup> is the prediction, ŷ

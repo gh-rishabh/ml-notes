@@ -1,0 +1,21 @@
+---
+title: What is forward propagation?
+shortTitle: What it is
+intro: It is how a neural network turns an input into a prediction.
+---
+
+<ForwardBackwardDiagram />
+
+## Two directions
+
+- **Forward propagation**: the input moves forward, layer by layer, until it becomes the prediction
+- **Backpropagation**: go back from the output and update the weights. This is how a network **trains**
+- Learn forward propagation first, because backpropagation builds on it
+
+## Why it stays simple
+
+A network can have any number of layers and nodes. Still, every step is a **matrix dot product**. Linear algebra does all the work behind the scenes.
+
+<Callout title="Coming next">
+  The next lectures train networks on real data with Keras, before backpropagation.
+</Callout>

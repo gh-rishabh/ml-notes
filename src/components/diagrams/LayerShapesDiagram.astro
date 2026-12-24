@@ -1,0 +1,133 @@
+---
+/** The shapes at each layer of the 4-3-2-1 network: Wᵀ · a + b, then sigmoid, gives the next a. */
+const layers = [
+  {
+    number: 1,
+    weights: '3 × 4',
+    input: 'a⁰',
+    inputShape: '4 × 1',
+    output: 'a¹',
+    outputShape: '3 × 1',
+  },
+  {
+    number: 2,
+    weights: '2 × 3',
+    input: 'a¹',
+    inputShape: '3 × 1',
+    output: 'a²',
+    outputShape: '2 × 1',
+  },
+  {
+    number: 3,
+    weights: '1 × 2',
+    input: 'a²',
+    inputShape: '2 × 1',
+    output: 'a³ = ŷ',
+    outputShape: '1 × 1',
+  },
+];
+const superscripts = ['¹', '²', '³'];
+---
+
+<div
+  class="shapes"
+  role="img"
+  aria-label="Layer 1: W1 transposed, 3 by 4, times a0, 4 by 1, plus b1, then sigmoid, gives a1, 3 by 1. Layer 2: W2 transposed, 2 by 3, times a1 plus b2 gives a2, 2 by 1. Layer 3: W3 transposed, 1 by 2, times a2 plus b3 gives a3, the prediction, 1 by 1."
+>
+  {layers.map((layer) => {
+    const mark = superscripts[layer.number - 1];
+    return (
+      <div class="layer">
+        <span class="name">Layer {layer.number}</span>
+        <span class="block weights">
+          W{mark}ᵀ<small>{layer.weights}</small>
+        </span>
+        <span class="sign">·</span>
+        <span class="block input">
+          {layer.input}
+          <small>{layer.inputShape}</small>
+        </span>
+        <span class="sign">+</span>
+        <span class="block bias">
+          b{mark}
+          <small>{layer.outputShape}</small>
+        </span>
+        <span class="sign">→ σ →</span>
+        <span class="block output">
+          {layer.output}
+          <small>{layer.outputShape}</small>
+        </span>
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .shapes {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .layer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .name {
+    width: 76px;
+    color: var(--colour-ink-soft);
+    font-weight: 600;
+  }
+
+  .block {
+    display: grid;
+    min-width: 62px;
+    padding: 6px 10px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .block small {
+    color: var(--colour-ink-soft);
+    font-size: 14px;
+  }
+
+  .weights {
+    background: var(--colour-sky);
+  }
+
+  .input {
+    background: var(--colour-yellow);
+  }
+
+  .bias {
+    background: var(--colour-pink-pale);
+  }
+
+  .output {
+    background: var(--colour-mint);
+  }
+
+  .sign {
+    font-weight: 700;
+  }
+
+  @media (max-width: 560px) {
+    .name {
+      width: 100%;
+    }
+
+    .block {
+      min-width: 0;
+      padding: 4px 8px;
+      font-size: 17px;
+    }
+  }
+</style>

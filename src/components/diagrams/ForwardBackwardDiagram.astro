@@ -1,0 +1,73 @@
+---
+/** Forward propagation carries the input to a prediction. Backpropagation goes back to update the weights. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 230"
+    role="img"
+    aria-label="Three blocks: input, hidden layers and output. An arrow above runs forward from input to output, labelled forward: predict. An arrow below runs back from output to input, labelled backward: update weights."
+    fill="none"
+    font-size="24"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    <path class="forward" d="M60 52 H420"></path>
+    <path class="forward-head" d="M406 40 L424 52 L406 64Z"></path>
+    <text x="240" y="34" fill="var(--colour-yes-text)">
+      forward: predict
+    </text>
+    <rect x="8" y="80" width="110" height="70" fill="var(--colour-yellow)"></rect>
+    <rect x="170" y="80" width="140" height="70" fill="var(--colour-sky)"></rect>
+    <rect x="362" y="80" width="110" height="70" fill="var(--colour-green)"></rect>
+    <g fill="var(--colour-ink)">
+      <text x="63" y="124">
+        Input
+      </text>
+      <text x="240" y="124">
+        Hidden
+      </text>
+      <text x="417" y="124">
+        Output
+      </text>
+    </g>
+    <path class="backward" d="M60 178 H420"></path>
+    <path class="backward-head" d="M74 166 L56 178 L74 190Z"></path>
+    <text x="240" y="216" fill="var(--colour-no-text)">
+      backward: update weights
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .forward {
+    stroke: var(--colour-green);
+    stroke-width: 6;
+  }
+
+  .forward-head {
+    fill: var(--colour-green);
+  }
+
+  .backward {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 6;
+    stroke-dasharray: 12 8;
+  }
+
+  .backward-head {
+    fill: var(--colour-pink-deep);
+  }
+</style>

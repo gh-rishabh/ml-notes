@@ -6,7 +6,10 @@ import ArchitectureChangesDiagram from './diagrams/ArchitectureChangesDiagram.as
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
+import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
+import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
 import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
+import LayerShapesDiagram from './diagrams/LayerShapesDiagram.astro';
 import LineScoreDiagram from './diagrams/LineScoreDiagram.astro';
 import LinearLimitDiagram from './diagrams/LinearLimitDiagram.astro';
 import LogicGatesDiagram from './diagrams/LogicGatesDiagram.astro';
@@ -16,7 +19,9 @@ import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro'
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
+import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
+import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
@@ -37,7 +42,11 @@ export const noteComponents = {
   DecisionBoundaryExplorer,
   DimensionsDiagram,
   Formula,
+  ForwardBackwardDiagram,
+  ForwardNetworkDiagram,
+  ForwardPassCalculator,
   GradientDescentGraph,
+  LayerShapesDiagram,
   LineScoreDiagram,
   LinearLimitDiagram,
   LogicGatesDiagram,
@@ -54,4 +63,5 @@ export const noteComponents = {
   StepFunctionGraph,
   Term,
   TermList,
+  WeightMatrixDiagram,
 };

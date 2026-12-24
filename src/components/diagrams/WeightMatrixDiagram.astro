@@ -1,0 +1,115 @@
+---
+/** W¹ as a 4 × 3 grid with its bias column. A row leaves one input. A column enters one node. */
+const ROWS = 4;
+const COLUMNS = 3;
+const CELL_WIDTH = 74;
+const CELL_HEIGHT = 50;
+const LEFT = 20;
+const TOP = 60;
+const BIAS_LEFT = LEFT + COLUMNS * CELL_WIDTH + 40;
+const HIGHLIGHT_ROW = 0;
+const HIGHLIGHT_COLUMN = 1;
+
+const cells = Array.from({ length: ROWS }, (_, row) =>
+  Array.from({ length: COLUMNS }, (_, column) => ({ row, column })),
+).flat();
+
+const cellFill = (row: number, column: number) =>
+  row === HIGHLIGHT_ROW
+    ? 'var(--colour-mint)'
+    : column === HIGHLIGHT_COLUMN
+      ? 'var(--colour-sky)'
+      : 'var(--colour-surface)';
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label="The weight matrix W1 has 4 rows and 3 columns, with entries w11 to w43. The first row, in green, holds the weights leaving input 1. The second column, in blue, holds the weights entering node 2. Beside it, the bias column b1 has 3 entries."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    <text x={LEFT + (COLUMNS * CELL_WIDTH) / 2} y="40" fill="var(--colour-ink)">
+      W
+      <tspan font-size="15" dy="-9">
+        1
+      </tspan>
+      <tspan dy="9"> (4 × 3)</tspan>
+    </text>
+    <text x={BIAS_LEFT + CELL_WIDTH / 2} y="40" fill="var(--colour-ink)">
+      b
+      <tspan font-size="15" dy="-9">
+        1
+      </tspan>
+    </text>
+    {cells.map(({ row, column }) => (
+      <>
+        <rect
+          class="cell"
+          x={LEFT + column * CELL_WIDTH}
+          y={TOP + row * CELL_HEIGHT}
+          width={CELL_WIDTH}
+          height={CELL_HEIGHT}
+          fill={cellFill(row, column)}
+        ></rect>
+        <text
+          x={LEFT + column * CELL_WIDTH + CELL_WIDTH / 2 - 6}
+          y={TOP + row * CELL_HEIGHT + 33}
+          fill="var(--colour-ink)"
+        >
+          w<tspan font-size="15" dy="6">{`${row + 1}${column + 1}`}</tspan>
+        </text>
+      </>
+    ))}
+    {Array.from({ length: COLUMNS }, (_, node) => (
+      <>
+        <rect
+          class="cell"
+          x={BIAS_LEFT}
+          y={TOP + node * CELL_HEIGHT}
+          width={CELL_WIDTH}
+          height={CELL_HEIGHT}
+          fill="var(--colour-pink-pale)"
+        ></rect>
+        <text
+          x={BIAS_LEFT + CELL_WIDTH / 2 - 6}
+          y={TOP + node * CELL_HEIGHT + 33}
+          fill="var(--colour-ink)"
+        >
+          b
+          <tspan font-size="15" dy="6">
+            {node + 1}
+          </tspan>
+        </text>
+      </>
+    ))}
+    <text x="20" y="300" text-anchor="start" fill="var(--colour-yes-text)">
+      Row: leaves input 1
+    </text>
+    <text x="20" y="326" text-anchor="start" fill="var(--colour-blue)">
+      Column: enters node 2
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .cell {
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+</style>

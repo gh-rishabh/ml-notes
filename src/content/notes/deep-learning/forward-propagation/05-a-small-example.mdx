@@ -1,0 +1,44 @@
+---
+title: A small example
+shortTitle: A small example
+intro: Push two numbers through a tiny network and get a prediction.
+---
+
+This tiny 2 → 2 → 1 network uses sample numbers, not numbers from the lecture.
+
+<ForwardPassCalculator />
+
+## Worked once by hand
+
+With the input a<sup>0</sup> = [1, 2]:
+
+- Hidden node 1: 0.5 × 1 + 1 × 2 + 0 = **2.5**
+- Hidden node 2: −1 × 1 + 0.5 × 2 + 0 = **0**
+- Sigmoid gives a<sup>1</sup> = [0.92, 0.50]
+- Output: 1 × 0.92 + 1 × 0.50 − 1 = **0.42**
+- Sigmoid gives ŷ ≈ **0.60**, about a 60% chance of placement
+
+## The whole network in one line
+
+<Formula>ŷ = σ(W<sup>3T</sup> σ(W<sup>2T</sup> σ(W<sup>1T</sup> a<sup>0</sup> + b<sup>1</sup>) + b<sup>2</sup>) + b<sup>3</sup>)</Formula>
+
+- The innermost bracket, layer 1, runs first
+- More layers make a longer expression, but the steps stay the same
+- It is just an organised way of doing the maths
+- **Practice**: draw a small network on paper and predict by hand
+
+## Important terms
+
+<TermList>
+  <Term name="Forward propagation">Input to output, layer by layer</Term>
+  <Term name="Backpropagation">Output back to input, to update the weights</Term>
+  <Term name="Trainable parameters">All the weights and biases</Term>
+  <Term name="Weight matrix">Weights between two layers: one row per input, one column per node</Term>
+  <Term name="Bias">One per node, added after the dot product</Term>
+  <Term name="Activation">The output of a layer. a<sup>0</sup> is the input</Term>
+  <Term name="Transpose (T)">Swap the rows and the columns</Term>
+</TermList>
+
+<Callout title="Exam tip">
+  How does a network predict? For each layer, a<sup>l</sup> = σ(W<sup>lT</sup> a<sup>l−1</sup> + b<sup>l</sup>), starting from a<sup>0</sup> = the input. The last a is ŷ.
+</Callout>
