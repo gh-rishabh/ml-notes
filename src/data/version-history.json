@@ -1,6 +1,20 @@
 [
   {
     "topicId": "linear-regression",
+    "version": 3,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "Multiple linear regression",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Part 3, from the ML algorithms notes: two or more features, what each coefficient means, line vs plane vs hyperplane, and the cost bowl.",
+      "A sample house price model with sliders for rooms, size and location.",
+      "Drawings of a best fit plane and of gradient descent in a 3D bowl."
+    ]
+  },
+  {
+    "topicId": "linear-regression",
     "version": 2,
     "date": "2026-12-24",
     "author": "Claude",

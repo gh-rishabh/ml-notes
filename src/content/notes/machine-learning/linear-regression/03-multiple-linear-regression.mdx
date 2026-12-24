@@ -1,0 +1,66 @@
+---
+title: Multiple linear regression
+shortTitle: Multiple linear regression
+intro: The same idea as before, but with two or more inputs.
+---
+
+<PlaneFitDiagram />
+
+## What it is
+
+**Multiple linear regression** is linear regression with **two or more** independent features.
+
+Example: number of rooms, size and location → price.
+
+<Formula>h<sub>θ</sub>(x) = θ<sub>0</sub> + θ<sub>1</sub>x<sub>1</sub> + θ<sub>2</sub>x<sub>2</sub> + … + θ<sub>n</sub>x<sub>n</sub></Formula>
+
+- **θ<sub>0</sub>**: the intercept
+- **θ<sub>1</sub> to θ<sub>n</sub>**: the coefficients, one for each feature
+
+## A house price example
+
+This is a **sample model**. The numbers are made up. The price is in lakh rupees.
+
+<Formula>Price = 10 + 5 × rooms + 0.04 × size + 3 × location</Formula>
+
+The model needs numbers, so location is a score from 1 to 10. For 3 rooms, 1200 sq ft and a location score of 7:
+
+<Formula>Price = 10 + 15 + 48 + 21 = ₹94 lakh</Formula>
+
+<HousePriceExplorer />
+
+## What each θ means
+
+Each θ is the effect of **its own feature** when the **others stay fixed**.
+
+- One more room, with the same size and location: **+₹5 lakh**
+- 100 sq ft more, with the same rooms and location: **+₹4 lakh**
+- One more location point, with the same rooms and size: **+₹3 lakh**
+
+Move only one slider above. Only its own colour gets longer or shorter.
+
+<Callout title="Be careful">
+  A small θ does not mean a weak feature. 0.04 looks tiny because it is for **one** sq ft. Compare θ values only after scaling the features.
+</Callout>
+
+## Line, plane, hyperplane
+
+| Features | The fit is a |
+| --- | --- |
+| 1 | Line |
+| 2 | **Plane**, as in the picture at the top |
+| 3 or more | **Hyperplane**. We can't draw it, but the maths is the same |
+
+## The cost is now a bowl
+
+With one θ, the cost curve was a U shape. With two, it is a **3D bowl**. Gradient descent still walks down to the bottom.
+
+<CostBowlDiagram />
+
+- The cost function is the same: the average squared error
+- The update rule is the same. Update **every** θ together
+- Scaling matters more now. Rooms go from 1 to 5, but size goes from 500 to 2000
+
+<Callout title="Remember this">
+  More features means more θ values. The idea does not change: find the θ values with the smallest cost.
+</Callout>

@@ -7,6 +7,7 @@ import BackpropNetworkDiagram from './diagrams/BackpropNetworkDiagram.astro';
 import BestFitLineDiagram from './diagrams/BestFitLineDiagram.astro';
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import CombinePerceptronsDiagram from './diagrams/CombinePerceptronsDiagram.astro';
+import CostBowlDiagram from './diagrams/CostBowlDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
@@ -22,6 +23,7 @@ import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
 import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro';
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
+import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
@@ -33,6 +35,7 @@ import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
+import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
@@ -57,6 +60,7 @@ export const noteComponents = {
   BiologicalNeuronDiagram,
   Callout,
   CombinePerceptronsDiagram,
+  CostBowlDiagram,
   CostCurveExplorer,
   DecisionBoundaryExplorer,
   DependencyChainDiagram,
@@ -67,6 +71,7 @@ export const noteComponents = {
   ForwardNetworkDiagram,
   ForwardPassCalculator,
   GradientDescentGraph,
+  HousePriceExplorer,
   LayerShapesDiagram,
   LearningRateExplorer,
   LineScoreDiagram,
@@ -83,6 +88,7 @@ export const noteComponents = {
   PerceptronCombiner,
   PerceptronDiagram,
   PlacementPredictor,
+  PlaneFitDiagram,
   ProbabilityBandsDiagram,
   RegressionLossExplorer,
   SideBySide,

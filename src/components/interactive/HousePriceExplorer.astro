@@ -1,0 +1,168 @@
+---
+/** A house price made of four parts. Move one feature and only its own part of the bar changes. */
+import { HOUSE_PRICE_MODEL, priceParts } from '@/lib/house-price';
+import RangeSlider from './RangeSlider.astro';
+
+const START = { rooms: 3, size: 1200, location: 7 };
+const start = priceParts(START);
+const parts = [
+  { id: 'base', name: 'Start, θ₀', value: start.base },
+  { id: 'rooms', name: `Rooms × ${HOUSE_PRICE_MODEL.rooms}`, value: start.rooms },
+  { id: 'size', name: `Size × ${HOUSE_PRICE_MODEL.size}`, value: start.size },
+  { id: 'location', name: `Location × ${HOUSE_PRICE_MODEL.location}`, value: start.location },
+];
+---
+
+<house-price-explorer>
+  <form autocomplete="off">
+    <div class="bar" aria-hidden="true">
+      {parts.map(({ id }) => (
+        <span class={id} data-bar={id} />
+      ))}
+    </div>
+    <dl>
+      {parts.map(({ id, name, value }) => (
+        <>
+          <dt>
+            <span class:list={['swatch', id]} />
+            {name}
+          </dt>
+          <dd data-part={id}>{value}</dd>
+        </>
+      ))}
+    </dl>
+    <div class="sliders">
+      <RangeSlider id="house-rooms" name="Rooms" min={1} max={5} value={START.rooms} />
+      <RangeSlider
+        id="house-size"
+        name="Size (sq ft)"
+        min={500}
+        max={2000}
+        step={100}
+        value={START.size}
+      />
+      <RangeSlider
+        id="house-location"
+        name="Location score"
+        min={1}
+        max={10}
+        value={START.location}
+      />
+    </div>
+    <p class="result" aria-live="polite">
+      Price = ₹94 lakh
+    </p>
+  </form>
+</house-price-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { predictPrice, priceParts } from '@/lib/house-price';
+
+  const HIGHEST_PRICE = predictPrice({ rooms: 5, size: 2000, location: 10 });
+
+  class HousePriceExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string): number {
+      const slider = this.querySelector<HTMLInputElement>(`#house-${id}`)!;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+      return Number(slider.value);
+    }
+
+    private update() {
+      const house = {
+        rooms: this.readSlider('rooms'),
+        size: this.readSlider('size'),
+        location: this.readSlider('location'),
+      };
+      for (const [id, value] of Object.entries(priceParts(house))) {
+        this.querySelector(`[data-part="${id}"]`)!.textContent = formatNumber(value, 0);
+        this.querySelector<HTMLElement>(`[data-bar="${id}"]`)!.style.width =
+          `${(value / HIGHEST_PRICE) * 100}%`;
+      }
+      this.querySelector('.result')!.textContent =
+        `Price = ₹${formatNumber(predictPrice(house), 0)} lakh`;
+    }
+  }
+
+  customElements.define('house-price-explorer', HousePriceExplorer);
+</script>
+
+<style>
+  house-price-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .bar {
+    display: flex;
+    height: 56px;
+    margin: 20px 20px 0;
+    background: var(--colour-paper);
+    outline: var(--line);
+  }
+
+  .base {
+    background: var(--colour-yellow);
+  }
+
+  .rooms {
+    background: var(--colour-pink);
+  }
+
+  .size {
+    background: var(--colour-blue);
+  }
+
+  .location {
+    background: var(--colour-green);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 16px 20px;
+    line-height: 1.4;
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .swatch {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 22px;
+    font-weight: 600;
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+/** With two or more θ values the cost is a 3D bowl. Gradient descent still walks to the bottom. */
+type Point = [x: number, y: number];
+
+/** A place on the bowl. Radius 0 is the bottom and 1 is the rim. */
+const onBowl = (radius: number, degrees: number): Point => {
+  const angle = (degrees * Math.PI) / 180;
+  return [
+    240 + radius * 190 * Math.cos(angle),
+    262 - radius ** 2 * 190 + radius * 42 * Math.sin(angle),
+  ];
+};
+const toPath = (points: Point[]) =>
+  `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L')}`;
+
+const rings = [1, 0.8, 0.6, 0.4, 0.2].map(
+  (radius) => `${toPath(Array.from({ length: 16 }, (_, i) => onBowl(radius, i * 22.5)))}Z`,
+);
+const ribs = Array.from({ length: 8 }, (_, i) =>
+  toPath([0, 0.2, 0.4, 0.6, 0.8, 1].map((radius) => onBowl(radius, i * 45))),
+);
+const steps = [onBowl(0.9, 150), onBowl(0.6, 138), onBowl(0.38, 125), onBowl(0.2, 110)];
+const [bottomX, bottomY] = onBowl(0, 0);
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 312"
+    role="img"
+    aria-label="A bowl drawn with rings. Squares joined by a dashed line start high on the left side and step down to the lowest point, the global minimum."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {ribs.map((rib) => (
+      <path class="wire" d={rib} />
+    ))}
+    {rings.map((ring) => (
+      <path class="ring" d={ring} />
+    ))}
+    <path class="steps" d={toPath([...steps, [bottomX, bottomY]])}></path>
+    {steps.map(([x, y]) => (
+      <rect x={x - 8} y={y - 8} width="16" height="16" fill="var(--colour-pink-deep)" />
+    ))}
+    <rect class="minimum" x={bottomX - 11} y={bottomY - 11} width="22" height="22"></rect>
+    <text x="240" y="24" text-anchor="middle" fill="var(--colour-ink-soft)">
+      high cost at the rim
+    </text>
+    <text x="240" y="302" text-anchor="middle" fill="var(--colour-yes-text)">
+      global minimum
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .ring {
+    stroke: var(--colour-blue);
+    stroke-width: 3;
+  }
+
+  .wire {
+    stroke: var(--colour-sky);
+    stroke-width: 2;
+  }
+
+  .steps {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 6 5;
+  }
+
+  .minimum {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+</style>
