@@ -1,0 +1,80 @@
+---
+title: Support Vector Regression (SVR)
+shortTitle: SVR
+intro: Put a tube around the line. Errors inside the tube are free, and only points outside cost something.
+---
+
+<SvrTubeExplorer />
+
+## What it is
+
+**SVR** is the regression form of SVM. It fits a line so that as many points as possible are **inside a tube** around it.
+
+- **ε** (epsilon): the error allowed for **free**. The tube goes ε above and ε below the line, so it is **2ε** wide in total
+- **ξ** (slack): how far a point is **outside** the tube
+
+## Example: food delivery time
+
+A guess within **±5 minutes** is good enough, so **ε = 5**. With these **sample** orders, the best line is:
+
+<Formula>minutes = 10 + 4 × distance</Formula>
+
+Two orders went 5 km. The prediction for both is 10 + 4 × 5 = **30 minutes**.
+
+| Actual | Error | Result |
+| --- | --- | --- |
+| 33 min | 3 | Inside the tube. **No penalty** |
+| 42 min | 12 | 12 − 5 = **7** outside, so **ξ = 7** |
+
+The 42-minute order is the pink cross at the top of the page.
+
+## The formulas
+
+<Formula>minimise ‖w‖² / 2 + C · Σ ξ<sub>i</sub></Formula>
+
+with one rule for every point:
+
+<Formula>|y<sub>i</sub> − (wᵀx<sub>i</sub> + b)| ≤ ε + ξ<sub>i</sub></Formula>
+
+- The edges of the tube are wᵀx + b **+ ε** and wᵀx + b **− ε**
+- **C goes up** ↑: the model tries harder to fit the points outside the tube, so the training error goes down ↓
+
+## What ε does
+
+Move the slider at the top.
+
+- **Small ε**: a thin tube. Almost every point counts, noise too
+- **Big ε**: a wide tube. The model ignores small errors, and the line usually gets **flatter**
+- **Too big**: everything is inside, so the model learns very little
+
+ε is in the **same unit as y**. Here it is minutes.
+
+## SVC and SVR
+
+<SideBySide
+  left="SVC"
+  right="SVR"
+  rows={[
+    { name: 'Task', left: 'Classification', right: 'Regression' },
+    { name: 'Goal', left: 'Widest margin between classes', right: 'Most points inside the tube' },
+    { name: 'Points should be', left: 'Outside the margin', right: 'Inside the tube' },
+    { name: 'Penalty for', left: 'Points inside the margin or on the wrong side', right: 'Points outside the tube' },
+    { name: 'Hyperparameters', left: 'C and kernel', right: 'C, ε and kernel' },
+  ]}
+/>
+
+## In code
+
+```python
+from sklearn.svm import SVR
+
+distance = [[1], [2], [3], [4], [5], [5], [6], [7], [8]]
+minutes = [16, 13, 17, 28, 33, 42, 31, 40, 47]
+
+model = SVR(kernel='linear', C=1, epsilon=5).fit(distance, minutes)
+model.predict([[5]])    # about 30
+```
+
+<Callout title="Memory trick">
+  SVC keeps points **out** of the margin. SVR keeps points **in** the tube.
+</Callout>

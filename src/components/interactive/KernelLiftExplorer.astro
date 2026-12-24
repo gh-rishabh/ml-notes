@@ -1,0 +1,139 @@
+---
+/** Temperatures on a number line. A new feature lifts hot and cold up, so one straight line can split them. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<kernel-lift-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 330"
+      role="img"
+      aria-label="Eleven temperatures on a line. Comfortable ones are squares in the middle, and hot and cold ones are crosses on both sides. As the new feature is added, the crosses rise into a U shape and a straight line separates them from the squares."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d="M24 280 H466"></path>
+      <path class="cut"></path>
+      <g class="points"></g>
+      <text x="24" y="316" fill="var(--colour-no-text)">
+        too cold
+      </text>
+      <text x="240" y="316" text-anchor="middle" fill="var(--colour-yes-text)">
+        comfortable
+      </text>
+      <text x="466" y="316" text-anchor="end" fill="var(--colour-no-text)">
+        too hot
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="kernel-lift" name="Add (temp − 23)²" min={0} max={100} step={5} value={0} />
+    </div>
+    <p class="result" data-state="bad" aria-live="polite">
+      One cut can't separate them
+    </p>
+  </form>
+</kernel-lift-explorer>
+
+<script>
+  import { liftTemperature } from '@/lib/svm';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const UNCOMFORTABLE = [5, 9, 13, 33, 37, 41];
+  const COMFORTABLE = [20, 21.5, 23, 24.5, 26];
+  const CUT = 50;
+  const toX = (temperature: number) => 245 + (temperature - 23) * 11.5;
+  const toY = (value: number) => 280 - value * 0.8;
+
+  class KernelLiftExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#kernel-lift')!;
+      const share = Number(slider.value) / 100;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = `${slider.value}%`;
+
+      const draw = (temperature: number, isComfortable: boolean) => {
+        const x = toX(temperature);
+        const y = toY(liftTemperature(temperature) * share);
+        const point = document.createElementNS(NS, 'path');
+        point.setAttribute(
+          'd',
+          isComfortable
+            ? `M${x - 7} ${y - 7} h14 v14 h-14Z`
+            : `M${x - 7} ${y - 7} l14 14 m0 -14 l-14 14`,
+        );
+        if (isComfortable) {
+          point.setAttribute('fill', 'var(--colour-green)');
+        } else {
+          point.setAttribute('stroke', 'var(--colour-pink-deep)');
+          point.setAttribute('stroke-width', '4.5');
+        }
+        return point;
+      };
+      this.querySelector('.points')!.replaceChildren(
+        ...COMFORTABLE.map((temperature) => draw(temperature, true)),
+        ...UNCOMFORTABLE.map((temperature) => draw(temperature, false)),
+      );
+
+      // Below this the points still overlap on the drawing, so a line would not look clear.
+      const isSplit = share >= 0.4;
+      this.querySelector('.cut')!.setAttribute('d', isSplit ? `M24 ${toY(CUT * share)} H466` : '');
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = isSplit ? 'good' : 'bad';
+      if (isSplit) result.textContent = 'One straight line separates them!';
+      else result.textContent = share === 0 ? "One cut can't separate them" : 'Hot and cold go up…';
+    }
+  }
+
+  customElements.define('kernel-lift-explorer', KernelLiftExplorer);
+</script>
+
+<style>
+  kernel-lift-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .cut {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .result[data-state='bad'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

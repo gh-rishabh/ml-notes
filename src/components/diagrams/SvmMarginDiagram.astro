@@ -1,0 +1,90 @@
+---
+/** Cats and dogs with the hyperplane, the two marginal lines and the support vectors. */
+import DataPoint from './DataPoint.astro';
+import { ANIMALS } from '@/lib/svm';
+
+// One kilogram and one centimetre are the same length, so distances on the graph are true.
+const toX = (weight: number) => 40 + weight * 18;
+const toY = (height: number) => 350 - (height - 20) * 18;
+const supportVectors = ANIMALS.filter(({ weight, height }) => height === 29 && weight <= 10);
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 386"
+    role="img"
+    aria-label="Weight across and height upwards. Cats are crosses on the left and dogs are squares on the right. A solid line at 9 kg separates them. Dashed lines go through the closest cat at 8 kg and the closest dog at 10 kg. The gap of 2 kg is the margin."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <rect class="margin" x={toX(8)} y="44" width={toX(10) - toX(8)} height="306"></rect>
+    <path class="axis" d="M40 14 V350 H470"></path>
+    <path class="edge" d={`M${toX(8)} 44 V350 M${toX(10)} 44 V350`}></path>
+    <path class="hyperplane" d={`M${toX(9)} 44 V350`}></path>
+    {ANIMALS.map(({ weight, height, label }) => (
+      <DataPoint x={toX(weight)} y={toY(height)} classNumber={label === 1 ? 1 : 0} size={14} />
+    ))}
+    {supportVectors.map(({ weight, height }) => (
+      <rect class="support" x={toX(weight) - 15} y={toY(height) - 15} width="30" height="30" />
+    ))}
+    <text x={toX(9)} y="30" text-anchor="middle" fill="var(--colour-blue)">
+      margin 2 kg
+    </text>
+    <text x="62" y="110" fill="var(--colour-no-text)">
+      cats −1
+    </text>
+    <text x="360" y="246" fill="var(--colour-yes-text)">
+      dogs +1
+    </text>
+    <text x={toX(8) - 6} y="338" text-anchor="end" fill="var(--colour-ink-soft)">
+      8 kg
+    </text>
+    <text x={toX(10) + 8} y="338" fill="var(--colour-ink-soft)">
+      10 kg
+    </text>
+    <text x="466" y="378" text-anchor="end" fill="var(--colour-ink-soft)">
+      weight
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .margin {
+    fill: var(--colour-sky);
+    fill-opacity: 0.45;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .edge {
+    stroke: var(--colour-blue);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
+  }
+
+  .hyperplane {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .support {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+</style>

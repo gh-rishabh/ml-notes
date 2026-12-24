@@ -1,0 +1,70 @@
+---
+title: Hard margin, soft margin and C
+shortTitle: Soft margin and C
+intro: Real data is messy. A soft margin allows a few mistakes, and C sets how much each one costs.
+---
+
+<SoftMarginExplorer />
+
+## The Chihuahua problem
+
+Add a **Chihuahua**. It is a dog, but it weighs only **2 kg**, so it sits among the cats. Now no straight line can separate the two classes.
+
+## Hard and soft margin
+
+- **Hard margin**: no point may be inside the margin or on the wrong side. It works only when the data is **perfectly separable**, so here it fails
+- **Soft margin**: some points may be inside the margin or on the wrong side. It works on real, noisy data
+
+## Slack, ξ
+
+**ξ** (xi) measures how far a point breaks the rule.
+
+| ξ | Where the point is |
+| --- | --- |
+| **0** | Right side, outside the margin |
+| **0 to 1** | Right side, but inside the margin |
+| **More than 1** | Wrong side |
+
+<Formula>ξ = max(0, 1 − y (wᵀx + b))</Formula>
+
+This is called the **hinge loss** of the point.
+
+## The cost function
+
+<Formula>minimise ‖w‖² / 2 + C · Σ ξ<sub>i</sub></Formula>
+
+- **‖w‖² / 2** wants a **wide margin**
+- **C · Σ ξ** wants **few mistakes**
+
+**C** is a hyperparameter. It is the **penalty for each violation**.
+
+| C | Margin | Errors | Risk |
+| --- | --- | --- | --- |
+| **Big** | Narrow | Few | Overfit |
+| **Small** | Wide | More | Underfit |
+
+## Try it
+
+Move the slider at the top and watch the yellow diamond. It is a normal new cat of 7.5 kg.
+
+| C | Margin | Inside or past it | New cat |
+| --- | --- | --- | --- |
+| 0.01 | 10.8 | 8 | Cat |
+| 0.1 | 8.1 | 4 | Cat |
+| 1 | 3.6 | 2 | **Dog** |
+
+With C = 1 the line **tilts to chase the Chihuahua**. It still gets the Chihuahua wrong, and now it gets a normal cat wrong too. With a smaller C it accepts the Chihuahua as **one mistake** and keeps a sensible line.
+
+<Callout title="A common mistake">
+  C is **not** the number of points you may get wrong. It is the price of each violation. A bigger C means the model accepts fewer of them.
+</Callout>
+
+## How to choose C
+
+Use **cross-validation**. Try values that grow by ten times, such as 0.01, 0.1, 1, 10 and 100.
+
+The best C depends on the data, so 1 is not always "big". Here the numbers are in kg and cm and were not scaled. In real work, **scale the features first**, because SVM uses distances.
+
+<Callout title="Remember this">
+  Big C: strict teacher, narrow margin. Small C: relaxed teacher, wide margin.
+</Callout>

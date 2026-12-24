@@ -1,0 +1,231 @@
+---
+/** Cats and dogs with one Chihuahua among the cats. C decides how hard the line chases it. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { ANIMALS, CHIHUAHUA, NEW_CAT } from '@/lib/svm';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (weight: number) => 40 + weight * 18;
+const toY = (height: number) => 350 - (height - 18) * 17;
+const [chihuahuaX, chihuahuaY] = [toX(CHIHUAHUA.weight), toY(CHIHUAHUA.height)];
+---
+
+<soft-margin-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 424"
+      role="img"
+      aria-label="Cats as crosses, dogs as squares, and a Chihuahua drawn as a square among the cats. With a small C the margin is wide. With a big C the margin is narrow, the line tilts towards the Chihuahua, and a new cat, a yellow diamond, lands on the dog side."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="soft-margin-area">
+          <rect x="40" y="14" width="430" height="336"></rect>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#soft-margin-area)">
+        <path class="band"></path>
+        <path class="edges"></path>
+        <path class="hyperplane"></path>
+      </g>
+      <path class="axis" d="M40 14 V350 H470"></path>
+      {[...ANIMALS, CHIHUAHUA].map(({ weight, height, label }) => (
+        <DataPoint x={toX(weight)} y={toY(height)} classNumber={label === 1 ? 1 : 0} size={14} />
+      ))}
+      <rect class="chihuahua" x={chihuahuaX - 14} y={chihuahuaY - 14} width="28" height="28"></rect>
+      <path
+        class="new-cat"
+        d="M0 -13 L13 0 L0 13 L-13 0Z"
+        transform={`translate(${toX(NEW_CAT.weight)} ${toY(NEW_CAT.height)})`}
+      ></path>
+      <text class="axis-name" x="52" y="34" fill="var(--colour-ink-soft)">
+        height
+      </text>
+      <text x="466" y="378" text-anchor="end" fill="var(--colour-ink-soft)">
+        weight
+      </text>
+      <rect class="chihuahua" x="42" y="390" width="22" height="22"></rect>
+      <rect x="47" y="395" width="12" height="12" fill="var(--colour-green)"></rect>
+      <text x="74" y="410" fill="var(--colour-ink-soft)">
+        Chihuahua
+      </text>
+      <path class="new-cat" d="M250 388 l12 13 l-12 13 l-12 -13Z"></path>
+      <text x="272" y="410" fill="var(--colour-ink-soft)">
+        a new cat
+      </text>
+    </svg>
+    <dl>
+      <dt>Margin width</dt>
+      <dd data-value="margin">10.8</dd>
+      <dt>Animals inside or past the margin</dt>
+      <dd data-value="violations">8</dd>
+    </dl>
+    <div class="sliders">
+      <RangeSlider id="soft-margin-c" name="C" min={0} max={3} value={0} />
+    </div>
+    <p class="result" aria-live="polite">
+      New cat: predicted cat. Right!
+    </p>
+  </form>
+</soft-margin-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import {
+    ANIMALS,
+    CHIHUAHUA,
+    decisionValue,
+    fitSoftMargin,
+    marginWidth,
+    NEW_CAT,
+    slack,
+    type Boundary,
+  } from '@/lib/svm';
+
+  const STEPS = [0.01, 0.03, 0.1, 1];
+  const GROUP = [...ANIMALS, CHIHUAHUA];
+  const toX = (weight: number) => 40 + weight * 18;
+  const toY = (height: number) => 350 - (height - 18) * 17;
+
+  class SoftMarginExplorer extends HTMLElement {
+    private fitted = new Map<number, Boundary>();
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private getBoundary(c: number): Boundary {
+      if (!this.fitted.has(c)) this.fitted.set(c, fitSoftMargin(GROUP, c));
+      return this.fitted.get(c)!;
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#soft-margin-c')!;
+      const c = STEPS[Number(slider.value)]!;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = String(c);
+      slider.setAttribute('aria-valuetext', String(c));
+
+      const boundary = this.getBoundary(c);
+      // The point on the line wᵀx + b = level at the bottom and top of the graph.
+      const ends = (level: number) =>
+        [16, 40].map((height) => {
+          const weight = (level - boundary.b - boundary.w2 * height) / boundary.w1;
+          return `${toX(weight).toFixed(1)} ${toY(height).toFixed(1)}`;
+        });
+      const [low, high] = [ends(-1), ends(1)];
+      this.querySelector('.hyperplane')!.setAttribute('d', `M${ends(0).join(' L')}`);
+      this.querySelector('.edges')!.setAttribute('d', `M${low.join(' L')} M${high.join(' L')}`);
+      this.querySelector('.band')!.setAttribute('d', `M${low.join(' L')} L${high[1]} L${high[0]}Z`);
+
+      this.querySelector('[data-value="margin"]')!.textContent = formatNumber(
+        marginWidth(boundary),
+        1,
+      );
+      this.querySelector('[data-value="violations"]')!.textContent = String(
+        GROUP.filter((animal) => slack(boundary, animal) > 0.01).length,
+      );
+      const isRight = decisionValue(boundary, NEW_CAT) < 0;
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = isRight ? 'good' : 'bad';
+      result.textContent = isRight
+        ? 'New cat: predicted cat. Right!'
+        : 'New cat: predicted dog. Wrong!';
+    }
+  }
+
+  customElements.define('soft-margin-explorer', SoftMarginExplorer);
+</script>
+
+<style>
+  soft-margin-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .band {
+    fill: var(--colour-sky);
+    fill-opacity: 0.45;
+  }
+
+  .edges {
+    stroke: var(--colour-blue);
+    stroke-width: 3;
+    stroke-dasharray: 8 6;
+  }
+
+  .hyperplane {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  /* A white edge keeps the word readable when a line crosses it. */
+  .axis-name {
+    stroke: var(--colour-surface);
+    stroke-width: 7;
+    paint-order: stroke;
+  }
+
+  .chihuahua {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .new-cat {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 16px 20px;
+    border-top: var(--line);
+    line-height: 1.4;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .result[data-state='bad'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+title: Support Vector Machine (SVM)
+shortTitle: SVM
+intro: Many lines can separate two classes. SVM picks the one with the widest gap.
+---
+
+<SvmMarginDiagram />
+
+## What it is
+
+A **Support Vector Machine** is a **supervised learning** algorithm.
+
+- **SVC**, support vector classifier: for **classification**
+- **SVR**, support vector regression: for **regression**
+
+SVC finds the **hyperplane** that separates the classes with the **maximum margin**. That means it stays as far as possible from the nearest points of each class.
+
+## Cats and dogs
+
+We want to tell cats from dogs using **weight** and **height**. The animals here are **sample data**. Crosses are cats, squares are dogs.
+
+Try it yourself. Find the line with the widest margin:
+
+<MarginExplorer />
+
+The best line is upright at **9 kg**. It stays 1 kg away from the closest cat **and** the closest dog.
+
+## The words to know
+
+<TermList>
+  <Term name="Hyperplane">The decision boundary, wᵀx + b = 0. It is a line in 2D, a plane in 3D, and a hyperplane in more dimensions. Here: the line at **9 kg**. Lighter → cat, heavier → dog</Term>
+  <Term name="Marginal planes">Parallel lines through the nearest points, wᵀx + b = +1 and −1. Here: the dashed lines at **8 kg** and **10 kg**</Term>
+  <Term name="Margin">The distance between the marginal planes. SVM makes it as big as possible. Here: **2 kg**</Term>
+  <Term name="Support vectors">The points on the marginal planes. Here: the **big cat** and the **small dog**, with a box around them</Term>
+</TermList>
+
+## Only the support vectors matter
+
+They alone decide the line. Remove a kitten and **nothing changes**. Move the 8 kg cat and the line moves.
+
+## The formulas
+
+<Formula>Margin = 2 / ‖w‖</Formula>
+
+**‖w‖** is the length of w. A **smaller** ‖w‖ gives a **wider** margin. So SVM minimises ‖w‖, with one rule for every point:
+
+<Formula>y<sub>i</sub> (wᵀx<sub>i</sub> + b) ≥ 1</Formula>
+
+- y is **+1** for a dog and **−1** for a cat
+- The rule says: be on the **right side**, and **outside** the margin
+
+In our example w = (1, 0) and b = −9, so the score is just **weight − 9**:
+
+| Animal | Score | Result |
+| --- | --- | --- |
+| Big cat, 8 kg | 8 − 9 = −1 | Cat |
+| Small dog, 10 kg | 10 − 9 = +1 | Dog |
+| New animal, 14 kg | 14 − 9 = +5 | Dog |
+
+The margin is 2 / 1 = **2 kg**.
+
+<Callout title="Remember this">
+  SVM draws the widest possible road between two classes. The points at the edges of the road are the support vectors.
+</Callout>

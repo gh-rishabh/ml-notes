@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "svm",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First SVM note",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Four parts, from the ML algorithms notes: the widest margin, the soft margin and C, kernels, and support vector regression.",
+      "Sliders for the cats and dogs: place the line by hand, and see how C makes it chase a Chihuahua.",
+      "Sliders that lift room temperatures into a new dimension, and that change the free-error tube for delivery times."
+    ]
+  },
+  {
     "topicId": "website",
     "version": 5,
     "date": "2026-12-24",

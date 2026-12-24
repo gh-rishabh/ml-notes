@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "classification-metrics",
+  "featuredTopicId": "svm",
   "subjects": [
     {
       "id": "machine-learning",
@@ -39,13 +39,17 @@
           "name": "Classification metrics"
         },
         {
-          "id": "decision-trees",
-          "name": "Decision trees"
+          "id": "svm",
+          "name": "SVM"
         },
         {
-          "id": "svm",
-          "name": "SVM",
+          "id": "knn",
+          "name": "KNN",
           "isNext": true
+        },
+        {
+          "id": "decision-trees",
+          "name": "Decision trees"
         }
       ]
     },

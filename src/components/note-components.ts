@@ -22,6 +22,7 @@ import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
 import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
 import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
+import KernelShapesDiagram from './diagrams/KernelShapesDiagram.astro';
 import LayerShapesDiagram from './diagrams/LayerShapesDiagram.astro';
 import LineOrSigmoidDiagram from './diagrams/LineOrSigmoidDiagram.astro';
 import LineScoreDiagram from './diagrams/LineScoreDiagram.astro';
@@ -42,6 +43,7 @@ import RocCurveDiagram from './diagrams/RocCurveDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import StratifiedFoldsDiagram from './diagrams/StratifiedFoldsDiagram.astro';
+import SvmMarginDiagram from './diagrams/SvmMarginDiagram.astro';
 import TimeSeriesSplitDiagram from './diagrams/TimeSeriesSplitDiagram.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
@@ -56,9 +58,11 @@ import FoldScoresExplorer from './interactive/FoldScoresExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
 import KFoldExplorer from './interactive/KFoldExplorer.astro';
+import KernelLiftExplorer from './interactive/KernelLiftExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
+import MarginExplorer from './interactive/MarginExplorer.astro';
 import ModelComplexityExplorer from './interactive/ModelComplexityExplorer.astro';
 import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
 import OutlierLineExplorer from './interactive/OutlierLineExplorer.astro';
@@ -71,6 +75,8 @@ import PrecisionRecallExplorer from './interactive/PrecisionRecallExplorer.astro
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
 import RidgeLassoExplorer from './interactive/RidgeLassoExplorer.astro';
 import RocThresholdExplorer from './interactive/RocThresholdExplorer.astro';
+import SoftMarginExplorer from './interactive/SoftMarginExplorer.astro';
+import SvrTubeExplorer from './interactive/SvrTubeExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -115,6 +121,8 @@ export const noteComponents = {
   GradientDescentGraph,
   HousePriceExplorer,
   KFoldExplorer,
+  KernelLiftExplorer,
+  KernelShapesDiagram,
   LayerShapesDiagram,
   LearningRateExplorer,
   LineOrSigmoidDiagram,
@@ -124,6 +132,7 @@ export const noteComponents = {
   LogicGatesDiagram,
   LossFamiliesDiagram,
   LossTermExplorer,
+  MarginExplorer,
   MistakeDistanceDiagram,
   ModelComplexityExplorer,
   ModelRecipesDiagram,
@@ -150,8 +159,11 @@ export const noteComponents = {
   RocThresholdExplorer,
   SideBySide,
   SlopeDirectionDiagram,
+  SoftMarginExplorer,
   StepFunctionGraph,
   StratifiedFoldsDiagram,
+  SvmMarginDiagram,
+  SvrTubeExplorer,
   Term,
   TermList,
   TimeSeriesSplitDiagram,

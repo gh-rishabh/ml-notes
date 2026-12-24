@@ -1,0 +1,156 @@
+---
+/** Delivery times with the SVR line and its tube. Orders inside the tube cost nothing. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<svr-tube-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 350"
+      role="img"
+      aria-label="Nine deliveries, with distance across and minutes upwards. A line with a green tube around it. Orders inside the tube are squares. Orders outside are crosses, with a dashed line to the tube that shows the slack."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="tube-area">
+          <rect x="40" y="10" width="430" height="300"></rect>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#tube-area)">
+        <path class="tube"></path>
+        <path class="prediction"></path>
+      </g>
+      <path class="axis" d="M40 10 V310 H470"></path>
+      <g class="orders"></g>
+      <text x="52" y="32" fill="var(--colour-ink-soft)">
+        minutes
+      </text>
+      <text x="466" y="340" text-anchor="end" fill="var(--colour-ink-soft)">
+        distance (km)
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="tube-epsilon" name="Free error, ε (minutes)" min={0} max={12} value={5} />
+    </div>
+    <p class="result" aria-live="polite">
+      8 of 9 inside. Total slack ξ = 7.0
+    </p>
+  </form>
+</svr-tube-explorer>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { DELIVERIES, fitTube, tubeSlack } from '@/lib/svm';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const toX = (distance: number) => 40 + distance * 48;
+  const toY = (minutes: number) => 310 - minutes * 5.4;
+
+  class SvrTubeExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#tube-epsilon')!;
+      const epsilon = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+
+      const line = fitTube(epsilon);
+      const at = (distance: number) => line.w * distance + line.b;
+      const point = (distance: number, shift: number) =>
+        `${toX(distance)} ${toY(at(distance) + shift).toFixed(1)}`;
+      this.querySelector('.prediction')!.setAttribute('d', `M${point(0, 0)} L${point(9, 0)}`);
+      this.querySelector('.tube')!.setAttribute(
+        'd',
+        `M${point(0, epsilon)} L${point(9, epsilon)} L${point(9, -epsilon)} L${point(0, -epsilon)}Z`,
+      );
+
+      const slacks = DELIVERIES.map((order) => tubeSlack(line, epsilon, order));
+      this.querySelector('.orders')!.replaceChildren(
+        ...DELIVERIES.flatMap(({ distance, minutes }, index) => {
+          const x = toX(distance);
+          const y = toY(minutes);
+          const isInside = slacks[index]! < 0.01;
+          const mark = document.createElementNS(NS, 'path');
+          mark.setAttribute(
+            'd',
+            isInside
+              ? `M${x - 7} ${y - 7} h14 v14 h-14Z`
+              : `M${x - 7} ${y - 7} l14 14 m0 -14 l-14 14`,
+          );
+          if (isInside) {
+            mark.setAttribute('fill', 'var(--colour-green)');
+            return [mark];
+          }
+          mark.setAttribute('stroke', 'var(--colour-pink-deep)');
+          mark.setAttribute('stroke-width', '5');
+          const gap = document.createElementNS(NS, 'path');
+          const edge = at(distance) + (minutes > at(distance) ? epsilon : -epsilon);
+          gap.setAttribute('d', `M${x} ${y} V${toY(edge)}`);
+          gap.setAttribute('stroke', 'var(--colour-pink-deep)');
+          gap.setAttribute('stroke-width', '4');
+          gap.setAttribute('stroke-dasharray', '5 4');
+          return [gap, mark];
+        }),
+      );
+
+      const inside = slacks.filter((value) => value < 0.01).length;
+      const total = slacks.reduce((sum, value) => sum + value, 0);
+      this.querySelector('.result')!.textContent =
+        `${inside} of ${DELIVERIES.length} inside. Total slack ξ = ${formatNumber(total, 1)}`;
+    }
+  }
+
+  customElements.define('svr-tube-explorer', SvrTubeExplorer);
+</script>
+
+<style>
+  svr-tube-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .tube {
+    fill: var(--colour-mint);
+    fill-opacity: 0.55;
+  }
+
+  .prediction {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+</style>

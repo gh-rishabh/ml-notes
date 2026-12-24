@@ -1,0 +1,128 @@
+---
+/** The kind of boundary each kernel can draw: a straight line, a curve, and a closed ring. */
+import DataPoint from './DataPoint.astro';
+
+type Point = [x: number, y: number, classNumber: 0 | 1];
+
+const RING = Array.from({ length: 8 }, (_, i): Point => {
+  const angle = (i * Math.PI) / 4 + 0.2;
+  return [0.5 + 0.41 * Math.cos(angle), 0.5 + 0.41 * Math.sin(angle), 0];
+});
+const panels: { name: string; boundary: string; points: Point[] }[] = [
+  {
+    name: 'Linear',
+    boundary: 'M0.3 0 L0.72 1',
+    points: [
+      [0.1, 0.8, 0],
+      [0.18, 0.5, 0],
+      [0.12, 0.2, 0],
+      [0.38, 0.82, 0],
+      [0.32, 0.55, 0],
+      [0.62, 0.2, 1],
+      [0.72, 0.45, 1],
+      [0.88, 0.7, 1],
+      [0.86, 0.25, 1],
+      [0.92, 0.48, 1],
+    ],
+  },
+  {
+    name: 'Polynomial',
+    boundary:
+      'M0.04 1 L0.14 0.68 L0.26 0.42 L0.38 0.28 L0.5 0.23 L0.62 0.28 L0.74 0.42 L0.86 0.68 L0.96 1',
+    points: [
+      [0.08, 0.3, 0],
+      [0.24, 0.12, 0],
+      [0.5, 0.08, 0],
+      [0.76, 0.12, 0],
+      [0.92, 0.32, 0],
+      [0.36, 0.62, 1],
+      [0.5, 0.45, 1],
+      [0.64, 0.62, 1],
+      [0.42, 0.86, 1],
+      [0.62, 0.86, 1],
+    ],
+  },
+  {
+    name: 'RBF',
+    boundary: `M${Array.from({ length: 16 }, (_, i) => {
+      const angle = (i * Math.PI) / 8;
+      return `${(0.5 + 0.27 * Math.cos(angle)).toFixed(3)} ${(0.5 + 0.27 * Math.sin(angle)).toFixed(3)}`;
+    }).join(' L')}Z`,
+    points: [
+      ...RING,
+      [0.5, 0.5, 1],
+      [0.38, 0.56, 1],
+      [0.6, 0.6, 1],
+      [0.56, 0.38, 1],
+      [0.42, 0.4, 1],
+    ],
+  },
+];
+const SIZE = 148;
+/** Moves a path written on a 0 to 1 square to its panel, with y pointing up. */
+const place = (path: string, left: number) => {
+  let isX = true;
+  return path.replace(/[\d.]+/g, (value) => {
+    const moved = isX ? left + Number(value) * SIZE : 8 + (1 - Number(value)) * SIZE;
+    isX = !isX;
+    return moved.toFixed(1);
+  });
+};
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 194"
+    role="img"
+    aria-label="Three graphs. The linear kernel separates two groups with a straight line. The polynomial kernel uses a curve. The RBF kernel draws a ring around a group in the middle."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {panels.map(({ name, boundary, points }, index) => {
+      const left = 6 + index * 160;
+      return (
+        <>
+          <rect class="panel" x={left} y="8" width={SIZE} height={SIZE} />
+          <path class="boundary" d={place(boundary, left)} />
+          {points.map(([x, y, classNumber]) => (
+            <DataPoint
+              x={left + x * SIZE}
+              y={8 + (1 - y) * SIZE}
+              classNumber={classNumber}
+              size={10}
+            />
+          ))}
+          <text x={left + SIZE / 2} y="184" text-anchor="middle" fill="var(--colour-ink)">
+            {name}
+          </text>
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .panel {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .boundary {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+</style>

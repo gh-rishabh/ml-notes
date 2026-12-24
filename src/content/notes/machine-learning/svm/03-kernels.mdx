@@ -1,0 +1,91 @@
+---
+title: SVM kernels
+shortTitle: Kernels
+intro: When no straight line works, look at the data in more dimensions. There, a straight cut can work.
+---
+
+<KernelLiftExplorer />
+
+## The problem
+
+Is a room temperature comfortable?
+
+- **20 to 26 °C** → comfortable
+- **Below 15 °C or above 30 °C** → not comfortable
+
+On a number line, comfortable is in the **middle** and uncomfortable is on **both sides**. One cut can't separate them.
+
+## The idea
+
+Add a new feature that says how far the temperature is from 23:
+
+<Formula>(temperature − 23)²</Formula>
+
+| Temp | New feature | |
+| --- | --- | --- |
+| 15 °C | 64 | Too cold |
+| 20 °C | 9 | Comfortable |
+| 26 °C | 9 | Comfortable |
+| 30 °C | 49 | Too hot |
+
+Hot and cold both become **big**, and comfortable stays **small**. Now one straight line separates them. Move the slider to see it.
+
+## What a kernel is
+
+A **kernel** lets SVM work in a **higher-dimensional space**, where a straight hyperplane can separate the classes. Use it when the data is **not linearly separable**.
+
+To be exact, the kernel does not move the points itself. It gives the **similarity** of two points, as if they were already in that bigger space.
+
+## The kernel trick
+
+SVM only needs the similarity (dot product) between pairs of points. The kernel gets it **without building the new dimensions**, so it stays fast.
+
+Take a = (1, 2) and b = (3, 4), with a degree 2 polynomial kernel.
+
+**The long way**: build 3 new features (x<sub>1</sub>², √2 x<sub>1</sub>x<sub>2</sub>, x<sub>2</sub>²) for both points, then multiply and add:
+
+<Formula>1 × 9 + 2.83 × 16.97 + 4 × 16 = 121</Formula>
+
+**The kernel way**: use the original points, then square:
+
+<Formula>(a · b)² = (1 × 3 + 2 × 4)² = 11² = 121</Formula>
+
+Same answer, and no new features.
+
+## The four kernels
+
+<KernelShapesDiagram />
+
+| Kernel | Use it for |
+| --- | --- |
+| **Linear** | Data that a straight line can already separate |
+| **Polynomial** | Curved boundaries. It adds powers and products, like x² and xy |
+| **RBF** | Blobs, circles and rings. The **default** in sklearn |
+| **Sigmoid** | An S-shaped function. Rarely used |
+
+**RBF** means radial basis function. It measures similarity by **distance**: close points are similar, and far points are not.
+
+Not sure which one? Try **linear** and **RBF** with cross-validation.
+
+## In code
+
+```python
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+temperature = [[5], [9], [13], [20], [23], [26], [33], [37], [41]]
+comfortable = [0, 0, 0, 1, 1, 1, 0, 0, 0]
+
+linear = make_pipeline(StandardScaler(), SVC(kernel='linear', C=10))
+rbf = make_pipeline(StandardScaler(), SVC(kernel='rbf', C=10))
+
+linear.fit(temperature, comfortable).score(temperature, comfortable)  # 0.67
+rbf.fit(temperature, comfortable).score(temperature, comfortable)     # 1.0
+```
+
+The linear one just says "not comfortable" every time.
+
+<Callout title="Remember this">
+  Can't cut it flat? Lift it up, then cut it straight. The kernel does the lifting without doing the hard work.
+</Callout>
