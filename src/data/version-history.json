@@ -1,6 +1,19 @@
 [
   {
     "topicId": "website",
+    "version": 3,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "New name and address",
+    "request": "instead Of ML note add there Linearly",
+    "removed": ["The name ML Notes."],
+    "added": [
+      "The name Linearly, on every page and in the browser tab.",
+      "The site's own address: linearly.net."
+    ]
+  },
+  {
+    "topicId": "website",
     "version": 2,
     "date": "2026-12-24",
     "author": "Claude",

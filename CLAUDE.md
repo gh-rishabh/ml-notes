@@ -1,4 +1,4 @@
-# Rules for AI assistants working on ML Notes
+# Rules for AI assistants working on Linearly
 
 The owner chats, and you write the note. The site is built with Astro and published from `main`
 by `.github/workflows/deploy-website.yml`. Read `README.md` for the folder map.

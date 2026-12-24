@@ -1,6 +1,7 @@
 ---
 import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
 import { getFirstPartUrls } from '@/lib/notes';
+import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
 import { featuredTopic } from '@/lib/topic-tree';
 
@@ -15,7 +16,7 @@ const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
   <nav aria-label="Main">
     <a class="logo" href={homeUrl}>
       <PixelSprite name="sprout" class="logo-sprite" />
-      ML Notes
+      {SITE_NAME}
     </a>
     <a class="wide-only" href={homeUrl} aria-current={isHome ? 'page' : undefined}>
       Topics

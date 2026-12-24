@@ -17,7 +17,7 @@ const { title, intro } = part.entry.data;
 const nextPart = topicParts[topicParts.indexOf(part) + 1];
 ---
 
-<BaseLayout title={`${title} | ML Notes`} description={intro}>
+<BaseLayout title={title} description={intro}>
   <div class="note-page">
     <TopicSidebar currentTopicId={part.topicId} />
     <article>

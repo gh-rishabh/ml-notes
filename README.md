@@ -1,4 +1,4 @@
-# ML Notes
+# Linearly
 
 Machine learning notes with diagrams, sliders and version history.
 Live site: https://linearly.net/

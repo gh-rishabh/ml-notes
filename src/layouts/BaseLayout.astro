@@ -1,11 +1,13 @@
 ---
 import SiteFooter from '@/components/navigation/SiteFooter.astro';
 import SiteHeader from '@/components/navigation/SiteHeader.astro';
+import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
 import '@/styles/global.css';
 
 interface Props {
-  title: string;
+  /** Name of this page. Leave out on the home page. */
+  title?: string;
   description: string;
 }
 
@@ -17,7 +19,7 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
   </head>
