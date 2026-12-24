@@ -1,0 +1,36 @@
+---
+title: Train with gradient descent
+shortTitle: Gradient descent
+intro: Keep nudging the weights downhill until the loss is as small as it can be.
+---
+
+<GradientDescentGraph />
+
+## The steps
+
+1. Start with any values, such as w<sub>1</sub> = w<sub>2</sub> = b = 1
+2. Repeat for many **epochs**, such as 1000
+3. Update each weight with the rule below. The learning rate (lr) is small, such as 0.1
+
+<Formula>w = w − lr × ∂L/∂w</Formula>
+
+## What the update does for each row
+
+- The loss has a corner at 0, so its slope is worked out **by cases**
+- If y · f(x) is 0 or more (correct), **nothing changes**
+- If y · f(x) is below 0 (wrong), the weights move towards the point:
+
+```python
+w1, w2, b = 1, 1, 1
+lr = 1  # the lecture's code used 1
+
+for epoch in range(1000):
+    for x1, x2, y in rows:       # y is +1 or -1
+        z = w1 * x1 + w2 * x2 + b
+        if y * z < 0:            # wrong side
+            w1 += lr * y * x1
+            w2 += lr * y * x2
+            b += lr * y
+```
+
+The weights with the smallest loss give the best line. Unlike the trick, you can now measure how good it is.

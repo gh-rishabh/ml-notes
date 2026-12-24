@@ -1,0 +1,36 @@
+---
+title: Why we need a loss function
+shortTitle: Why a loss function
+intro: The perceptron trick finds a line, but it cannot tell you how good that line is.
+---
+
+<LineScoreDiagram />
+
+## The perceptron trick, in short
+
+- Start with a random line
+- Pick a random point, about 1000 times
+- If the point is on the wrong side, pull the line towards it
+- If it is on the correct side, do nothing
+
+It works for most practical data. But it has problems.
+
+## Problems with the trick
+
+- You **cannot say** the line you got is the best line
+- Random picks give a **different line on each run**
+- You **cannot measure** how good the line is
+- In rare cases it **may not converge**, because the points are picked at random
+
+The trick is a hack. It works about 99% of the time. Machine learning does not use hacks like this. It uses a **loss function**.
+
+## What is a loss function?
+
+- It measures how well, or how badly, a model performs
+- It gives a **number (the error)** for every line
+- It depends only on w<sub>1</sub>, w<sub>2</sub> and b. The data is fixed
+- Change the weights, and the loss changes
+- A line with loss 23 is **better** than a line with loss 25
+- Goal: find the w<sub>1</sub>, w<sub>2</sub> and b that give the **smallest loss**
+
+Loss functions you may know: mean squared error (linear regression), log loss (logistic regression), hinge loss (SVM) and 0-1 loss. You can even make your own.

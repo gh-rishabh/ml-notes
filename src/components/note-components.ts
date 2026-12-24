@@ -4,10 +4,15 @@
  */
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
+import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
+import LineScoreDiagram from './diagrams/LineScoreDiagram.astro';
 import LinearLimitDiagram from './diagrams/LinearLimitDiagram.astro';
+import MistakeDistanceDiagram from './diagrams/MistakeDistanceDiagram.astro';
+import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
+import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
@@ -24,7 +29,12 @@ export const noteComponents = {
   DecisionBoundaryExplorer,
   DimensionsDiagram,
   Formula,
+  GradientDescentGraph,
+  LineScoreDiagram,
   LinearLimitDiagram,
+  LossTermExplorer,
+  MistakeDistanceDiagram,
+  ModelRecipesDiagram,
   NumberTiles,
   PerceptronDiagram,
   PlacementPredictor,

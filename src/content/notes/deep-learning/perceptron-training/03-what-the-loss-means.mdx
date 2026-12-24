@@ -1,0 +1,27 @@
+---
+title: What the loss means
+shortTitle: What the loss means
+intro: A correct point adds nothing. A wrong point adds more the farther it is from the line.
+---
+
+<LossTermExplorer />
+
+## Only four kinds of points
+
+| Actual y | Line says | Loss term |
+| --- | --- | --- |
+| +1, placed | + side | 0 |
+| −1, not placed | − side | 0 |
+| +1, placed | − side | more than 0 |
+| −1, not placed | + side | more than 0 |
+
+## Why it works
+
+- Correct point: y and f(x) have the **same sign**, so −y · f(x) is negative and max(0, …) gives **0**
+- Wrong point: the signs **differ**, so −y · f(x) is positive and it adds to the loss
+- y is only +1 or −1, so the size comes from f(x)
+- f(x) grows with the distance from the line, so a far mistake costs more
+
+<Callout title="In one line">
+  Correct gives 0. Wrong gives a penalty that grows with distance.
+</Callout>

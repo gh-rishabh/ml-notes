@@ -1,0 +1,28 @@
+---
+title: Build the perceptron loss
+shortTitle: Build the loss
+intro: Start with "count the mistakes", then make it smarter, step by step.
+---
+
+<MistakeDistanceDiagram />
+
+## Three ideas, each better than the last
+
+1. **Count the mistakes.** 7 wrong points means a loss of 7. But every mistake counts as 1, so a near miss and a far miss are equal.
+2. **Add up the distances of the mistakes.** A point far across the line is a bigger mistake. Better, but the distance formula is not simple.
+3. **Put the point into the line's equation.** The number you get grows with the distance, and it is just a dot product. **The perceptron uses this.**
+
+For example, with the line 2x + 3y + 4 = 0, the wrong point (4, 6) gives 30, and the wrong point (−2, −2) gives −6. Take the size, 6. The total error is 30 + 6 = 36.
+
+## The loss scikit-learn uses
+
+<Formula>L = (1/n) Σ max(0, −y<sub>i</sub> · f(x<sub>i</sub>))</Formula>
+
+<Formula>f(x<sub>i</sub>) = w<sub>1</sub>x<sub>i1</sub> + w<sub>2</sub>x<sub>i2</sub> + b = z</Formula>
+
+- Labels are **+1** (placed) and **−1** (not placed), not 0
+- n is the number of rows, so L is the **average** error
+- Only w<sub>1</sub>, w<sub>2</sub> and b can change L
+- Goal: the **argmin** of L over w<sub>1</sub>, w<sub>2</sub> and b
+- It is close to **hinge loss**, which uses 1 − y · f(x)
+- The regularization term is left out for now

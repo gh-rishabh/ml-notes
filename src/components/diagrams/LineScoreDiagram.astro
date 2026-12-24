@@ -1,0 +1,87 @@
+---
+/** Two candidate lines on the same data. The loss function gives each one a score. */
+import DataPoint from './DataPoint.astro';
+
+type Point = [x: number, y: number];
+
+const placed: Point[] = [
+  [150, 40],
+  [220, 60],
+  [300, 70],
+  [380, 90],
+  [260, 120],
+  [420, 160],
+  [340, 150],
+  [400, 230],
+  [450, 110],
+];
+const notPlaced: Point[] = [
+  [60, 120],
+  [90, 200],
+  [140, 170],
+  [120, 260],
+  [200, 240],
+  [260, 280],
+  [180, 150],
+  [70, 280],
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 380"
+    role="img"
+    aria-label="Squares and crosses with two lines. Line A, dashed, leaves some points on the wrong side and scores a loss of 25. Line B splits them better and scores 23, so line B is better."
+    fill="none"
+    font-size="25"
+    font-weight="600"
+  >
+    <path class="axis" d="M24 10 V300 H470"></path>
+    {placed.map(([x, y]) => (
+      <DataPoint x={x} y={y} classNumber={1} />
+    ))}
+    {notPlaced.map(([x, y]) => (
+      <DataPoint x={x} y={y} classNumber={0} />
+    ))}
+    <path class="line-a" d="M30 149 L470 210"></path>
+    <path class="line-b" d="M50 30 L440 293"></path>
+    <path class="line-a" d="M24 334 H76"></path>
+    <text x="90" y="343" fill="var(--colour-no-text)">
+      Line A: loss 25
+    </text>
+    <path class="line-b" d="M24 366 H76"></path>
+    <text x="90" y="375" fill="var(--colour-yes-text)">
+      Line B: loss 23, better
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .line-a {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 10 8;
+  }
+
+  .line-b {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+</style>

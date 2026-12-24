@@ -1,0 +1,34 @@
+---
+title: One model, many algorithms
+shortTitle: One model, many algorithms
+intro: Change the activation and the loss, and the same perceptron becomes a different algorithm.
+---
+
+<ModelRecipesDiagram />
+
+All four are trained the same way, with stochastic gradient descent (SGD). The perceptron is flexible by design.
+
+## The formulas
+
+<Formula>σ(z) = 1 / (1 + e<sup>−z</sup>)</Formula>
+
+<Formula>BCE = −[y log ŷ + (1 − y) log(1 − ŷ)]</Formula>
+
+<Formula>softmax(z<sub>i</sub>) = e<sup>z<sub>i</sub></sup> / Σ e<sup>z<sub>j</sub></sup></Formula>
+
+<Formula>CCE = −Σ y<sub>j</sub> log ŷ<sub>j</sub></Formula>
+
+## Important terms
+
+<TermList>
+  <Term name="Loss function">A number that says how bad the model is</Term>
+  <Term name="Hinge loss">max(0, 1 − y · f(x)), used in SVM</Term>
+  <Term name="Perceptron loss">max(0, −y · f(x)), averaged over the rows</Term>
+  <Term name="Gradient descent">Moving the weights downhill on the loss</Term>
+  <Term name="Learning rate">How big each step is</Term>
+  <Term name="Epoch">One pass over all the rows</Term>
+</TermList>
+
+<Callout title="Exam tip">
+  A perceptron is the same as logistic regression only when it uses **sigmoid** and **binary cross-entropy**.
+</Callout>

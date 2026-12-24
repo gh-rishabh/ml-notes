@@ -1,0 +1,93 @@
+---
+/** Loss against one weight. Each step moves the weight downhill until the loss is smallest. */
+const LEFT = 40;
+const RIGHT = 450;
+const TOP = 30;
+const BOTTOM = 250;
+const BEST_WEIGHT = 0.6;
+
+const toX = (w: number) => LEFT + ((w + 3) / 6) * (RIGHT - LEFT);
+const toY = (loss: number) => BOTTOM - 50 - (loss / 13) * (BOTTOM - 50 - TOP);
+const lossAt = (w: number) => (w - BEST_WEIGHT) ** 2;
+
+const curve = Array.from({ length: 25 }, (_, index) => -3 + index * 0.25)
+  .map((w, index) => `${index === 0 ? 'M' : 'L'}${toX(w).toFixed(1)} ${toY(lossAt(w)).toFixed(1)}`)
+  .join(' ');
+
+// Each step: w = w − lr × slope, with lr = 0.3. The slope of (w − 0.6)² is 2(w − 0.6).
+const steps = [-2.6];
+while (steps.length < 5) {
+  const w = steps.at(-1)!;
+  steps.push(w - 0.3 * 2 * (w - BEST_WEIGHT));
+}
+const stepPoints = steps.map((w) => [toX(w), toY(lossAt(w))] as const);
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 300"
+    role="img"
+    aria-label="A U-shaped loss curve against the weight w1. Five steps start high on the left and walk down to the lowest point, where w1 is best."
+    fill="none"
+    font-size="25"
+    font-weight="600"
+  >
+    <path class="axis" d={`M${LEFT} ${TOP - 20} V${BOTTOM} H${RIGHT + 20}`}></path>
+    <path class="curve" d={curve}></path>
+    {stepPoints.slice(1).map(([x, y], index) => (
+      <path class="step" d={`M${stepPoints[index]![0]} ${stepPoints[index]![1]} L${x} ${y}`}></path>
+    ))}
+    {stepPoints.map(([x, y]) => (
+      <rect x={x - 8} y={y - 8} width="16" height="16" fill="var(--colour-pink-deep)"></rect>
+    ))}
+    <rect
+      x={toX(BEST_WEIGHT) - 11}
+      y={toY(0) - 11}
+      width="22"
+      height="22"
+      fill="var(--colour-green)"
+    ></rect>
+    <text x={stepPoints[0]![0] + 18} y={stepPoints[0]![1] + 8} fill="var(--colour-no-text)">
+      start
+    </text>
+    <text x={toX(BEST_WEIGHT)} y={toY(0) + 42} text-anchor="middle" fill="var(--colour-yes-text)">
+      smallest loss
+    </text>
+    <text x={LEFT + 10} y={TOP - 2} fill="var(--colour-ink-soft)">
+      loss
+    </text>
+    <text x={RIGHT + 20} y={BOTTOM + 34} text-anchor="end" fill="var(--colour-ink-soft)">
+      w₁
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .step {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3;
+    stroke-dasharray: 6 5;
+  }
+</style>

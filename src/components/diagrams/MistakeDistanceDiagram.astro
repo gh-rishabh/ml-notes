@@ -1,0 +1,84 @@
+---
+/** Two points on the wrong side of a line. The far one is a bigger mistake than the near one. */
+import DataPoint from './DataPoint.astro';
+
+type Point = [x: number, y: number];
+
+const LINE_START: Point = [40, 20];
+const LINE_END: Point = [460, 280];
+
+/** The point on the line nearest to p, where the distance is measured. */
+function footOnLine([px, py]: Point): Point {
+  const [ax, ay] = LINE_START;
+  const dx = LINE_END[0] - ax;
+  const dy = LINE_END[1] - ay;
+  const t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+  return [ax + t * dx, ay + t * dy];
+}
+
+const nearMistake: Point = [170, 150];
+const farMistake: Point = [360, 60];
+const nearFoot = footOnLine(nearMistake);
+const farFoot = footOnLine(farMistake);
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 300"
+    role="img"
+    aria-label="A line splits the square side from the cross side. A square just across the line is a small mistake. A cross far across the line is a big mistake. Dashed lines show each distance."
+    fill="none"
+    font-size="25"
+    font-weight="600"
+  >
+    <path fill="var(--colour-mint-pale)" d="M40 20 H470 V280 H460Z"></path>
+    <path fill="#ffe8f1" d="M10 20 H40 L460 280 H10Z"></path>
+    <path class="boundary" d={`M${LINE_START.join(' ')} L${LINE_END.join(' ')}`}></path>
+    <DataPoint x={300} y={40} classNumber={1} size={14} />
+    <DataPoint x={420} y={140} classNumber={1} size={14} />
+    <DataPoint x={440} y={70} classNumber={1} size={14} />
+    <DataPoint x={80} y={200} classNumber={0} size={14} />
+    <DataPoint x={150} y={260} classNumber={0} size={14} />
+    <DataPoint x={60} y={130} classNumber={0} size={14} />
+    <path class="distance" d={`M${nearMistake.join(' ')} L${nearFoot.join(' ')}`}></path>
+    <path class="distance big" d={`M${farMistake.join(' ')} L${farFoot.join(' ')}`}></path>
+    <DataPoint x={nearMistake[0]} y={nearMistake[1]} classNumber={1} size={18} />
+    <DataPoint x={farMistake[0]} y={farMistake[1]} classNumber={0} size={18} />
+    <text x="28" y="186" fill="var(--colour-ink)">
+      small mistake
+    </text>
+    <text x="345" y="76" text-anchor="end" fill="var(--colour-no-text)">
+      big mistake
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .boundary {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .distance {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+    stroke-dasharray: 6 5;
+  }
+
+  .big {
+    stroke: var(--colour-no-text);
+    stroke-width: 4;
+  }
+</style>

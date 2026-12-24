@@ -1,5 +1,18 @@
 [
   {
+    "topicId": "perceptron-training",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First perceptron training note",
+    "request": "",
+    "removed": [],
+    "added": [
+      "Five parts made from the perceptron loss function notes: why a loss function, building the perceptron loss, what the loss means, gradient descent, and one model as many algorithms.",
+      "A slider that shows how much one point adds to the loss."
+    ]
+  },
+  {
     "topicId": "website",
     "version": 4,
     "date": "2026-12-24",
