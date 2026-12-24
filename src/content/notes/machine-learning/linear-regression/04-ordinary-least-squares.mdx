@@ -1,0 +1,110 @@
+---
+title: Ordinary Least Squares (OLS)
+shortTitle: OLS
+intro: Get the best line straight from a formula. No steps and no learning rate.
+---
+
+## What it is
+
+**OLS** directly calculates the coefficients that **minimise the sum of squared errors**. It uses a closed-form formula, which means one calculation gives the exact answer.
+
+- No iterations
+- No learning rate
+
+## The formulas
+
+First the slope:
+
+<Formula>β<sub>1</sub> = Σ(x<sub>i</sub> − <XBar />)(y<sub>i</sub> − ȳ) / Σ(x<sub>i</sub> − <XBar />)²</Formula>
+
+Then the intercept:
+
+<Formula>β<sub>0</sub> = ȳ − β<sub>1</sub><XBar /></Formula>
+
+- **<XBar />** and **ȳ** are the averages of x and y
+- β<sub>0</sub> and β<sub>1</sub> are the same as θ<sub>0</sub> and θ<sub>1</sub> in the earlier parts
+
+## Worked example
+
+These are the five **sample** people from part 1, written as (weight, height):
+
+(45, 150), (55, 146), (65, 170), (75, 162), (85, 182)
+
+The average weight is **65**, and the average height is **162**.
+
+<OlsAreasDiagram />
+
+Each rectangle is one (x − <XBar />)(y − ȳ). The top of the formula adds them up. In the table, each row is one person, in the same order.
+
+| x − <XBar /> | y − ȳ | Product | <span style="white-space: nowrap">(x − <XBar />)²</span> |
+| --- | --- | --- | --- |
+| −20 | −12 | 240 | 400 |
+| −10 | −16 | 160 | 100 |
+| 0 | 8 | 0 | 0 |
+| 10 | 0 | 0 | 100 |
+| 20 | 20 | 400 | 400 |
+| **Sum: 0** | **Sum: 0** | **800** | **1000** |
+
+<Formula>β<sub>1</sub> = 800 / 1000 = 0.8</Formula>
+
+<Formula>β<sub>0</sub> = 162 − 0.8 × 65 = 110</Formula>
+
+So ŷ = 110 + 0.8x. It is the same best line you found with the sliders in part 1.
+
+<Callout title="A common mistake">
+  The slope is **not** Σ(y − ȳ) / Σ(x − <XBar />). Look at the last row: both sums are always **0**, so that gives 0 / 0.
+</Callout>
+
+## Try it
+
+Move one person. OLS gives the new best line at once. The line always passes through the **average point** (<XBar />, ȳ).
+
+<OlsFitExplorer />
+
+## OLS vs gradient descent
+
+<SideBySide
+  left="OLS"
+  right="Gradient descent"
+  rows={[
+    { name: 'How', left: 'One formula, exact answer', right: 'Many small steps' },
+    { name: 'Needs α?', left: 'No', right: 'Yes' },
+    { name: 'Best for', left: 'Small or medium data', right: 'Huge data, many features' },
+  ]}
+/>
+
+## In code
+
+sklearn's **LinearRegression** solves it the least squares way.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+X = [[45], [55], [65], [75], [85]]   # weight
+y = [150, 146, 170, 162, 182]        # height
+
+model = LinearRegression().fit(X, y)
+model.coef_              # 0.8
+model.intercept_         # 110
+model.predict([[70]])    # 166
+```
+
+## Assumptions: LINE + M
+
+Linear regression works best when these are true.
+
+<TermList>
+  <Term name="Linearity">x and y have a straight-line relation</Term>
+  <Term name="Independence">The errors do not depend on each other</Term>
+  <Term name="Normality">The errors are roughly bell-shaped</Term>
+  <Term name="Equal variance">The error spread is the same everywhere. Also called homoscedasticity</Term>
+  <Term name="Multicollinearity absent">The input features are not strongly correlated with each other</Term>
+</TermList>
+
+You can see two of them on a graph, **linearity** and **equal variance**:
+
+<AssumptionChecksDiagram />
+
+<Callout title="Remember this">
+  OLS jumps to the best line with one formula. Gradient descent walks there. For linear regression, both aim for the same line.
+</Callout>

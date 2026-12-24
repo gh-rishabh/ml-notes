@@ -1,6 +1,21 @@
 [
   {
     "topicId": "linear-regression",
+    "version": 4,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "Ordinary Least Squares",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Part 4, from the ML algorithms notes: the OLS formulas, OLS vs gradient descent, and the LINE + M assumptions.",
+      "The slope and intercept worked out by hand for the five sample people from part 1.",
+      "The corrected slope formula, and why the wrong one gives 0 / 0.",
+      "A slider that moves one person and shows the new best line at once."
+    ]
+  },
+  {
+    "topicId": "linear-regression",
     "version": 3,
     "date": "2026-12-24",
     "author": "Claude",

@@ -30,7 +30,7 @@ by `.github/workflows/deploy-website.yml`. Read `README.md` for the folder map.
 ## Components for notes
 
 Use these without an import: `Formula`, `Callout`, `TermList` with `Term`, `SideBySide`, `BarComparison`,
-`NumberTiles`, and the diagrams and sliders listed in `src/components/note-components.ts`.
+`NumberTiles`, `XBar` (for the average of x), and the diagrams and sliders listed in `src/components/note-components.ts`.
 Give every part at least one picture, graph or slider. For a new one:
 
 - Drawings go in `components/diagrams/`, things with controls go in `components/interactive/`.

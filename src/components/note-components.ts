@@ -3,6 +3,7 @@
  * To add one: import it here, add it to the list, then write <ItsName /> in a note.
  */
 import ArchitectureChangesDiagram from './diagrams/ArchitectureChangesDiagram.astro';
+import AssumptionChecksDiagram from './diagrams/AssumptionChecksDiagram.astro';
 import BackpropNetworkDiagram from './diagrams/BackpropNetworkDiagram.astro';
 import BestFitLineDiagram from './diagrams/BestFitLineDiagram.astro';
 import BiologicalNeuronDiagram from './diagrams/BiologicalNeuronDiagram.astro';
@@ -21,6 +22,7 @@ import LossFamiliesDiagram from './diagrams/LossFamiliesDiagram.astro';
 import MistakeDistanceDiagram from './diagrams/MistakeDistanceDiagram.astro';
 import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
 import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro';
+import OlsAreasDiagram from './diagrams/OlsAreasDiagram.astro';
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
@@ -39,6 +41,7 @@ import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
+import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
 import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
@@ -49,9 +52,11 @@ import NumberTiles from './note-blocks/NumberTiles.astro';
 import SideBySide from './note-blocks/SideBySide.astro';
 import Term from './note-blocks/Term.astro';
 import TermList from './note-blocks/TermList.astro';
+import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
   ArchitectureChangesDiagram,
+  AssumptionChecksDiagram,
   BackpropNetworkDiagram,
   BackpropTrainingExplorer,
   BarComparison,
@@ -84,6 +89,8 @@ export const noteComponents = {
   ModelRecipesDiagram,
   MultiLayerNetworkDiagram,
   NumberTiles,
+  OlsAreasDiagram,
+  OlsFitExplorer,
   OutlierPullDiagram,
   PerceptronCombiner,
   PerceptronDiagram,
@@ -98,4 +105,5 @@ export const noteComponents = {
   TermList,
   TrainingLoopDiagram,
   WeightMatrixDiagram,
+  XBar,
 };

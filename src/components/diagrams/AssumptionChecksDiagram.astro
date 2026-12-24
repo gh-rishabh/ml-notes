@@ -1,0 +1,113 @@
+---
+/** Two assumptions you can see on a graph: a straight-line relation, and errors with the same spread everywhere. */
+import DataPoint from './DataPoint.astro';
+
+type Point = [x: number, y: number];
+
+const ACROSS = [0.06, 0.17, 0.28, 0.39, 0.5, 0.61, 0.72, 0.83, 0.94];
+const SIGNS = [1, -1, 1, -1, 1, -1, 1, -1, 1];
+const line = (x: number) => 0.15 + 0.7 * x;
+const panels: { name: string; isGood: boolean; points: Point[] }[] = [
+  {
+    name: 'Straight',
+    isGood: true,
+    points: ACROSS.map((x, i) => [x, line(x) + 0.07 * SIGNS[i]!]),
+  },
+  {
+    name: 'Curved',
+    isGood: false,
+    points: ACROSS.map((x) => [x, 0.05 + 0.95 * x ** 2.6]),
+  },
+  {
+    name: 'Same spread',
+    isGood: true,
+    points: ACROSS.map((x, i) => [x, line(x) + 0.1 * SIGNS[i]!]),
+  },
+  {
+    name: 'Spread grows',
+    isGood: false,
+    points: ACROSS.map((x, i) => [x, line(x) + 0.32 * x * SIGNS[i]!]),
+  },
+];
+const placed = panels.map((panel, index) => {
+  const left = index % 2 === 0 ? 14 : 254;
+  const bottom = index < 2 ? 200 : 420;
+  return {
+    ...panel,
+    left,
+    bottom,
+    toX: (x: number) => left + x * 212,
+    toY: (y: number) => bottom - y * 150,
+  };
+});
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 432"
+    role="img"
+    aria-label="Four small graphs. Straight: points stay close to the line, which is good. Curved: points bend away from the line, which is bad. Same spread: points stay equally far from the line everywhere, which is good. Spread grows: points get further from the line on the right, which is bad."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {placed.map(({ name, isGood, points, left, bottom, toX, toY }) => (
+      <>
+        <path class="axis" d={`M${left} ${bottom - 160} V${bottom} H${left + 212}`} />
+        <path class="line" d={`M${toX(0)} ${toY(line(0))} L${toX(1)} ${toY(line(1))}`} />
+        {points.map(([x, y]) => (
+          <DataPoint x={toX(x)} y={toY(y)} classNumber={isGood ? 1 : 0} size={10} />
+        ))}
+        <path
+          class={isGood ? 'tick' : 'cross'}
+          d={
+            isGood
+              ? `M${left + 2} ${bottom - 176} l6 7 l12 -14`
+              : `M${left + 3} ${bottom - 184} l15 15 m0 -15 l-15 15`
+          }
+        />
+        <text
+          x={left + 28}
+          y={bottom - 168}
+          fill={isGood ? 'var(--colour-yes-text)' : 'var(--colour-no-text)'}
+        >
+          {name}
+        </text>
+      </>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .line {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .tick {
+    stroke: var(--colour-green);
+    stroke-width: 4;
+  }
+
+  .cross {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+  }
+</style>
