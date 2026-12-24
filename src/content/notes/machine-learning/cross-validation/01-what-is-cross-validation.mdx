@@ -1,0 +1,64 @@
+---
+title: What is cross-validation?
+shortTitle: What it is
+intro: One split can be lucky or unlucky. Try several splits and average the scores.
+---
+
+<KFoldExplorer />
+
+## What it is
+
+**Cross-validation** (CV) estimates how well a model **generalises**. It trains and validates the model on **several different splits** of the training data.
+
+## Why one split is not enough
+
+One random split depends on luck. Change the **random_state** and the accuracy changes: 85%, 92%, 78%…
+
+Which one is true? CV uses all of them and takes the **average**.
+
+<Formula>(85 + 92 + 78 + 88 + 87) / 5 = 86%</Formula>
+
+The scores here are **sample numbers**.
+
+## How K-fold works
+
+The picture at the top shows this, with 500 rows.
+
+1. Split the training data into **K** equal parts, called **folds**
+2. Use one fold for validation and train on the rest
+3. Repeat **K** times, so each fold is the validation fold **once**
+4. Average the K scores
+
+With 500 rows and K = 5, each fold has **100** rows. The usual choice is **K = 5 or 10**.
+
+## The test data stays hidden
+
+CV happens **only on the training data**. The test set is not touched.
+
+1. Split off the test set
+2. Use CV on the training data to choose the hyperparameters
+3. Train once more on **all** the training data with the best ones
+4. Check on the test set, once
+
+## Example: choosing the degree
+
+These are the 10 **sample** training points from the overfitting note, with 5 folds of 2 points. The error is RMSE, so **lower is better**.
+
+<FoldScoresExplorer />
+
+| Degree | Average error |
+| --- | --- |
+| 1 | 2.9 |
+| 2 | 3.5 |
+| 3 | **1.7** |
+| 4 | 2.9 |
+| 5 | 3.1 |
+| 6 | 5.9 |
+
+CV picks **degree 3**. That is the same answer the hidden test points gave, and CV never looked at them.
+
+Notice how different the folds are. That is why one split is not enough.
+
+<Callout title="Remember this">
+  One split is one opinion. Cross-validation asks K times and takes the average.
+</Callout>

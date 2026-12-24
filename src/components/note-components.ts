@@ -36,6 +36,8 @@ import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
+import StratifiedFoldsDiagram from './diagrams/StratifiedFoldsDiagram.astro';
+import TimeSeriesSplitDiagram from './diagrams/TimeSeriesSplitDiagram.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
@@ -45,8 +47,10 @@ import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
+import FoldScoresExplorer from './interactive/FoldScoresExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
+import KFoldExplorer from './interactive/KFoldExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
@@ -91,12 +95,14 @@ export const noteComponents = {
   DimensionsDiagram,
   ErrorMetricsExplorer,
   FitComparisonDiagram,
+  FoldScoresExplorer,
   Formula,
   ForwardBackwardDiagram,
   ForwardNetworkDiagram,
   ForwardPassCalculator,
   GradientDescentGraph,
   HousePriceExplorer,
+  KFoldExplorer,
   LayerShapesDiagram,
   LearningRateExplorer,
   LineScoreDiagram,
@@ -127,8 +133,10 @@ export const noteComponents = {
   SideBySide,
   SlopeDirectionDiagram,
   StepFunctionGraph,
+  StratifiedFoldsDiagram,
   Term,
   TermList,
+  TimeSeriesSplitDiagram,
   TrainingLoopDiagram,
   WeightMatrixDiagram,
   XBar,

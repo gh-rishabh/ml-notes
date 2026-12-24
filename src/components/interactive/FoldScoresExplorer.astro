@@ -1,0 +1,133 @@
+---
+/** The error of each of five folds, and their average, for a curve of the chosen degree. */
+import RangeSlider from './RangeSlider.astro';
+
+const FOLDS = [1, 2, 3, 4, 5];
+---
+
+<fold-scores-explorer>
+  <form autocomplete="off">
+    <div class="rows">
+      {FOLDS.map((fold) => (
+        <div class="row">
+          <span>Fold {fold}</span>
+          <div class="track">
+            <div class="bar" />
+          </div>
+          <strong>0.0</strong>
+        </div>
+      ))}
+      <div class="row average">
+        <span>Average</span>
+        <div class="track">
+          <div class="bar"></div>
+        </div>
+        <strong>0.0</strong>
+      </div>
+    </div>
+    <div class="sliders">
+      <RangeSlider id="fold-degree" name="Degree of the curve" min={1} max={6} value={1} />
+    </div>
+    <p class="result" aria-live="polite">
+      Average error 2.9
+    </p>
+  </form>
+</fold-scores-explorer>
+
+<script>
+  import { averageScore, crossValidateDegree } from '@/lib/cross-validation';
+  import { formatNumber } from '@/lib/format';
+
+  const LONGEST_BAR = 8;
+  const averages = [1, 2, 3, 4, 5, 6].map((degree) => averageScore(crossValidateDegree(degree)));
+  const bestDegree = averages.indexOf(Math.min(...averages)) + 1;
+
+  class FoldScoresExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#fold-degree')!;
+      const degree = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+
+      const scores = crossValidateDegree(degree);
+      const average = averageScore(scores);
+      this.querySelectorAll('.row').forEach((row, index) => {
+        const value = [...scores, average][index]!;
+        // The longest errors run off the bar, and the number still shows them.
+        row.querySelector<HTMLElement>('.bar')!.style.width =
+          `${Math.min(100, (value / LONGEST_BAR) * 100)}%`;
+        row.querySelector('strong')!.textContent = formatNumber(value, 1);
+      });
+      this.querySelector('.result')!.textContent =
+        `Average error ${formatNumber(average, 1)}` +
+        (degree === bestDegree ? '. The lowest, so pick this degree' : '');
+    }
+  }
+
+  customElements.define('fold-scores-explorer', FoldScoresExplorer);
+</script>
+
+<style>
+  fold-scores-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .rows {
+    padding: 20px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .row strong {
+    text-align: right;
+  }
+
+  .track {
+    background: var(--colour-paper);
+    outline: var(--line);
+  }
+
+  .bar {
+    height: 24px;
+    background: var(--colour-pink);
+  }
+
+  .average {
+    margin: 14px 0 0;
+    font-weight: 600;
+  }
+
+  .average .bar {
+    background: var(--colour-pink-deep);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

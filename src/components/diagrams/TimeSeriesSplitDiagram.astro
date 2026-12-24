@@ -1,0 +1,89 @@
+---
+/** Time series folds: train on the past, validate on the next block, and never use later days. */
+const EXPERIMENTS = 4;
+const BLOCKS = EXPERIMENTS + 1;
+const WIDTH = 460 / BLOCKS;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 286"
+    role="img"
+    aria-label="Four experiments drawn as rows of blocks, with time going right. Each row trains on all earlier blocks and validates on the next one. Later blocks are not used yet."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {Array.from({ length: EXPERIMENTS }, (_, experiment) =>
+      Array.from({ length: BLOCKS }, (_, block) => {
+        const role =
+          block <= experiment ? 'train' : block === experiment + 1 ? 'validate' : 'unused';
+        const x = 10 + block * WIDTH;
+        const y = 8 + experiment * 48;
+        return (
+          <>
+            <rect class={role} x={x} y={y} width={WIDTH - 4} height="40" />
+            {role === 'validate' && (
+              <text x={x + WIDTH / 2 - 2} y={y + 28} text-anchor="middle" fill="var(--colour-ink)">
+                V
+              </text>
+            )}
+          </>
+        );
+      }),
+    )}
+    <path class="arrow" d="M10 216 H462 M450 206 L464 216 L450 226"></path>
+    <text x="10" y="248" fill="var(--colour-ink-soft)">
+      past
+    </text>
+    <text x="466" y="248" text-anchor="end" fill="var(--colour-ink-soft)">
+      future
+    </text>
+    <rect class="train" x="10" y="264" width="18" height="18"></rect>
+    <text x="36" y="281" fill="var(--colour-ink)">
+      train
+    </text>
+    <rect class="validate" x="120" y="264" width="18" height="18"></rect>
+    <text x="146" y="281" fill="var(--colour-ink)">
+      V: validate
+    </text>
+    <rect class="unused" x="300" y="264" width="18" height="18"></rect>
+    <text x="326" y="281" fill="var(--colour-ink)">
+      not used
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .train {
+    fill: var(--colour-mint);
+  }
+
+  .validate {
+    fill: var(--colour-pink);
+  }
+
+  .unused {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+
+  .arrow {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+</style>

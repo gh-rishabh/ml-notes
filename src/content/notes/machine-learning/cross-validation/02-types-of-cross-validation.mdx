@@ -1,0 +1,84 @@
+---
+title: Types of cross-validation
+shortTitle: Types
+intro: The idea is always the same. Only the way of splitting the data changes.
+---
+
+## At a glance
+
+| Type | Use it for |
+| --- | --- |
+| **K-fold** | The default choice |
+| **Stratified K-fold** | Classification, mainly imbalanced |
+| **Time series** | Data with an order in time |
+| **LOOCV** | Very small data |
+| **Leave-P-out** | Rarely used |
+
+## K-fold
+
+Split into K parts, and each part is the validation part once. This is the one from the last page, with **K = 5 or 10**.
+
+## Stratified K-fold
+
+K-fold that keeps the **class ratio** the same in every fold. Here the classes are 60:40.
+
+<StratifiedFoldsDiagram />
+
+In the plain split, the first fold has **no crosses at all**. Its score tells you nothing about that class. Use stratified K-fold for **imbalanced classification**.
+
+## Time series CV
+
+Train on **past** days and validate on **later** days.
+
+<TimeSeriesSplitDiagram />
+
+- **Never shuffle.** The model must not see the future while it trains
+- Use it for forecasting, or for review sentiment over time
+
+## LOOCV: leave one out
+
+**One** record is for validation and all the rest are for training. Repeat for every record.
+
+- 500 records means **500 experiments**, so it is very slow
+- It is K-fold with K = the number of records
+
+## Leave-P-out
+
+Leave **P** records out each time, such as 10 or 20, and try **every** possible group of P.
+
+The number of groups is huge. For 500 records:
+
+| P | Experiments |
+| --- | --- |
+| 1 | 500 (this is LOOCV) |
+| 2 | 124,750 |
+| 10 | about 2.5 × 10<sup>20</sup> |
+
+So it is rarely used.
+
+## In code
+
+```python
+from sklearn.linear_model import Ridge
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+model = make_pipeline(StandardScaler(), Ridge(alpha=1.0))
+folds = KFold(n_splits=5, shuffle=True, random_state=42)
+
+scores = cross_val_score(model, X, y, cv=folds)
+scores.mean()
+```
+
+For the other types, change **folds** to StratifiedKFold, TimeSeriesSplit, LeaveOneOut or LeavePOut.
+
+With LeaveOneOut, also set **scoring** to an error such as `'neg_mean_squared_error'`. The default score, R², can't be calculated from one record.
+
+<Callout title="Be careful">
+  Put the scaler **inside** the pipeline. If you scale all the data first, the validation fold leaks into the training, and the score can look better than it really is.
+</Callout>
+
+<Callout title="Remember this">
+  K-fold by default. Stratified for classes. Time series when order matters.
+</Callout>

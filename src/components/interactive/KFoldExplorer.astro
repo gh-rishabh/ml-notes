@@ -1,0 +1,143 @@
+---
+/** One row for each experiment. The pink block V is the validation fold, and it moves along one step each time. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<k-fold-explorer>
+  <form autocomplete="off">
+    <div
+      class="grid"
+      role="img"
+      aria-label="One row of blocks for each experiment. In every row a different block, marked V, is used for validation and the rest are used for training."
+    ></div>
+    <p class="key">
+      <span class="swatch train"></span> train
+      <span class="swatch validate"></span> V: validate
+    </p>
+    <div class="sliders">
+      <RangeSlider id="k-fold-count" name="Folds, K" min={2} max={10} value={5} />
+    </div>
+    <p class="result" aria-live="polite">
+      5 experiments, each trains on 400 rows and validates on 100
+    </p>
+  </form>
+</k-fold-explorer>
+
+<script>
+  import { foldSizes } from '@/lib/cross-validation';
+
+  const ROWS = 500;
+
+  class KFoldExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#k-fold-count')!;
+      const folds = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = slider.value;
+
+      const grid = this.querySelector<HTMLElement>('.grid')!;
+      grid.style.gridTemplateColumns = `auto repeat(${folds}, minmax(0, 1fr))`;
+      const cells: HTMLElement[] = [];
+      for (let experiment = 0; experiment < folds; experiment += 1) {
+        const name = document.createElement('span');
+        name.textContent = String(experiment + 1);
+        cells.push(name);
+        for (let fold = 0; fold < folds; fold += 1) {
+          const block = document.createElement('div');
+          const isValidation = fold === experiment;
+          block.dataset.role = isValidation ? 'validate' : 'train';
+          block.textContent = isValidation ? 'V' : '';
+          cells.push(block);
+        }
+      }
+      grid.replaceChildren(...cells);
+
+      const { train, validate } = foldSizes(ROWS, folds);
+      const about = ROWS % folds === 0 ? '' : 'about ';
+      this.querySelector('.result')!.textContent =
+        `${folds} experiments, each trains on ${about}${train} rows and validates on ${about}${validate}`;
+    }
+  }
+
+  customElements.define('k-fold-explorer', KFoldExplorer);
+</script>
+
+<style>
+  k-fold-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .grid {
+    display: grid;
+    align-items: center;
+    gap: 5px;
+    min-height: 200px;
+    padding: 20px 20px 10px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .grid :global(span) {
+    min-width: 24px;
+    padding-right: 6px;
+    color: var(--colour-ink-soft);
+    text-align: right;
+  }
+
+  .grid :global(div) {
+    display: grid;
+    height: 30px;
+    place-items: center;
+    background: var(--colour-mint);
+  }
+
+  .grid :global(div[data-role='validate']) {
+    background: var(--colour-pink);
+  }
+
+  .key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 20px 16px;
+    font-size: 17px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+  }
+
+  .train {
+    background: var(--colour-mint);
+  }
+
+  .validate {
+    margin-left: 14px;
+    background: var(--colour-pink);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

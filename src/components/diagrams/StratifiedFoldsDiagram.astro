@@ -1,0 +1,68 @@
+---
+/** Fifteen rows in three folds. A plain split can be uneven, and a stratified split keeps 60:40 in every fold. */
+import DataPoint from './DataPoint.astro';
+
+const splits: { name: string; isGood: boolean; yesInFold: number[] }[] = [
+  { name: 'Plain split: uneven', isGood: false, yesInFold: [5, 2, 2] },
+  { name: 'Stratified: always 3 and 2', isGood: true, yesInFold: [3, 3, 3] },
+];
+const ROWS_IN_FOLD = 5;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 250"
+    role="img"
+    aria-label="Nine squares and six crosses split into three folds, twice. In the plain split one fold has five squares and no crosses. In the stratified split every fold has three squares and two crosses."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {splits.map(({ name, isGood, yesInFold }, row) => {
+      const top = row * 128;
+      return (
+        <>
+          <text x="10" y={top + 26} fill={`var(--colour-${isGood ? 'yes' : 'no'}-text)`}>
+            {name}
+          </text>
+          {yesInFold.map((yes, fold) => {
+            const left = 10 + fold * 156;
+            return (
+              <>
+                <rect class="fold" x={left} y={top + 42} width="148" height="60" />
+                {Array.from({ length: ROWS_IN_FOLD }, (_, index) => (
+                  <DataPoint
+                    x={left + 22 + index * 26}
+                    y={top + 72}
+                    classNumber={index < yes ? 1 : 0}
+                    size={16}
+                  />
+                ))}
+              </>
+            );
+          })}
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .fold {
+    fill: var(--colour-paper);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+</style>
