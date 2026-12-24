@@ -1,5 +1,18 @@
 [
   {
+    "topicId": "multi-layer-perceptron",
+    "version": 1,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "First multi-layer perceptron note",
+    "request": "",
+    "removed": [],
+    "added": [
+      "Five parts made from the problem-with-perceptron and MLP-intuition notes: the XOR problem, a perceptron with sigmoid, combining two perceptrons, the network, and four ways to change the architecture.",
+      "A slider that weighs two perceptrons' outputs and squashes them with sigmoid."
+    ]
+  },
+  {
     "topicId": "perceptron-training",
     "version": 1,
     "date": "2026-12-24",

@@ -1,0 +1,130 @@
+---
+/** The lecture's network: 2 inputs, 2 hidden perceptrons and 1 output perceptron, with their weights and biases. */
+const inputs = [
+  { name: 'CGPA', y: 90 },
+  { name: 'IQ', y: 250 },
+];
+const hidden = [
+  { name: 'b = 6', y: 90, weights: [2, 3], colour: 'var(--colour-sky)' },
+  { name: 'b = 3', y: 250, weights: [5, 4], colour: 'var(--colour-pink-pale)' },
+];
+const OUTPUT = { y: 170, weights: [10, 5] };
+const INPUT_RIGHT = 112;
+const HIDDEN_LEFT = 220;
+const HIDDEN_RIGHT = 290;
+const OUTPUT_LEFT = 380;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 360"
+    role="img"
+    aria-label="CGPA and IQ each connect to two hidden perceptrons. The first has weights 2 and 3 and bias 6. The second has weights 5 and 4 and bias 3. Both connect to the output perceptron with weights 10 and 5 and bias 3, which gives the probability of placement."
+    fill="none"
+    font-size="24"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    <g class="wire">
+      {inputs.map((input) =>
+        hidden.map((node) => (
+          <path d={`M${INPUT_RIGHT} ${input.y} L${HIDDEN_LEFT} ${node.y}`}></path>
+        )),
+      )}
+      {hidden.map((node) => (
+        <path d={`M${HIDDEN_RIGHT} ${node.y} L${OUTPUT_LEFT} ${OUTPUT.y}`}></path>
+      ))}
+    </g>
+    {inputs.map((input) => (
+      <>
+        <rect
+          x="8"
+          y={input.y - 30}
+          width={INPUT_RIGHT - 8}
+          height="60"
+          fill="var(--colour-yellow)"
+        ></rect>
+        <text x={(8 + INPUT_RIGHT) / 2} y={input.y + 9} fill="var(--colour-ink)">
+          {input.name}
+        </text>
+      </>
+    ))}
+    {hidden.map((node) => (
+      <>
+        <rect
+          x={HIDDEN_LEFT}
+          y={node.y - 35}
+          width={HIDDEN_RIGHT - HIDDEN_LEFT}
+          height="70"
+          fill={node.colour}
+        ></rect>
+        <text x={(HIDDEN_LEFT + HIDDEN_RIGHT) / 2} y={node.y + 9} fill="var(--colour-ink)">
+          {node.name}
+        </text>
+      </>
+    ))}
+    <rect
+      x={OUTPUT_LEFT}
+      y={OUTPUT.y - 40}
+      width="90"
+      height="80"
+      fill="var(--colour-green)"
+    ></rect>
+    <text x={OUTPUT_LEFT + 45} y={OUTPUT.y + 9} fill="var(--colour-ink)">
+      b = 3
+    </text>
+    <g fill="var(--colour-no-text)">
+      <text x="150" y="80">
+        2
+      </text>
+      <text x="138" y="140">
+        3
+      </text>
+      <text x="138" y="222">
+        5
+      </text>
+      <text x="150" y="282">
+        4
+      </text>
+      <text x="335" y="118">
+        10
+      </text>
+      <text x="335" y="246">
+        5
+      </text>
+    </g>
+    <text x={OUTPUT_LEFT + 45} y={OUTPUT.y + 72} font-size="23" fill="var(--colour-ink-soft)">
+      P(placed)
+    </text>
+    <g font-size="23" fill="var(--colour-ink-soft)">
+      <text x="60" y="340">
+        Input
+      </text>
+      <text x="255" y="340">
+        Hidden
+      </text>
+      <text x="425" y="340">
+        Output
+      </text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .wire {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+</style>

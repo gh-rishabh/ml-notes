@@ -1,0 +1,101 @@
+---
+/** With sigmoid, the line is where the probability is 0.5. It rises towards 1 on one side and falls towards 0 on the other. */
+const CENTRE = [240, 160] as const;
+const STEP = 34;
+// Moving one step along (1, −1) crosses one band of 0.1.
+const bands = Array.from({ length: 9 }, (_, index) => {
+  const level = index - 4;
+  const offset = (level * STEP) / Math.SQRT2;
+  return { level, x: CENTRE[0] + offset, y: CENTRE[1] - offset, probability: 0.5 + level * 0.1 };
+});
+const HALF = 260;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 320"
+    role="img"
+    aria-label="A line marked 0.5 runs across the space. Parallel lines on the placed side are marked 0.7 and 0.9, and on the other side 0.3 and 0.1. Far from the line the model is surer."
+    fill="none"
+    font-size="25"
+    font-weight="600"
+  >
+    <defs>
+      <clipPath id="probability-bands-area">
+        <rect x="10" y="10" width="460" height="300"></rect>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#probability-bands-area)">
+      <path fill="var(--colour-mint-pale)" d="M-100 -100 L580 580 L580 -100Z"></path>
+      <path fill="#ffe8f1" d="M-100 -100 L580 580 L-100 580Z"></path>
+      {bands.map((band) => (
+        <path
+          class={band.level === 0 ? 'centre' : band.level > 0 ? 'band yes' : 'band no'}
+          d={`M${band.x - HALF} ${band.y - HALF} L${band.x + HALF} ${band.y + HALF}`}
+        ></path>
+      ))}
+    </g>
+    {bands
+      .filter((band) => band.level % 2 === 0)
+      .map((band) => (
+        <text
+          x={band.x + 14}
+          y={band.y + 8}
+          class="label"
+          fill={
+            band.level === 0
+              ? 'var(--colour-blue)'
+              : band.level > 0
+                ? 'var(--colour-yes-text)'
+                : 'var(--colour-no-text)'
+          }
+        >
+          {band.probability.toFixed(1)}
+        </text>
+      ))}
+    <text x="462" y="42" text-anchor="end" fill="var(--colour-yes-text)">
+      placed
+    </text>
+    <text x="22" y="296" fill="var(--colour-no-text)">
+      not placed
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .centre {
+    stroke: var(--colour-blue);
+    stroke-width: 6;
+  }
+
+  .band {
+    stroke-width: 2.5;
+    stroke-dasharray: 8 7;
+  }
+
+  .yes {
+    stroke: var(--colour-green);
+  }
+
+  .no {
+    stroke: var(--colour-pink-deep);
+  }
+
+  .label {
+    paint-order: stroke;
+    stroke: var(--colour-surface);
+    stroke-width: 6;
+  }
+</style>

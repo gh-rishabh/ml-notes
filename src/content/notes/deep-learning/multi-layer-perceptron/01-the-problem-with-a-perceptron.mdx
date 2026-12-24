@@ -1,0 +1,21 @@
+---
+title: The problem with a perceptron
+shortTitle: The problem
+intro: A perceptron is a linear model. It can only draw one straight line.
+---
+
+<LogicGatesDiagram />
+
+## Three tiny datasets
+
+Each dataset has 2 inputs and 4 rows.
+
+- **AND** and **OR**: one line splits the two classes
+- **XOR**: no single line can split it, so the error stays high
+- Give it any number of epochs and any amount of time. A perceptron **never converges** on non-linear data
+
+You can see this yourself, with no code, in the [TensorFlow Playground](https://playground.tensorflow.org/).
+
+<Callout title="The fix">
+  Join many perceptrons together. This is the **Multi-Layer Perceptron (MLP)**.
+</Callout>

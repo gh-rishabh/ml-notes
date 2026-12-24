@@ -1,0 +1,21 @@
+---
+title: A perceptron with sigmoid
+shortTitle: Perceptron with sigmoid
+intro: With sigmoid, a perceptron gives a probability instead of a hard 0 or 1.
+---
+
+<ProbabilityBandsDiagram />
+
+In this note, every perceptron uses **sigmoid** as its activation and **log loss** as its loss. So it acts like logistic regression.
+
+<Formula>z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b → σ(z) = 1 / (1 + e<sup>−z</sup>)</Formula>
+
+## Reading the probability
+
+- The output is a **probability** between 0 and 1
+- If P(placed) is 0.8, then P(not placed) is 1 − 0.8 = **0.2**
+- A student exactly on the line gets **0.5** and 0.5
+- Deeper on the placed side, the probability moves towards **1**
+- Deeper on the other side, it moves towards **0**
+
+So the probability changes smoothly across the space, like a gradient.

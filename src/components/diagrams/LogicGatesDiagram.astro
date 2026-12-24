@@ -1,0 +1,144 @@
+---
+/** AND, OR and XOR data. One line splits AND and OR, but no line splits XOR. */
+import DataPoint from './DataPoint.astro';
+
+type Gate = { name: string; outputs: [0 | 1, 0 | 1, 0 | 1, 0 | 1]; rule: string };
+
+// Corners in drawing units for the inputs (0,0), (0,1), (1,0), (1,1).
+const CORNERS = [
+  [40, 95],
+  [40, 30],
+  [115, 95],
+  [115, 30],
+] as const;
+
+const gates: Gate[] = [
+  { name: 'AND', outputs: [0, 0, 0, 1], rule: '1 only if both inputs are 1' },
+  { name: 'OR', outputs: [0, 1, 1, 1], rule: '1 if any input is 1' },
+  { name: 'XOR', outputs: [0, 1, 1, 0], rule: '1 only if the inputs differ' },
+];
+---
+
+<div class="gates">
+  {gates.map((gate) => (
+    <figure>
+      <svg
+        viewBox="0 0 150 124"
+        role="img"
+        aria-label={
+          gate.name === 'XOR'
+            ? 'XOR data: the squares sit on opposite corners, so no single line can split them from the crosses'
+            : `${gate.name} data: one straight line splits the squares from the crosses`
+        }
+        fill="none"
+        font-size="13"
+        font-weight="600"
+      >
+        <path class="axis" d="M18 8 V112 H144"></path>
+        {gate.name === 'AND' && <path class="boundary" d="M60 10 L142 92"></path>}
+        {gate.name === 'OR' && <path class="boundary" d="M20 60 L84 124"></path>}
+        {gate.name === 'XOR' && (
+          <>
+            <path class="boundary failed" d="M20 64 L144 60"></path>
+            <path class="boundary failed" d="M74 8 L82 112"></path>
+          </>
+        )}
+        {CORNERS.map(([x, y], index) => (
+          <DataPoint x={x} y={y} classNumber={gate.outputs[index]!} size={12} />
+        ))}
+        <text x="40" y="122" text-anchor="middle" fill="var(--colour-ink-soft)">
+          0
+        </text>
+        <text x="115" y="122" text-anchor="middle" fill="var(--colour-ink-soft)">
+          1
+        </text>
+        <text x="10" y="99" text-anchor="middle" fill="var(--colour-ink-soft)">
+          0
+        </text>
+        <text x="10" y="34" text-anchor="middle" fill="var(--colour-ink-soft)">
+          1
+        </text>
+      </svg>
+      <figcaption>
+        <strong class={gate.name === 'XOR' ? 'fails' : 'works'}>
+          {gate.name}: {gate.name === 'XOR' ? 'no line works' : 'one line works'}
+        </strong>
+        {gate.rule}
+      </figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .gates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  figure {
+    margin: 0;
+    padding: 14px;
+  }
+
+  figure + figure {
+    border-left: var(--line);
+  }
+
+  svg {
+    width: 100%;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  strong {
+    display: block;
+    font-size: 18px;
+  }
+
+  .works {
+    color: var(--colour-yes-text);
+  }
+
+  .fails {
+    color: var(--colour-no-text);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+
+  .boundary {
+    stroke: var(--colour-blue);
+    stroke-width: 3.5;
+  }
+
+  .failed {
+    stroke: var(--colour-pink-deep);
+    stroke-dasharray: 7 6;
+  }
+
+  @media (max-width: 560px) {
+    .gates {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    figure {
+      display: grid;
+      grid-template-columns: 130px minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+    }
+
+    figure + figure {
+      border-left: 0;
+      border-top: var(--line);
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+title: Change the architecture
+shortTitle: Change the architecture
+intro: The architecture is how the nodes and weights are connected. There are four ways to change it.
+---
+
+<ArchitectureChangesDiagram />
+
+## The four ways
+
+1. **More hidden nodes**: more lines, so the network can make a more complex curve
+2. **More input nodes**: only when the data has more columns. Add 12th marks, and the data moves into **3D**. Each perceptron becomes a plane. In 4D and up it is a hyperplane
+3. **More output nodes**: for multi-class problems. For a photo of a dog, cat or human, give each one a node and pick the **highest probability**
+4. **More hidden layers**: the first hidden layer only makes lines. **Deeper layers** build more and more complex shapes
+
+With enough hidden layers and enough training time, a neural network can learn any function. That is why it is called a **universal function approximator**. Deeper networks take longer to train.
+
+## The TensorFlow Playground demo
+
+| Data | Network | Result |
+| --- | --- | --- |
+| XOR | 1 hidden layer, 2 nodes | Not good |
+| XOR | 1 hidden layer, 4 nodes | Captured |
+| Circles | Same, 4 nodes | Fast |
+| Spiral | 4 hidden layers of 4 nodes, sigmoid | Stuck |
+| Spiral | Same, with ReLU | Mostly right |
+
+ReLU is the most used activation function today.
+
+## Important terms
+
+<TermList>
+  <Term name="XOR">Output 1 only when the inputs differ</Term>
+  <Term name="Linear model">Can only draw a line, plane or hyperplane</Term>
+  <Term name="MLP">Perceptrons joined in layers</Term>
+  <Term name="Hidden layer">A layer between the input and the output</Term>
+  <Term name="Linear combination">A weighted sum plus a bias</Term>
+  <Term name="Architecture">How the nodes are connected</Term>
+  <Term name="Universal function approximator">Can fit any function, given enough layers</Term>
+</TermList>
+
+<Callout title="Exam tip: why do we need an MLP?">
+  A perceptron is linear, so it fails on non-linear data such as XOR. An MLP takes a weighted sum of many perceptrons' outputs and puts it through sigmoid, so the lines merge into a curved boundary.
+</Callout>

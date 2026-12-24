@@ -1,0 +1,17 @@
+---
+title: Draw it as a network
+shortTitle: The network
+intro: Inputs, hidden perceptrons and an output perceptron, arranged in layers.
+---
+
+<MultiLayerNetworkDiagram />
+
+These are the weights and biases from the lecture's example.
+
+## The three layers
+
+- **Input layer**: one node for each input column, here CGPA and IQ. Each input goes to **every** hidden node
+- **Hidden layer**: each node is one perceptron, so it draws **one line**
+- **Output layer**: combines the lines into a **curve** and gives the final probability
+
+The hidden perceptrons have weights 2 and 3 with bias 6, and 5 and 4 with bias 3. The output perceptron has weights 10 and 5 with bias 3.

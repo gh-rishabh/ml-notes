@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "perceptron-training",
+  "featuredTopicId": "multi-layer-perceptron",
   "subjects": [
     {
       "id": "machine-learning",
@@ -39,12 +39,12 @@
         },
         {
           "id": "multi-layer-perceptron",
-          "name": "Multi-Layer Perceptron",
-          "isNext": true
+          "name": "Multi-Layer Perceptron"
         },
         {
           "id": "cnn",
-          "name": "CNN"
+          "name": "CNN",
+          "isNext": true
         },
         {
           "id": "rnn",

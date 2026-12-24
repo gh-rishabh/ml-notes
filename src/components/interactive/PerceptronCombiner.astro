@@ -1,0 +1,153 @@
+---
+/** The output perceptron of an MLP: weigh two perceptrons' probabilities, add a bias, then squash with sigmoid. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<perceptron-combiner>
+  <form autocomplete="off">
+    <div class="presets" role="group" aria-label="Examples">
+      <button type="button" data-weights="1,1,0">
+        Just add (1, 1, 0)
+      </button>
+      <button type="button" data-weights="10,5,3">
+        Weighted (10, 5, 3)
+      </button>
+    </div>
+    <div class="sliders">
+      <RangeSlider
+        id="combiner-p1"
+        name="Perceptron 1 says, p₁"
+        min={0}
+        max={1}
+        step={0.05}
+        value={0.7}
+      />
+      <RangeSlider
+        id="combiner-p2"
+        name="Perceptron 2 says, p₂"
+        min={0}
+        max={1}
+        step={0.05}
+        value={0.8}
+      />
+      <RangeSlider id="combiner-w1" name="Weight on p₁" min={-10} max={10} step={1} value={1} />
+      <RangeSlider id="combiner-w2" name="Weight on p₂" min={-10} max={10} step={1} value={1} />
+      <RangeSlider id="combiner-bias" name="Bias" min={-10} max={10} step={1} value={0} />
+    </div>
+    <p class="sum" aria-live="polite">
+      z = 1 × 0.70 + 1 × 0.80 + 0 = 1.50
+    </p>
+    <p class="result" aria-live="polite">
+      σ(z) = 0.82, a real probability
+    </p>
+  </form>
+</perceptron-combiner>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { sigmoid } from '@/lib/sigmoid';
+
+  const NAMES = ['p1', 'p2', 'w1', 'w2', 'bias'] as const;
+
+  class PerceptronCombiner extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.querySelectorAll<HTMLButtonElement>('[data-weights]').forEach((button) =>
+        button.addEventListener('click', () => this.usePreset(button.dataset.weights!)),
+      );
+      this.update();
+    }
+
+    private slider(name: (typeof NAMES)[number]) {
+      return this.querySelector<HTMLInputElement>(`#combiner-${name}`)!;
+    }
+
+    private usePreset(weights: string) {
+      const [w1, w2, bias] = weights.split(',');
+      this.slider('w1').value = w1!;
+      this.slider('w2').value = w2!;
+      this.slider('bias').value = bias!;
+      this.update();
+    }
+
+    private update() {
+      const values = Object.fromEntries(
+        NAMES.map((name) => {
+          const slider = this.slider(name);
+          const value = Number(slider.value);
+          const decimals = name.startsWith('p') ? 2 : 0;
+          this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(
+            value,
+            decimals,
+          );
+          return [name, value];
+        }),
+      ) as Record<(typeof NAMES)[number], number>;
+
+      const z = values.w1 * values.p1 + values.w2 * values.p2 + values.bias;
+      const probability = sigmoid(z);
+      const term = (weight: number, p: number) => `${formatNumber(weight)} × ${formatNumber(p, 2)}`;
+      this.querySelector('.sum')!.textContent =
+        `z = ${term(values.w1, values.p1)} + ${term(values.w2, values.p2)} + ${formatNumber(values.bias)} = ${formatNumber(z, 2)}`;
+      this.querySelector('.result')!.textContent =
+        `σ(z) = ${formatNumber(probability, 2)}, a real probability`;
+    }
+  }
+
+  customElements.define('perceptron-combiner', PerceptronCombiner);
+</script>
+
+<style>
+  perceptron-combiner {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 20px 6px;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 2px solid var(--colour-ink);
+    background: var(--colour-yellow);
+    color: var(--colour-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--colour-blue);
+    outline-offset: 2px;
+  }
+
+  .sliders {
+    padding: 8px 20px;
+  }
+
+  .sum {
+    padding: 12px 20px;
+    border-top: var(--line);
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

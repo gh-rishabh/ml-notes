@@ -1,0 +1,155 @@
+---
+/** Four small networks, one for each way to change a network's shape. */
+interface Change {
+  name: string;
+  text: string;
+  /** Number of nodes in each layer, from input to output. */
+  layers: number[];
+  outputNames?: string[];
+}
+
+const changes: Change[] = [
+  { name: 'More hidden nodes', text: 'More lines, so a more complex curve', layers: [2, 4, 1] },
+  { name: 'More input nodes', text: 'Only when the data has more columns', layers: [3, 2, 1] },
+  {
+    name: 'More output nodes',
+    text: 'For many classes, one node each',
+    layers: [2, 2, 3],
+    outputNames: ['dog', 'cat', 'human'],
+  },
+  {
+    name: 'More hidden layers',
+    text: 'A deep network for very complex data',
+    layers: [2, 3, 3, 1],
+  },
+];
+
+const HEIGHT = 140;
+const NODE = 18;
+const nodeYs = (count: number) =>
+  Array.from({ length: count }, (_, index) => HEIGHT / 2 + (index - (count - 1) / 2) * 32);
+const layerXs = (change: Change) => {
+  const right = change.outputNames ? 140 : 190;
+  return change.layers.map((_, index) => 18 + (index * (right - 18)) / (change.layers.length - 1));
+};
+const fillFor = (index: number, count: number) =>
+  index === 0
+    ? 'var(--colour-yellow)'
+    : index === count - 1
+      ? 'var(--colour-green)'
+      : 'var(--colour-sky)';
+---
+
+<div class="changes">
+  {changes.map((change, number) => {
+    const xs = layerXs(change);
+    return (
+      <figure>
+        <svg
+          viewBox={`0 0 210 ${HEIGHT}`}
+          role="img"
+          aria-label={`${change.name}: a network with ${change.layers.join(', ')} nodes from input to output`}
+          fill="none"
+          font-size="15"
+          font-weight="600"
+        >
+          <g class="wire">
+            {change.layers
+              .slice(0, -1)
+              .map((count, layer) =>
+                nodeYs(count).map((from) =>
+                  nodeYs(change.layers[layer + 1]!).map((to) => (
+                    <path d={`M${xs[layer]} ${from} L${xs[layer + 1]} ${to}`}></path>
+                  )),
+                ),
+              )}
+          </g>
+          {change.layers.map((count, layer) =>
+            nodeYs(count).map((y) => (
+              <rect
+                x={xs[layer]! - NODE / 2}
+                y={y - NODE / 2}
+                width={NODE}
+                height={NODE}
+                fill={fillFor(layer, change.layers.length)}
+              ></rect>
+            )),
+          )}
+          {change.outputNames?.map((name, index) => (
+            <text
+              x={xs.at(-1)! + 16}
+              y={nodeYs(change.outputNames!.length)[index]! + 5}
+              fill="var(--colour-ink)"
+            >
+              {name}
+            </text>
+          ))}
+        </svg>
+        <figcaption>
+          <strong>
+            {number + 1}. {change.name}
+          </strong>
+          {change.text}
+        </figcaption>
+      </figure>
+    );
+  })}
+</div>
+
+<style>
+  .changes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  figure {
+    margin: 0;
+    padding: 14px;
+    border-bottom: var(--line);
+  }
+
+  figure:nth-child(odd) {
+    border-right: var(--line);
+  }
+
+  figure:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 260px;
+  }
+
+  .wire {
+    stroke: var(--colour-line-strong);
+    stroke-width: 1.5;
+  }
+
+  figcaption {
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  strong {
+    display: block;
+    font-size: 18px;
+  }
+
+  @media (max-width: 560px) {
+    figure {
+      padding: 10px;
+    }
+
+    figcaption {
+      font-size: 14px;
+    }
+
+    strong {
+      font-size: 15px;
+    }
+  }
+</style>
