@@ -1,0 +1,171 @@
+---
+/** Left: a line through the lecture's three points. Right: the cost of that line, as one point on the U-shaped curve. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { costOfSlope, LECTURE_POINTS } from '@/lib/cost-function';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scales.
+const toX = (x: number) => 20 + x * 56;
+const toY = (y: number) => 250 - y * 56;
+const toSlopeX = (slope: number) => 270 + slope * 95;
+const toCostY = (cost: number) => 250 - cost * 80;
+const curve = Array.from({ length: 41 }, (_, index) => index * 0.05)
+  .map((slope) => `${toSlopeX(slope).toFixed(1)} ${toCostY(costOfSlope(slope)).toFixed(1)}`)
+  .join(' L');
+---
+
+<cost-curve-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 290"
+      role="img"
+      aria-label="Two graphs. On the left, a line you can move and three points, with dashed lines for the errors. On the right, a U-shaped curve of the cost, with a square that shows the cost of the line. The cost is lowest, at 0, when theta 1 is 1."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="cost-line-area">
+          <rect x="20" y="40" width="200" height="210"></rect>
+        </clipPath>
+      </defs>
+      <path class="axis" d="M20 40 V250 H220 M270 40 V250 H470"></path>
+      <g clip-path="url(#cost-line-area)">
+        <path class="line"></path>
+        {LECTURE_POINTS.map(() => (
+          <path class="error" />
+        ))}
+      </g>
+      {LECTURE_POINTS.map(({ x, y }) => (
+        <DataPoint x={toX(x)} y={toY(y)} classNumber={1} size={14} />
+      ))}
+      <path class="curve" d={`M${curve}`}></path>
+      <rect class="marker" width="18" height="18"></rect>
+      <text x="20" y="26" fill="var(--colour-ink)">
+        the line
+      </text>
+      <text x="270" y="26" fill="var(--colour-ink)">
+        its cost, J
+      </text>
+      <text x="220" y="280" text-anchor="end" fill="var(--colour-ink-soft)">
+        x
+      </text>
+      <text x={toSlopeX(0)} y="280" text-anchor="middle" fill="var(--colour-ink-soft)">
+        0
+      </text>
+      <text x={toSlopeX(1)} y="280" text-anchor="middle" fill="var(--colour-ink-soft)">
+        1
+      </text>
+      <text x="470" y="280" text-anchor="end" fill="var(--colour-ink-soft)">
+        θ
+        <tspan dy="5" font-size="17">
+          1
+        </tspan>
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="cost-slope" name="Slope, θ₁" min={0} max={2} step={0.1} value={0.5} />
+    </div>
+    <p class="result" aria-live="polite">
+      Cost J = 0.58
+    </p>
+  </form>
+</cost-curve-explorer>
+
+<script>
+  import { costOfSlope, LECTURE_POINTS } from '@/lib/cost-function';
+  import { formatNumber } from '@/lib/format';
+
+  const toX = (x: number) => 20 + x * 56;
+  const toY = (y: number) => 250 - y * 56;
+
+  class CostCurveExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#cost-slope')!;
+      const slope = Number(slider.value);
+      const cost = costOfSlope(slope);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(slope, 1);
+
+      this.querySelector('.line')!.setAttribute(
+        'd',
+        `M${toX(0)} ${toY(0)} L${toX(4)} ${toY(4 * slope)}`,
+      );
+      this.querySelectorAll('.error').forEach((error, index) => {
+        const { x, y } = LECTURE_POINTS[index]!;
+        error.setAttribute('d', `M${toX(x)} ${toY(y)} V${toY(slope * x)}`);
+      });
+
+      const marker = this.querySelector('.marker')!;
+      marker.setAttribute('x', String(270 + slope * 95 - 9));
+      marker.setAttribute('y', String(250 - cost * 80 - 9));
+      this.querySelector('.result')!.textContent =
+        `Cost J = ${formatNumber(cost, 2)}` + (slope === 1 ? '. The best line!' : '');
+    }
+  }
+
+  customElements.define('cost-curve-explorer', CostCurveExplorer);
+</script>
+
+<style>
+  cost-curve-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .line {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .curve {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+  }
+
+  .error {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 5 4;
+  }
+
+  .marker {
+    fill: var(--colour-pink-deep);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

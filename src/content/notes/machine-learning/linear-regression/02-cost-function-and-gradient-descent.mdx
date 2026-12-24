@@ -1,0 +1,83 @@
+---
+title: Cost function and gradient descent
+shortTitle: Cost and gradient descent
+intro: The cost says how bad the line is. Gradient descent keeps changing the line until the cost is as small as it gets.
+---
+
+## The cost function
+
+The **cost function** measures how far the predictions are from the actual values. Training aims to **minimise** it.
+
+<Formula>J(θ<sub>0</sub>, θ<sub>1</sub>) = (1/2m) Σ (h<sub>θ</sub>(x<sub>i</sub>) − y<sub>i</sub>)²</Formula>
+
+- **h<sub>θ</sub>(x<sub>i</sub>) − y<sub>i</sub>**: the error of one point. It is squared, so plus and minus do not cancel
+- In part 1 the error was y − ŷ. Here it is ŷ − y. After squaring, both give the **same** number
+- **m**: the number of data points. Dividing by m gives the average, so this is the **MSE** cost
+- **½**: only makes the slope calculation neat. It does not change which line is best
+
+## Lecture example
+
+The data is (1, 1), (2, 2) and (3, 3). Keep θ<sub>0</sub> = 0 and only change θ<sub>1</sub>.
+
+<CostCurveExplorer />
+
+| θ<sub>1</sub> | Cost J |
+| --- | --- |
+| 0 | ≈ 2.3 |
+| 0.5 | ≈ 0.58 |
+| 1 | **0, the best** |
+
+For θ<sub>1</sub> = 0.5, the errors are −0.5, −1 and −1.5:
+
+<Formula>J = (0.25 + 1 + 2.25) / (2 × 3) ≈ 0.58</Formula>
+
+Each line gives **one point** on the cost curve. The best line is at the bottom of the curve.
+
+## Gradient descent
+
+**Gradient descent** is an optimisation algorithm. It updates the parameters again and again, in the direction **opposite to the slope** of the cost function, until it reaches the minimum.
+
+It is like walking down a hill **blindfolded**. Feel the slope, take a step downhill, and repeat until the ground is flat.
+
+Repeat until convergence:
+
+<Formula>θ<sub>j</sub> := θ<sub>j</sub> − α · ∂J/∂θ<sub>j</sub></Formula>
+
+- **∂J/∂θ<sub>j</sub>**: the slope of the cost curve at the current θ
+- **α** (alpha): the **learning rate**. It controls the size of each step
+- Update θ<sub>0</sub> and θ<sub>1</sub> **together**, using the old values of both
+
+<DescentStepExplorer />
+
+The first three steps, from θ<sub>1</sub> = 0 with α = 0.1:
+
+| Step | Slope | New θ<sub>1</sub> | Cost |
+| --- | --- | --- | --- |
+| 1 | −4.67 | 0.47 | 0.66 |
+| 2 | −2.49 | 0.72 | 0.19 |
+| 3 | −1.33 | 0.85 | 0.05 |
+
+The slope gets flatter near the bottom, so the steps get **smaller by themselves**.
+
+## Which way does it move?
+
+- Slope **negative** → θ goes **up**
+- Slope **positive** → θ goes **down**
+
+Either way it walks to the minimum. Try it above: start at 0, then start at 2.
+
+## The learning rate, α
+
+α is a **hyperparameter**: you choose it before training, for example 0.001.
+
+- **Too small**: very slow. Try 0.01 above
+- **Too big**: it overshoots, and may never converge. Try 0.5 above
+
+## Good to know
+
+- The MSE cost of linear regression is **convex** (U-shaped). It has only one **global minimum**, so there is no local minimum to get stuck in
+- **Scale the features** first, for example standardise them. Gradient descent then converges faster
+
+<Callout title="Remember this">
+  The cost tells you how bad the line is. The slope tells you which way to go. α tells you how big a step to take.
+</Callout>

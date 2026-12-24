@@ -1,6 +1,20 @@
 [
   {
     "topicId": "linear-regression",
+    "version": 2,
+    "date": "2026-12-24",
+    "author": "Claude",
+    "title": "Cost function and gradient descent",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Part 2, from the ML algorithms notes: the cost function, the lecture example with three points, gradient descent and the learning rate.",
+      "A slider that shows a line and its cost side by side.",
+      "A graph where you take gradient descent steps yourself, with any start and learning rate."
+    ]
+  },
+  {
+    "topicId": "linear-regression",
     "version": 1,
     "date": "2026-12-24",
     "author": "Claude",

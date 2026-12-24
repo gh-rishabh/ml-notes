@@ -29,7 +29,9 @@ import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
 import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
+import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
+import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
@@ -55,8 +57,10 @@ export const noteComponents = {
   BiologicalNeuronDiagram,
   Callout,
   CombinePerceptronsDiagram,
+  CostCurveExplorer,
   DecisionBoundaryExplorer,
   DependencyChainDiagram,
+  DescentStepExplorer,
   DimensionsDiagram,
   Formula,
   ForwardBackwardDiagram,

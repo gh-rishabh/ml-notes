@@ -1,0 +1,240 @@
+---
+/** Walk down the cost curve one step at a time. The reader picks the start and the learning rate. */
+import { costOfSlope } from '@/lib/cost-function';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale. θ₁ runs from −0.2 to 2.2, and the cost from 0 to 3.4.
+const toX = (slope: number) => 65 + slope * 175;
+const toY = (cost: number) => 245 - cost * 68;
+const curve = Array.from({ length: 49 }, (_, index) => -0.2 + index * 0.05)
+  .map((slope) => `${toX(slope).toFixed(1)} ${toY(costOfSlope(slope)).toFixed(1)}`)
+  .join(' L');
+---
+
+<descent-step-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 290"
+      role="img"
+      aria-label="A U-shaped cost curve with its lowest point at theta 1 equals 1. Squares mark each step of gradient descent. Good steps walk down to the lowest point. Steps that are too big jump across it and climb."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="descent-area">
+          <rect x="22" y="4" width="454" height="256"></rect>
+        </clipPath>
+      </defs>
+      <path class="axis" d="M22 10 V245 H472"></path>
+      <path class="curve" d={`M${curve}`}></path>
+      <g clip-path="url(#descent-area)">
+        <path class="steps"></path>
+        <g class="dots"></g>
+      </g>
+      <text class="label" x={toX(1)} y="190" text-anchor="middle" fill="var(--colour-yes-text)">
+        global minimum
+      </text>
+      <text x={toX(0)} y="276" text-anchor="middle" fill="var(--colour-ink-soft)">
+        0
+      </text>
+      <text x={toX(1)} y="276" text-anchor="middle" fill="var(--colour-ink-soft)">
+        1
+      </text>
+      <text x={toX(2)} y="276" text-anchor="middle" fill="var(--colour-ink-soft)">
+        2
+      </text>
+      <text x="472" y="276" text-anchor="end" fill="var(--colour-ink-soft)">
+        θ
+        <tspan dy="5" font-size="17">
+          1
+        </tspan>
+      </text>
+      <text class="label" x={toX(1)} y="28" text-anchor="middle" fill="var(--colour-ink-soft)">
+        cost, J
+      </text>
+    </svg>
+    <div class="controls">
+      <RangeSlider id="descent-start" name="Start at θ₁" min={0} max={2} step={0.1} value={0} />
+      <RangeSlider
+        id="descent-rate"
+        name="Learning rate, α"
+        min={0.01}
+        max={0.5}
+        step={0.01}
+        value={0.1}
+      />
+      <div class="buttons">
+        <button type="button" data-action="step">
+          Take a step
+        </button>
+        <button type="button" data-action="restart">
+          Start again
+        </button>
+      </div>
+    </div>
+    <p class="result" aria-live="polite">
+      Step 0: θ₁ = 0.00, cost = 2.33
+    </p>
+  </form>
+</descent-step-explorer>
+
+<script>
+  import { costOfSlope, takeDescentStep } from '@/lib/cost-function';
+  import { formatNumber } from '@/lib/format';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const toX = (slope: number) => 65 + slope * 175;
+  const toY = (slope: number) => 245 - costOfSlope(slope) * 68;
+
+  class DescentStepExplorer extends HTMLElement {
+    private path: number[] = [];
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.restart());
+      this.querySelector('[data-action="step"]')!.addEventListener('click', () => {
+        this.path.push(takeDescentStep(this.path.at(-1)!, this.readSlider('rate', 2)));
+        this.draw();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      this.restart();
+    }
+
+    private readSlider(id: string, decimals: number): number {
+      const slider = this.querySelector<HTMLInputElement>(`#descent-${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = formatNumber(value, decimals);
+      return value;
+    }
+
+    private restart() {
+      this.readSlider('rate', 2);
+      this.path = [this.readSlider('start', 1)];
+      this.draw();
+    }
+
+    private draw() {
+      const now = this.path.at(-1)!;
+      const cost = costOfSlope(now);
+      const startCost = costOfSlope(this.path[0]!);
+      const isDone = cost < 0.001;
+      const isLost = cost > startCost && cost > 3.4;
+
+      this.querySelector('.steps')!.setAttribute(
+        'd',
+        `M${this.path.map((slope) => `${toX(slope).toFixed(1)} ${toY(slope).toFixed(1)}`).join(' L')}`,
+      );
+      this.querySelector('.dots')!.replaceChildren(
+        ...this.path.map((slope, index) => {
+          const isLast = index === this.path.length - 1;
+          const size = isLast ? 18 : 12;
+          const dot = document.createElementNS(NS, 'rect');
+          dot.setAttribute('x', String(toX(slope) - size / 2));
+          dot.setAttribute('y', String(toY(slope) - size / 2));
+          dot.setAttribute('width', String(size));
+          dot.setAttribute('height', String(size));
+          dot.setAttribute('fill', isLast ? 'var(--colour-ink)' : 'var(--colour-pink-deep)');
+          return dot;
+        }),
+      );
+
+      this.querySelector<HTMLButtonElement>('[data-action="step"]')!.disabled = isDone || isLost;
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = isLost ? 'bad' : 'good';
+      const step = `Step ${this.path.length - 1}: θ₁ = ${formatNumber(now, 2)}, cost = ${formatNumber(cost, 2)}`;
+      if (isLost) result.textContent = `${step}. α is too big, so it flew off the graph`;
+      else if (isDone) result.textContent = `${step}. You reached the minimum!`;
+      else result.textContent = step;
+    }
+  }
+
+  customElements.define('descent-step-explorer', DescentStepExplorer);
+</script>
+
+<style>
+  descent-step-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+  }
+
+  .steps {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3;
+    stroke-dasharray: 6 5;
+  }
+
+  /* A white edge keeps the words readable when a step crosses them. */
+  .label {
+    stroke: var(--colour-surface);
+    stroke-width: 7;
+    paint-order: stroke;
+  }
+
+  .controls {
+    padding: 14px 20px 18px;
+    border-top: var(--line);
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  button {
+    min-height: 48px;
+    border: 1px solid var(--colour-ink);
+    background: var(--colour-surface);
+    color: var(--colour-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button[data-action='step'] {
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='bad'] {
+    background: var(--colour-pink-pale);
+  }
+</style>
