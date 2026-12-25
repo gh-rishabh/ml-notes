@@ -30,7 +30,7 @@ export function getTopicName(topicId: string): string {
   return allTopics.find((topic) => topic.id === topicId)?.name ?? topicId;
 }
 
-/** The name inside a sentence. Short names in capitals, such as SVM, keep them. */
+/** The name inside a sentence. Names with capitals after the first letter, such as SVM and AdaBoost, keep them. */
 export function toSentenceName(name: string): string {
-  return name === name.toUpperCase() ? name : name.toLowerCase();
+  return name.replace(/\w+/g, (word) => (/[A-Z]/.test(word.slice(1)) ? word : word.toLowerCase()));
 }
