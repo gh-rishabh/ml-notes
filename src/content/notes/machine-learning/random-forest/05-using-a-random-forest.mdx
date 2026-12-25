@@ -1,0 +1,75 @@
+---
+title: Using a random forest
+shortTitle: Uses, settings and limits
+intro: Where it is useful, which settings matter, and the one thing it cannot do.
+---
+
+## Where it is used
+
+- **Classification:** loan default, fraud, customer churn, spam
+- **Regression:** house prices, sales, demand
+- **Feature importance:** which features matter most, such as study hours or sleep
+
+It is a strong **first model** for data in tables, like a spreadsheet.
+
+## The settings
+
+- `n_estimators`: number of trees. More is steadier but slower
+- `max_features`: features tried at each split
+- `max_depth`: limits how deep a tree grows
+- `min_samples_split`: rows needed before a split
+- `bootstrap`: use random rows or not
+- `oob_score`: work out the OOB score
+
+## It cannot go beyond what it has seen
+
+For regression, a forest only **averages values from the training data**. So outside that range, its line goes **flat**:
+
+<ForestRangeDiagram />
+
+For example, train it on houses up to ₹1 crore. It will never predict ₹2 crore, even for a palace.
+
+## Good and bad points
+
+**Good**
+
+- High accuracy, and less overfitting than one tree
+- Handles curved patterns and features that work together
+- No feature scaling needed
+- Handles noise and outliers fairly well
+- Gives feature importance and a free OOB score
+- Trains in parallel
+
+**Bad**
+
+- Slower and uses more memory than one tree
+- Hard to explain, because hundreds of trees vote
+- Cannot predict beyond the training range
+- Weaker on very wide, mostly empty data, such as raw text
+- Feature importance favours features with many different values
+
+## In code
+
+Here 1 means High or Good, and 0 means Low or Poor:
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+
+# study, attendance, sleep
+X = [[1, 1, 1], [1, 0, 1], [0, 1, 1], [0, 0, 0], [1, 0, 0], [0, 0, 1]]
+y = ['Pass', 'Pass', 'Pass', 'Fail', 'Fail', 'Fail']
+
+model = RandomForestClassifier(n_estimators=100, n_jobs=-1, random_state=42)
+model.fit(X, y)
+
+model.predict([[1, 0, 1]])      # Pass
+model.feature_importances_      # one number per feature, they add up to 1
+```
+
+scikit-learn does not count plain votes. It **averages the chance** that each tree gives, then picks the class with the highest average. The answer is usually the same.
+
+For numbers, use `RandomForestRegressor`.
+
+<Callout title="Remember this">
+  Not sure which model to try? A random forest is a good first choice for table data.
+</Callout>

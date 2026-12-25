@@ -1,0 +1,59 @@
+---
+title: Why does a forest work?
+shortTitle: Why it works
+intro: Averaging makes shaky trees steady. But it cannot fix a tree that is too simple.
+---
+
+## Deep trees or stumps?
+
+<StumpsOrDeepTreesDiagram />
+
+Each pink cross is one tree. The middle of the target is the right answer.
+
+- **Stumps** are too simple. They all miss on the **same side**, so the average is still off. This is **high bias**.
+- **Deep trees** miss in **different directions**, so the misses cancel. This is **high variance**.
+
+<Callout title="The key idea">
+  Averaging lowers the **variance**. It does **not** lower the bias.
+</Callout>
+
+So a random forest uses **deep trees**. They already have low bias, and the average removes most of the variance:
+
+| Model | Bias | Variance |
+| --- | --- | --- |
+| One stump | **High** | Low |
+| Forest of stumps | **High** | Low |
+| One deep tree | Low | **High** |
+| Random forest | Low | Low |
+
+Stumps are used in **AdaBoost**, which is boosting.
+
+## More trees, or more different trees?
+
+The variance of the forest has two parts:
+
+<Formula>Variance ≈ ρσ² + (1 − ρ)σ² / n</Formula>
+
+<TermList>
+  <Term name="σ²">The variance of one tree</Term>
+  <Term name="ρ">How alike the trees are, from 0 to 1. Say "rho"</Term>
+  <Term name="n">The number of trees</Term>
+</TermList>
+
+One tree has a variance of 100 here. Add trees, then make them less alike:
+
+<ForestVarianceExplorer />
+
+| Trees | How alike (ρ) | Variance |
+| --- | --- | --- |
+| 1 | 0.6 | 100 |
+| 100 | 0.6 | 60 |
+| 500 | 0.6 | 60 |
+| 100 | 0.2 | **21** |
+
+- **More trees** shrink the striped part. After that, more trees do almost nothing.
+- **Different trees** shrink the solid part. Random rows and random features do this job.
+
+<Callout title="Remember this">
+  A good forest needs **many** trees that are **different** from each other.
+</Callout>

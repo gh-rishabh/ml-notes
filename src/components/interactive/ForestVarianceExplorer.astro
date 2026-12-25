@@ -1,0 +1,143 @@
+---
+/** How the variance of a forest falls with more trees, and with trees that are less alike. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<forest-variance-explorer>
+  <form autocomplete="off">
+    <svg
+      viewBox="0 0 480 268"
+      role="img"
+      aria-label="Two bars. The top bar is the variance of one tree, 100. The bottom bar is the variance of the forest. Its striped part shrinks with more trees and its solid part stays."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <pattern id="shrinking-stripes" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="var(--colour-mint)"></rect>
+          <rect width="5" height="12" fill="var(--colour-green)"></rect>
+        </pattern>
+      </defs>
+      <text x="10" y="28">
+        One tree: 100
+      </text>
+      <rect class="bar one" x="10" y="42" width="460" height="46"></rect>
+      <text class="forest-name" x="10" y="130">
+        Forest: 64
+      </text>
+      <rect class="bar shared" x="10" y="144" width="276" height="46"></rect>
+      <rect class="bar shrinking" x="286" y="144" width="18" height="46"></rect>
+      <rect class="key shared" x="10" y="224" width="20" height="20"></rect>
+      <text x="40" y="243">
+        stays
+      </text>
+      <rect class="key shrinking" x="150" y="224" width="20" height="20"></rect>
+      <text x="180" y="243">
+        shrinks with trees
+      </text>
+    </svg>
+    <div class="sliders">
+      <RangeSlider id="forest-trees" name="Number of trees" min={0} max={6} value={2} />
+      <RangeSlider id="tree-likeness" name="How alike (ρ)" min={0} max={1} step={0.1} value={0.6} />
+    </div>
+    <p class="result" data-state="weak" aria-live="polite">
+      Variance falls from 100 to 64
+    </p>
+  </form>
+</forest-variance-explorer>
+
+<script>
+  import { forestVariance } from '@/lib/random-forest';
+
+  const COUNTS = [1, 5, 10, 50, 100, 200, 500];
+  const WIDTH = 460;
+
+  class ForestVarianceExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private readSlider(id: string, toText: (value: number) => string): number {
+      const slider = this.querySelector<HTMLInputElement>(`#${id}`)!;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${id}"]`)!.textContent = toText(value);
+      slider.setAttribute('aria-valuetext', toText(value));
+      return value;
+    }
+
+    private update() {
+      const trees = COUNTS[this.readSlider('forest-trees', (value) => String(COUNTS[value]))]!;
+      const likeness = this.readSlider('tree-likeness', (value) => value.toFixed(1));
+      const { shared, shrinking } = forestVariance(trees, likeness);
+      const total = Math.round((shared + shrinking) * 100);
+
+      this.querySelector('.bar.shared')!.setAttribute('width', String(shared * WIDTH));
+      const rest = this.querySelector('.bar.shrinking')!;
+      rest.setAttribute('x', String(10 + shared * WIDTH));
+      rest.setAttribute('width', String(shrinking * WIDTH));
+      this.querySelector('.forest-name')!.textContent = `Forest: ${total}`;
+
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = total > 50 ? 'weak' : 'good';
+      if (trees === 1) result.textContent = 'One tree: nothing to average';
+      else if (likeness === 1) result.textContent = 'Identical trees do not help';
+      else result.textContent = `Variance falls from 100 to ${total}`;
+    }
+  }
+
+  customElements.define('forest-variance-explorer', ForestVarianceExplorer);
+</script>
+
+<style>
+  forest-variance-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .one {
+    fill: var(--colour-pink);
+  }
+
+  .shared {
+    fill: var(--colour-blue);
+  }
+
+  .shrinking {
+    fill: url('#shrinking-stripes');
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='weak'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+title: What is a random forest?
+shortTitle: Random forest
+intro: Many different decision trees, trained in parallel. Then they vote.
+---
+
+A **random forest** is **bagging** with deep decision trees, plus one extra trick: **random features** at every split.
+
+It works for **classification** and for **regression**.
+
+## Will the student pass?
+
+Three trees look at a new student. Study is **High**, attendance is **Low** and sleep is **Good**.
+
+Each tree asks different questions. Change the student and see which way they vote:
+
+<StudentForestExplorer />
+
+For the new student, trees 1 and 2 say Pass and tree 3 says Fail. **Pass wins 2 to 1.**
+
+Tree 3 never learned that high study can make up for low attendance. It is **wrong** here, but the other two trees outvote it.
+
+## Where did the trees come from?
+
+These are the six students in this small sample:
+
+| Row | Study, attendance, sleep | Result |
+| --- | --- | --- |
+| S1 | High, High, Good | Pass |
+| S2 | High, Low, Good | Pass |
+| S3 | Low, High, Good | Pass |
+| S4 | Low, Low, Poor | Fail |
+| S5 | High, Low, Poor | Fail |
+| S6 | Low, Low, Good | Fail |
+
+Each tree trained on its own **6 random rows**. Rows can repeat, so some students are left out:
+
+| Tree | Its rows | Left out |
+| --- | --- | --- |
+| 1 | S1, S1, S2, S4, S5, S6 | S3 |
+| 2 | S2, S3, S3, S4, S6, S6 | S1, S5 |
+| 3 | S1, S3, S4, S5, S5, S6 | S2 |
+
+Our new student looks just like **S2**, who passed. Tree 3 never saw S2. That is why it gets this one wrong.
+
+Alone, each tree is right for only **5 of the 6** students. Together, the forest is right for **all 6**.
+
+## The steps
+
+1. Draw **random rows** for one tree. Rows can repeat.
+2. Grow a **deep** tree on them. At every split, try only a few **random features**.
+3. Repeat for all the trees. They do not need each other, so they train **in parallel**.
+4. Join the answers:
+   - **Classification:** the majority vote
+   - **Regression:** the average, such as (72 + 68 + 58) / 3 = **66 marks**
+
+<Callout title="Remember this">
+  Random rows + random features → different trees → their mistakes cancel.
+</Callout>

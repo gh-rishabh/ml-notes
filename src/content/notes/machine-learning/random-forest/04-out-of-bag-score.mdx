@@ -1,0 +1,50 @@
+---
+title: The out-of-bag score
+shortTitle: Out-of-bag score
+intro: Every tree leaves out some rows. Those rows give you a free test.
+---
+
+A tree never saw its left-out rows. So they can **test** that tree, like exam questions it has never practised.
+
+These rows are called **out of bag**, or **OOB**.
+
+<OutOfBagDiagram />
+
+1. Take one row.
+2. Ask **only the trees that never saw it**.
+3. Check if their answer is right.
+4. Do this for every row, then count.
+
+In this small example, 5 of the 6 answers are right:
+
+<Formula>OOB score = 5 / 6 ≈ 83%</Formula>
+
+For regression, the OOB score is **R²** instead of accuracy.
+
+## Why it is useful
+
+- You get a test score **without a separate validation set**
+- So **all** the training data is used for training
+- With 100 trees, about **37 trees** check each row, and they vote. That makes the score reliable.
+
+<Callout title="A common mistake">
+  OOB is not one fixed split, such as two thirds for training and one third for testing. **Every tree** has its own left-out rows, and the score joins them all.
+</Callout>
+
+## In code
+
+This uses a real data set that comes with scikit-learn:
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import RandomForestClassifier
+
+X, y = load_breast_cancer(return_X_y=True)
+
+model = RandomForestClassifier(n_estimators=100, oob_score=True, random_state=42)
+model.fit(X, y)
+
+model.oob_score_    # about 0.96
+```
+
+`oob_score` is off by default, so turn it on yourself.

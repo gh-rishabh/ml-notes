@@ -1,0 +1,230 @@
+---
+/** Describe a student and see which way each of three trees goes, then the vote of the forest. */
+import { askTree, STUDENT_TREES, type Student } from '@/lib/random-forest';
+
+const QUESTIONS = [
+  { name: 'study', title: 'Study', options: ['High', 'Low'] },
+  { name: 'attendance', title: 'Attendance', options: ['High', 'Low'] },
+  { name: 'sleep', title: 'Sleep', options: ['Good', 'Poor'] },
+];
+const START: Student = { study: 'High', attendance: 'Low', sleep: 'Good' };
+const titleOf = (name: string) => QUESTIONS.find((question) => question.name === name)!.title;
+---
+
+<student-forest-explorer>
+  <form autocomplete="off">
+    <div class="questions">
+      {QUESTIONS.map(({ name, title, options }) => (
+        <fieldset>
+          <legend>{title}</legend>
+          {options.map((option) => (
+            <label>
+              <input
+                type="radio"
+                name={name}
+                value={option}
+                checked={START[name as keyof Student] === option}
+              />
+              <span>{option}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+    </div>
+    <svg
+      viewBox="0 0 480 356"
+      role="img"
+      aria-label="Three trees, one in each row. Each row shows the questions that the tree asks, the student's answers, and whether that tree says pass or fail."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+      text-anchor="middle"
+    >
+      {STUDENT_TREES.map((tree, index) => {
+        const { path, isPass } = askTree(tree, START);
+        const top = 40 + index * 118;
+        return (
+          <g class="tree" data-answer={isPass ? 'pass' : 'fail'}>
+            <text x="4" y={top - 12} text-anchor="start">
+              Tree {index + 1}
+            </text>
+            <path class="line" d={`M140 ${top + 34} H374 m-9 -8 l9 8 l-9 8`} />
+            {path.map((name, step) => (
+              <g class="step">
+                <rect class="box" x={4 + step * 178} y={top} width="150" height="68" />
+                <text class="asks" x={79 + step * 178} y={top + 29}>
+                  {titleOf(name)}
+                </text>
+                <text class="reply" x={79 + step * 178} y={top + 57}>
+                  {START[name]}
+                </text>
+              </g>
+            ))}
+            <rect class="box leaf" x="378" y={top} width="98" height="68" />
+            <text class="answer" x="427" y={top + 42}>
+              {isPass ? 'Pass' : 'Fail'}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+    <p class="result" data-state="good" aria-live="polite">
+      The forest says Pass, 2 to 1
+    </p>
+  </form>
+</student-forest-explorer>
+
+<script>
+  import { askTree, countPassVotes, STUDENT_TREES, type Student } from '@/lib/random-forest';
+
+  const TITLES = { study: 'Study', attendance: 'Attendance', sleep: 'Sleep' };
+
+  class StudentForestExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const form = this.querySelector('form')!;
+      const student = Object.fromEntries(new FormData(form)) as unknown as Student;
+
+      this.querySelectorAll<SVGGElement>('.tree').forEach((row, index) => {
+        const { path, isPass } = askTree(STUDENT_TREES[index]!, student);
+        row.dataset.answer = isPass ? 'pass' : 'fail';
+        row.querySelector('.answer')!.textContent = isPass ? 'Pass' : 'Fail';
+        row.querySelectorAll('.step').forEach((step, position) => {
+          const name = path[position];
+          // Some answers end the tree after one question.
+          step.classList.toggle('is-skipped', !name);
+          if (!name) return;
+          step.querySelector('.asks')!.textContent = TITLES[name];
+          step.querySelector('.reply')!.textContent = student[name];
+        });
+      });
+
+      const passes = countPassVotes(student);
+      const isPass = passes >= 2;
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = isPass ? 'good' : 'weak';
+      result.textContent = `The forest says ${isPass ? 'Pass' : 'Fail'}, ${Math.max(passes, 3 - passes)} to ${Math.min(passes, 3 - passes)}`;
+    }
+  }
+
+  customElements.define('student-forest-explorer', StudentForestExplorer);
+</script>
+
+<style>
+  student-forest-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .questions {
+    display: grid;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: var(--line);
+  }
+
+  fieldset {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  label span {
+    display: grid;
+    min-height: 44px;
+    place-items: center;
+    border: 1px solid var(--colour-ink);
+    font-weight: 600;
+  }
+
+  input:checked + span {
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--colour-blue);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px;
+  }
+
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .asks {
+    fill: var(--colour-ink-soft);
+  }
+
+  .line {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .box {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .is-skipped {
+    display: none;
+  }
+
+  [data-answer='pass'] .leaf {
+    fill: var(--colour-mint);
+  }
+
+  [data-answer='fail'] .leaf {
+    fill: var(--colour-pink-pale);
+    stroke-dasharray: 8 5;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='weak'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

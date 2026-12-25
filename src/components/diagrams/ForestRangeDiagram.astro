@@ -1,0 +1,71 @@
+---
+/** A forest only averages values it has seen, so its prediction goes flat outside the training range. */
+import DataPoint from './DataPoint.astro';
+import { BAGGING_SEED, predictWithBagging, trainBagging } from '@/lib/ensembles';
+
+const TRAINING = Array.from({ length: 13 }, (_, index) => ({ x: index / 2, y: 1 + index * 0.6 }));
+const trees = trainBagging(TRAINING, 100, BAGGING_SEED);
+const toX = (x: number) => 24 + x * 44.5;
+const toY = (y: number) => 262 - y * 18.5;
+const line = Array.from({ length: 251 }, (_, index) => index / 25)
+  .map((x) => `${toX(x).toFixed(1)} ${toY(predictWithBagging(trees, x)).toFixed(1)}`)
+  .join(' L');
+---
+
+<svg
+  viewBox="0 0 480 306"
+  role="img"
+  aria-label="Training points rise in a straight line and then stop. The real pattern keeps rising, but after the last training point the forest's prediction is flat."
+  fill="none"
+  font-size="23"
+  font-weight="600"
+>
+  <rect class="unseen" x={toX(6)} y="10" width={toX(10) - toX(6)} height="252"></rect>
+  <path class="axis" d="M24 10 V262 H472"></path>
+  <path class="real" d={`M${toX(6)} ${toY(8.2)} L${toX(10)} ${toY(13)}`}></path>
+  <path class="forest" d={`M${line}`}></path>
+  {TRAINING.map(({ x, y }) => (
+    <DataPoint x={toX(x)} y={toY(y)} classNumber={1} size={13} />
+  ))}
+  <text x="460" y="150" text-anchor="end" fill="var(--colour-blue)">
+    forest: flat
+  </text>
+  <text x="280" y="42" text-anchor="end" fill="var(--colour-ink-soft)">
+    real pattern
+  </text>
+  <path class="pointer" d="M288 36 H428"></path>
+  <text x="24" y="294" fill="var(--colour-yes-text)">
+    training data
+  </text>
+  <text x="468" y="294" text-anchor="end" fill="var(--colour-no-text)">
+    never seen
+  </text>
+</svg>
+
+<style>
+  .unseen {
+    fill: var(--colour-pink-pale);
+    fill-opacity: 0.4;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .real {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 4;
+    stroke-dasharray: 10 7;
+  }
+
+  .forest {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .pointer {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+  }
+</style>

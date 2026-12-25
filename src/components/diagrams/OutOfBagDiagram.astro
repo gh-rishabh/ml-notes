@@ -1,0 +1,89 @@
+---
+/** Which rows each tree trained on. Each row is checked by the tree that never saw it. */
+const ROWS = [
+  { uses: [2, 0, 1], isRight: true },
+  { uses: [0, 1, 1], isRight: true },
+  { uses: [1, 2, 0], isRight: true },
+  { uses: [1, 0, 2], isRight: false },
+  { uses: [0, 1, 2], isRight: true },
+  { uses: [2, 2, 0], isRight: true },
+];
+const HEADINGS = ['Tree 1', 'Tree 2', 'Tree 3', 'Check'];
+---
+
+<svg
+  viewBox="0 0 480 384"
+  role="img"
+  aria-label="Six rows and three trees. Each row is left out by one tree, and that tree checks it. Tree 2 checks rows 1 and 4, tree 1 checks rows 2 and 5, and tree 3 checks rows 3 and 6. Five checks are right and row 4 is wrong."
+  fill="none"
+  font-size="23"
+  font-weight="600"
+  text-anchor="middle"
+>
+  {HEADINGS.map((heading, index) => (
+    <text x={101 + index * 108} y="30">
+      {heading}
+    </text>
+  ))}
+  {ROWS.map(({ uses, isRight }, row) => {
+    const top = 46 + row * 56;
+    return (
+      <>
+        <text x="22" y={top + 33}>
+          R{row + 1}
+        </text>
+        {uses.map((count, tree) => (
+          <>
+            <rect
+              class:list={['cell', count === 0 ? 'left-out' : '']}
+              x={50 + tree * 108}
+              y={top}
+              width="102"
+              height="50"
+            />
+            <text class:list={[count === 0 ? '' : 'used']} x={101 + tree * 108} y={top + 33}>
+              {count === 0 ? 'left out' : count === 1 ? 'used' : 'used ×2'}
+            </text>
+          </>
+        ))}
+        {isRight ? (
+          <path class="right" d={`M411 ${top + 26} l10 11 l20 -23`} />
+        ) : (
+          <path class="wrong" d={`M414 ${top + 14} l22 22 m0 -22 l-22 22`} />
+        )}
+      </>
+    );
+  })}
+</svg>
+
+<style>
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .used {
+    fill: var(--colour-ink-soft);
+  }
+
+  .cell {
+    fill: var(--colour-surface);
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .left-out {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .right {
+    stroke: var(--colour-green);
+    stroke-width: 6;
+  }
+
+  .wrong {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 6;
+  }
+</style>

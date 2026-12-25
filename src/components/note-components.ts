@@ -19,6 +19,7 @@ import DegreeShapesDiagram from './diagrams/DegreeShapesDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
 import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
+import ForestRangeDiagram from './diagrams/ForestRangeDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
 import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
 import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
@@ -34,6 +35,7 @@ import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
 import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro';
 import OlsAreasDiagram from './diagrams/OlsAreasDiagram.astro';
 import OneAlgorithmManyModelsDiagram from './diagrams/OneAlgorithmManyModelsDiagram.astro';
+import OutOfBagDiagram from './diagrams/OutOfBagDiagram.astro';
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import ParallelTrainingDiagram from './diagrams/ParallelTrainingDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
@@ -47,6 +49,7 @@ import SequentialTrainingDiagram from './diagrams/SequentialTrainingDiagram.astr
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import StratifiedFoldsDiagram from './diagrams/StratifiedFoldsDiagram.astro';
+import StumpsOrDeepTreesDiagram from './diagrams/StumpsOrDeepTreesDiagram.astro';
 import SvmMarginDiagram from './diagrams/SvmMarginDiagram.astro';
 import TimeSeriesSplitDiagram from './diagrams/TimeSeriesSplitDiagram.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
@@ -64,6 +67,7 @@ import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import DistanceExplorer from './interactive/DistanceExplorer.astro';
 import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
 import FoldScoresExplorer from './interactive/FoldScoresExplorer.astro';
+import ForestVarianceExplorer from './interactive/ForestVarianceExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
 import HousePriceExplorer from './interactive/HousePriceExplorer.astro';
 import ImpurityExplorer from './interactive/ImpurityExplorer.astro';
@@ -84,11 +88,13 @@ import PerceptronCombiner from './interactive/PerceptronCombiner.astro';
 import PlacementPredictor from './interactive/PlacementPredictor.astro';
 import PolynomialCurveExplorer from './interactive/PolynomialCurveExplorer.astro';
 import PrecisionRecallExplorer from './interactive/PrecisionRecallExplorer.astro';
+import RandomSampleExplorer from './interactive/RandomSampleExplorer.astro';
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
 import RidgeLassoExplorer from './interactive/RidgeLassoExplorer.astro';
 import RocThresholdExplorer from './interactive/RocThresholdExplorer.astro';
 import SalarySplitExplorer from './interactive/SalarySplitExplorer.astro';
 import SoftMarginExplorer from './interactive/SoftMarginExplorer.astro';
+import StudentForestExplorer from './interactive/StudentForestExplorer.astro';
 import SvrTubeExplorer from './interactive/SvrTubeExplorer.astro';
 import ThresholdGainExplorer from './interactive/ThresholdGainExplorer.astro';
 import TreeDepthExplorer from './interactive/TreeDepthExplorer.astro';
@@ -134,6 +140,8 @@ export const noteComponents = {
   ErrorMetricsExplorer,
   FitComparisonDiagram,
   FoldScoresExplorer,
+  ForestRangeDiagram,
+  ForestVarianceExplorer,
   Formula,
   ForwardBackwardDiagram,
   ForwardNetworkDiagram,
@@ -164,6 +172,7 @@ export const noteComponents = {
   OlsAreasDiagram,
   OlsFitExplorer,
   OneAlgorithmManyModelsDiagram,
+  OutOfBagDiagram,
   OutlierLineExplorer,
   OutlierPullDiagram,
   ParallelTrainingDiagram,
@@ -179,6 +188,7 @@ export const noteComponents = {
   PrecisionRecallExplorer,
   ProbabilityBandsDiagram,
   RSquaredDiagram,
+  RandomSampleExplorer,
   RegressionLossExplorer,
   RidgeLassoExplorer,
   RocCurveDiagram,
@@ -190,6 +200,8 @@ export const noteComponents = {
   SoftMarginExplorer,
   StepFunctionGraph,
   StratifiedFoldsDiagram,
+  StudentForestExplorer,
+  StumpsOrDeepTreesDiagram,
   SvmMarginDiagram,
   SvrTubeExplorer,
   Term,

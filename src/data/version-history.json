@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "random-forest",
+    "version": 1,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "Random forest",
+    "request": "Next",
+    "removed": [],
+    "added": [
+      "Part 1: three trees vote on whether a student passes, and you can change the student.",
+      "Part 2: random rows and random features, with a button that draws a new sample.",
+      "Part 3: why averaging deep trees works and averaging stumps does not, with sliders.",
+      "Part 4: the out-of-bag score, a free test from the left-out rows.",
+      "Part 5: uses, settings, good and bad points, and why a forest goes flat outside its training range."
+    ]
+  },
+  {
     "topicId": "bagging-and-boosting",
     "version": 1,
     "date": "2026-12-25",

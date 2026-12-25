@@ -1,0 +1,96 @@
+---
+/** Averaging cancels misses in different directions, but not misses that all lean the same way. */
+const STUMP_SHOTS = [
+  [-62, -50],
+  [-44, -66],
+  [-36, -42],
+  [-58, -28],
+  [-30, -64],
+] as const;
+const DEEP_SHOTS = [
+  [-66, -34],
+  [58, -58],
+  [70, 32],
+  [-20, 72],
+  [-42, -12],
+] as const;
+const averageOf = (shots: readonly (readonly [number, number])[], axis: 0 | 1) =>
+  shots.reduce((sum, shot) => sum + shot[axis], 0) / shots.length;
+const TARGETS = [
+  { centre: 116, shots: STUMP_SHOTS, title: 'Stumps', note: 'still off' },
+  { centre: 364, shots: DEEP_SHOTS, title: 'Deep trees', note: 'on target' },
+];
+---
+
+<svg
+  viewBox="0 0 480 356"
+  role="img"
+  aria-label="Two square targets. Stumps all miss on the same side, so their average is still off. Deep trees miss in different directions, so their average lands in the middle."
+  fill="none"
+  font-size="23"
+  font-weight="600"
+  text-anchor="middle"
+>
+  {TARGETS.map(({ centre, shots, title, note }) => (
+    <>
+      <text x={centre} y="28">
+        {title}
+      </text>
+      <rect class="ring" x={centre - 100} y="44" width="200" height="200" />
+      <rect class="ring middle" x={centre - 64} y="80" width="128" height="128" />
+      <rect class="ring centre" x={centre - 26} y="118" width="52" height="52" />
+      {shots.map(([x, y]) => (
+        <path class="shot" d={`M${centre + x - 8} ${144 + y - 8} l16 16 m0 -16 l-16 16`} />
+      ))}
+      <rect
+        class="average"
+        x={centre + averageOf(shots, 0) - 11}
+        y={144 + averageOf(shots, 1) - 11}
+        width="22"
+        height="22"
+      />
+      <text x={centre} y="280">
+        {note}
+      </text>
+    </>
+  ))}
+  <path class="shot" d="M92 324 l16 16 m0 -16 l-16 16"></path>
+  <text x="120" y="340" text-anchor="start">
+    one tree
+  </text>
+  <rect class="average" x="268" y="321" width="22" height="22"></rect>
+  <text x="300" y="340" text-anchor="start">
+    average
+  </text>
+</svg>
+
+<style>
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .ring {
+    fill: var(--colour-surface);
+    stroke: var(--colour-line-strong);
+    stroke-width: 2.5;
+  }
+
+  .middle {
+    fill: var(--colour-mint-pale);
+  }
+
+  .centre {
+    fill: var(--colour-mint);
+  }
+
+  .shot {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 5;
+  }
+
+  .average {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+</style>

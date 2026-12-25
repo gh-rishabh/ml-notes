@@ -1,0 +1,53 @@
+---
+title: Random rows and random features
+shortTitle: Random rows and features
+intro: The word "random" in random forest means two things. Random rows for each tree, and random features at each split.
+---
+
+If all the trees were the same, voting would not help. So the forest makes them **different** in two ways.
+
+<RandomSampleExplorer />
+
+- **Green** was picked once and **yellow** was picked more than once
+- **Pink with a dashed edge** was never picked
+- **Blue** features are the ones this split may use
+
+## Random rows
+
+This is called **row sampling**, or a **bootstrap sample**.
+
+Think of 8 names in a bag. Take one out, write it down, and **put it back**. Do this 8 times. Some names come twice, and some never come.
+
+The sample has the **same number of rows** as the data. It only looks smaller because some rows repeat.
+
+<Callout title="A common mistake">
+  The sample is not smaller than the data. With 1,000 rows, each tree gets 1,000 draws, not fewer.
+</Callout>
+
+## How many rows are left out?
+
+<Formula>Chance a row is never picked = (1 − 1/d)<sup>d</sup> ≈ 0.368</Formula>
+
+**d** is the number of rows. For big data it is about **36.8%**, or roughly one third. With 1,000 rows, each tree misses about 368.
+
+With only 8 rows it is about 34%. Press the button many times, and the average gets close to that.
+
+These rows are called **out of bag**. They are very useful, and part 4 shows why.
+
+## Random features
+
+This is called **feature sampling**. At every split, the tree may choose from only a **few random features**.
+
+For classification, the usual number is the square root:
+
+<Formula>√(number of features)</Formula>
+
+With 5 features, √5 is about 2. So each split tries 2 features.
+
+**Why do it?** Imagine one very strong feature, such as study hours. Without this rule, almost every tree would ask about it first, and the trees would look alike.
+
+<Callout title="A common mistake">
+  The features are picked again at **every split**, not once for the whole tree.
+</Callout>
+
+In scikit-learn this setting is `max_features`. The classifier uses the square root. The regressor uses **all** features unless you change it.
