@@ -15,20 +15,23 @@ src/
 │       ├── 02-make-a-prediction.mdx
 │       ├── 03-a-perceptron-is-a-line.mdx
 │       └── 04-neuron-terms-and-code.mdx
+├── drawing-boards/            System design lessons, drawn step by step. One file per board.
 ├── data/
+│   ├── drawing-boards.json    Title, summary and credit of each board
 │   ├── topic-tree.json        Subjects and topics shown in the tree
 │   └── version-history.json   The "What changed" page
 ├── components/
 │   ├── navigation/            Header, footer, topic sidebar, phone menu, progress bar
-│   ├── home/                  Hero, subject boxes, topic tree
+│   ├── home/                  Hero, subject boxes, topic tree, board pictures
+│   ├── drawing-board/         The board page: drawing, explanation, controls, phone message
 │   ├── note-blocks/           Formula, callout, term list, comparison cards, bars
 │   ├── diagrams/              Drawings that explain an idea
 │   ├── interactive/           Sliders and graphs you can change
 │   ├── pixel-art/             Draws the pixel characters
 │   └── note-components.ts     Components that notes can use without an import
-├── layouts/                   Page frames: one for every page, one for notes
-├── lib/                       Helper code: note addresses, topic tree, perceptron maths
-├── pages/                     Website addresses: home, notes, what changed, 404
+├── layouts/                   Page frames: one for every page, one for notes, one for boards
+├── lib/                       Helper code: note addresses, topic tree, maths, and the board's drawing tools
+├── pages/                     Website addresses: home, notes, system design, what changed, 404
 └── styles/                    Colours and fonts (design-tokens.css), base styles, note text
 tests/                         Checks for the maths and the data files
 .github/workflows/             Checks, builds and publishes the site after each push

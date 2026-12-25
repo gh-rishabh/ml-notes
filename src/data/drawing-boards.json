@@ -1,0 +1,40 @@
+[
+  {
+    "id": "document-search-rag",
+    "heading": "Company document search (RAG)",
+    "startHeading": "Watch a company document search get drawn",
+    "startNote": "About 4 minutes, with 4 questions for you. Sample company and data.",
+    "firstChapterTitle": "What do we need?",
+    "summary": "Answer staff questions from thousands of files.",
+    "chapterCount": 7,
+    "questionCount": 4
+  },
+  {
+    "id": "ai-support-agent",
+    "heading": "AI support agent",
+    "startHeading": "Watch an AI support agent get drawn",
+    "startNote": "About 4 minutes, with 5 questions for you. Sample shop and data.",
+    "firstChapterTitle": "What do we need?",
+    "summary": "Help shop customers, and know when to call a person.",
+    "chapterCount": 7,
+    "questionCount": 5,
+    "inspiredBy": {
+      "title": "You Can Learn AI Agent System Design In 19 Min",
+      "url": "https://www.youtube.com/watch?v=CyLYY_xb5bQ"
+    }
+  },
+  {
+    "id": "self-improving-agent",
+    "heading": "Self-improving agent",
+    "startHeading": "Watch an AI agent learn from its mistakes",
+    "startNote": "About 5 minutes, with 6 questions for you. Riya and her meetings are made up.",
+    "firstChapterTitle": "The same mistake, every day",
+    "summary": "Learn from each mistake, without getting worse.",
+    "chapterCount": 7,
+    "questionCount": 6,
+    "inspiredBy": {
+      "title": "You Can Learn Self-Improving AI Agents In 21 Min",
+      "url": "https://www.youtube.com/watch?v=Tx5XOjJhdQ8"
+    }
+  }
+]

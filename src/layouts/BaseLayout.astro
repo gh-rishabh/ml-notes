@@ -1,8 +1,7 @@
 ---
+import PageHead from '@/components/PageHead.astro';
 import SiteFooter from '@/components/navigation/SiteFooter.astro';
 import SiteHeader from '@/components/navigation/SiteHeader.astro';
-import { SITE_NAME } from '@/lib/site-name';
-import { sitePath } from '@/lib/site-path';
 import '@/styles/global.css';
 
 interface Props {
@@ -18,13 +17,7 @@ const { title, description, currentTopicId } = Astro.props;
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
-  </head>
+  <PageHead title={title} description={description} />
   <body>
     <a class="skip-link" href="#main-content">
       Skip to content

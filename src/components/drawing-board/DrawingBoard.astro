@@ -1,0 +1,455 @@
+---
+/**
+ * A drawing board that plays a lesson: header, drawing, explanation and controls.
+ * The lesson itself is in src/drawing-boards/<board id>.ts.
+ */
+import '@fontsource-variable/shantell-sans';
+import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import type { DrawingBoardInfo } from '@/lib/drawing-boards';
+import { SITE_NAME } from '@/lib/site-name';
+import { sitePath } from '@/lib/site-path';
+
+interface Props {
+  board: DrawingBoardInfo;
+}
+
+const { board } = Astro.props;
+---
+
+<drawing-board data-lesson={board.id}>
+  <header>
+    <a class="logo" href={sitePath('/')}>
+      <PixelSprite name="sprout" class="logo-sprite" />
+      {SITE_NAME}
+    </a>
+    <h1>System design: {board.heading}</h1>
+    <a class="all-topics" href={sitePath('/')}>
+      All topics
+    </a>
+  </header>
+
+  <main>
+    <div class="drawing-area">
+      <svg
+        data-board="drawing"
+        viewBox="0 0 1240 740"
+        role="img"
+        aria-label={`${board.heading}, drawn step by step. The text beside it explains each step.`}
+      ></svg>
+      <div class="start" data-board="start">
+        <strong>{board.startHeading}</strong>
+        <button type="button" data-board="start-button" disabled>
+          Start drawing
+        </button>
+        <span>{board.startNote}</span>
+        {board.inspiredBy && (
+          <span>
+            Topic inspired by the video <a href={board.inspiredBy.url}>{board.inspiredBy.title}</a>
+          </span>
+        )}
+      </div>
+    </div>
+    <section>
+      <div class="chapter-heading">
+        <p data-board="chapter-number">Chapter 1 of {board.chapterCount}</p>
+        <h2 data-board="chapter-title">{board.firstChapterTitle}</h2>
+      </div>
+      <div class="explanation" data-board="explanation" aria-live="polite">
+        <p class="newest">The pencil draws one part. Then I explain it, and we test it.</p>
+        <p>When something fails, I stop and ask you first.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button type="button" class="play" data-board="play" aria-label="Play">
+      <svg
+        viewBox="0 0 10 10"
+        width="22"
+        height="22"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+      >
+        <path data-board="play-icon" fill="currentColor"></path>
+      </svg>
+    </button>
+    <div class="chapters" data-board="chapters"></div>
+    <button type="button" data-board="speed" aria-label="Change speed">
+      1x
+    </button>
+    <button type="button" data-board="pencil" aria-pressed="false">
+      Your pencil
+    </button>
+    <button type="button" data-board="clear" hidden>
+      Clear
+    </button>
+  </div>
+</drawing-board>
+
+<script>
+  import type { DrawLesson } from '@/lib/drawing-board/board-canvas';
+  import { startBoardPlayer } from '@/lib/drawing-board/board-player';
+
+  const lessons = import.meta.glob<{ drawLesson: DrawLesson }>('/src/drawing-boards/*.ts');
+
+  class DrawingBoard extends HTMLElement {
+    private isReady = false;
+
+    connectedCallback() {
+      // Text can only be measured while the board is visible, so a small window waits until it grows.
+      const visibility = new ResizeObserver(() => {
+        if (this.clientWidth === 0 || this.isReady) return;
+        this.isReady = true;
+        visibility.disconnect();
+        void this.start();
+      });
+      visibility.observe(this);
+    }
+
+    private async start() {
+      const [lesson] = await Promise.all([
+        lessons[`/src/drawing-boards/${this.dataset.lesson}.ts`]!(),
+        // The drawing measures its text, so the handwriting font must be there first.
+        document.fonts.load('500 22px "Shantell Sans Variable"').catch(() => []),
+      ]);
+      startBoardPlayer(this, lesson.drawLesson);
+      this.querySelector<HTMLButtonElement>('[data-board="start-button"]')!.disabled = false;
+    }
+  }
+
+  customElements.define('drawing-board', DrawingBoard);
+</script>
+
+<style>
+  drawing-board {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    min-height: 600px;
+    font-size: 17px;
+  }
+
+  button {
+    min-height: 48px;
+    padding: 0 16px;
+    border: var(--line);
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button:hover {
+    background: var(--colour-mint-pale);
+  }
+
+  header {
+    display: flex;
+    align-items: stretch;
+    border-bottom: var(--line);
+  }
+
+  header > * {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 18px;
+    border-right: var(--line);
+    text-decoration: none;
+  }
+
+  .logo {
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .logo :global(.logo-sprite) {
+    width: 24px;
+  }
+
+  h1 {
+    font-size: 18px;
+    letter-spacing: 0;
+  }
+
+  .all-topics {
+    margin-left: auto;
+    border: 0;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 350px;
+    min-height: 0;
+  }
+
+  .drawing-area {
+    position: relative;
+    overflow: hidden;
+    background: var(--colour-surface);
+    background-image:
+      linear-gradient(#f1f2ed 1px, transparent 1px),
+      linear-gradient(90deg, #f1f2ed 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .drawing-area > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  .drawing-area > svg.reader-draws {
+    cursor: crosshair;
+  }
+
+  .drawing-area > svg :global(text) {
+    font-family: 'Shantell Sans Variable', 'Comic Sans MS', cursive;
+    font-weight: 500;
+  }
+
+  .drawing-area > svg:not(.reader-draws) :global(.clickable-part) {
+    cursor: pointer;
+  }
+
+  .start {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 20px;
+    background: rgb(251 251 248 / 88%);
+    text-align: center;
+  }
+
+  .start strong {
+    max-width: 12em;
+    font-size: clamp(34px, 4.6vw, 62px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .start button {
+    min-height: 62px;
+    padding: 0 28px;
+    border: 0;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+    font-size: 20px;
+  }
+
+  .start button:hover,
+  .play:hover {
+    background: var(--colour-yes-text);
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-left: var(--line);
+  }
+
+  .chapter-heading {
+    padding: 16px 18px 12px;
+    border-bottom: var(--line);
+  }
+
+  .chapter-heading p {
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  h2 {
+    margin-top: 2px;
+    font-size: 25px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .explanation {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 12px;
+    min-height: 0;
+    padding: 14px 18px;
+    overflow-y: auto;
+  }
+
+  /* The player makes everything inside these two, so the styles must reach new elements. */
+  .explanation :global(p) {
+    color: var(--colour-ink-soft);
+  }
+
+  .explanation :global(p.newest) {
+    color: var(--colour-ink);
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .explanation :global(b) {
+    display: block;
+    color: var(--colour-yes-text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .explanation :global(.thought b) {
+    color: var(--colour-no-text);
+  }
+
+  .explanation :global(.quiz) {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    background: var(--colour-pink-pale);
+  }
+
+  .explanation :global(.quiz span) {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .explanation :global(.quiz button) {
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid #e59abb;
+    background: var(--colour-surface);
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .explanation :global(.quiz button:hover) {
+    background: var(--colour-mint-pale);
+  }
+
+  .explanation :global(.quiz button.right) {
+    background: var(--colour-mint);
+  }
+
+  .explanation :global(.quiz button.wrong) {
+    color: var(--colour-ink-soft);
+    text-decoration: line-through;
+  }
+
+  .explanation :global(.quiz em) {
+    font-style: normal;
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: flex;
+    align-items: stretch;
+    border-top: var(--line);
+  }
+
+  .controls > button {
+    display: grid;
+    place-items: center;
+    min-height: 60px;
+    border: 0;
+    border-right: var(--line);
+    font-weight: 500;
+  }
+
+  .controls > button[aria-pressed='true'] {
+    background: var(--colour-mint);
+  }
+
+  .controls > .play {
+    width: 64px;
+    padding: 0;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+  }
+
+  .chapters {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 3px;
+    padding: 0 12px;
+    border-right: var(--line);
+  }
+
+  .chapters :global(button) {
+    flex: 1 1 0;
+    min-height: 60px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .chapters :global(i) {
+    display: block;
+    height: 8px;
+    margin-bottom: 6px;
+    background: #e4e5de;
+  }
+
+  .chapters :global(u) {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--colour-green);
+  }
+
+  .chapters :global(span) {
+    display: block;
+    height: 32px;
+    padding-right: 4px;
+    overflow: hidden;
+    color: var(--colour-ink-soft);
+  }
+
+  .chapters :global([aria-current] span) {
+    color: var(--colour-ink);
+    font-weight: 600;
+  }
+
+  @media (max-width: 1000px) {
+    main {
+      grid-template-rows: minmax(0, 1.5fr) minmax(190px, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    section {
+      border-top: var(--line);
+      border-left: 0;
+    }
+
+    .chapter-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 8px 16px;
+    }
+
+    h2 {
+      font-size: 20px;
+    }
+
+    .chapters :global(button) {
+      padding-top: 26px;
+    }
+
+    .chapters :global(span) {
+      display: none;
+    }
+  }
+</style>

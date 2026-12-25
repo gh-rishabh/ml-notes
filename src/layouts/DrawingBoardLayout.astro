@@ -1,0 +1,51 @@
+---
+/** A page that is only a drawing board. Small screens get a message, because the drawing is wide. */
+import BiggerScreenMessage from '@/components/drawing-board/BiggerScreenMessage.astro';
+import DrawingBoard from '@/components/drawing-board/DrawingBoard.astro';
+import PageHead from '@/components/PageHead.astro';
+import type { DrawingBoardInfo } from '@/lib/drawing-boards';
+import '@/styles/global.css';
+
+interface Props {
+  board: DrawingBoardInfo;
+}
+
+const { board } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <PageHead title={board.heading} description={board.summary} />
+  <body>
+    <div class="wide-screen">
+      <DrawingBoard board={board} />
+    </div>
+    <div class="small-screen">
+      <BiggerScreenMessage />
+    </div>
+  </body>
+</html>
+
+<style>
+  html,
+  body,
+  .wide-screen {
+    height: 100%;
+  }
+
+  .small-screen {
+    display: none;
+    min-height: 100%;
+  }
+
+  /* A tablet held sideways is wide enough. A narrow laptop window is too, down to 640px. */
+  @media (max-width: 639px), (pointer: coarse) and (max-width: 999px) {
+    .wide-screen {
+      display: none;
+    }
+
+    .small-screen {
+      display: flex;
+    }
+  }
+</style>

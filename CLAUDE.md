@@ -41,6 +41,20 @@ Give every part at least one picture, graph or slider. For a new one:
 - Tell classes apart by shape too, not only by colour.
 - Put maths in `src/lib/` as small functions, with a test in `tests/`.
 
+## Add a system design board
+
+A board is a lesson that a pencil draws step by step. It is for wide screens, and phones see a message.
+
+1. Add the topic under `system-design` in `topic-tree.json` with `"isBoard": true`.
+2. Write the lesson at `src/drawing-boards/<topic-id>.ts`. Copy the shape of an existing one. The tools are in
+   `src/lib/drawing-board/board-canvas.ts`, and the board is 1240 wide and 740 high.
+3. Tell it as a thought process: a problem, the simplest try, how it fails, a question for the reader, then the fix.
+   Draw first, then explain with `say`. Keep the wrong turns that teach something.
+4. Add its details to `src/data/drawing-boards.json`, and credit a video or article that gave the idea.
+   Use your own words and drawings.
+5. Save a picture of the finished board at `public/board-pictures/<topic-id>.webp`, 1000x598.
+6. Watch it to the end at 1280px. No text may touch a line, a box edge or other text.
+
 ## Code
 
 - One job per file. Folders and files in kebab-case, components in PascalCase, and full words in names.

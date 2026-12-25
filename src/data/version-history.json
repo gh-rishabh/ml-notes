@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "website",
+    "version": 6,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "System design drawing boards",
+    "request": "system design will be vissible on desktop if user try to see show them msg like comes from desktop and i want veri interactive animation, some thing like we draw then we explain",
+    "removed": ["The big empty space under short topic lists on phones."],
+    "added": [
+      "A new subject, System design, in the home page boxes, the topic tree and the menus.",
+      "Three drawing boards: company document search, AI support agent, and self-improving agent. A pencil draws one part, explains it, and stops to ask you questions.",
+      "A row of board pictures on the home page.",
+      "A message on phones that asks you to open the boards on a laptop, with a button to copy the link."
+    ]
+  },
+  {
     "topicId": "decision-trees",
     "version": 1,
     "date": "2026-12-24",

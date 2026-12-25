@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { subjects } from '@/lib/topic-tree';
 import { sitePath } from '@/lib/site-path';
 
 export interface NotePart {
@@ -45,6 +46,11 @@ export async function getFirstPartUrls(): Promise<Map<string, string>> {
   const urls = new Map<string, string>();
   for (const part of await getAllNoteParts()) {
     if (!urls.has(part.topicId)) urls.set(part.topicId, part.url);
+  }
+  for (const subject of subjects) {
+    for (const topic of subject.topics) {
+      if (topic.isBoard) urls.set(topic.id, sitePath(`${subject.id}/${topic.id}/`));
+    }
   }
   return urls;
 }

@@ -13,7 +13,10 @@ import { featuredTopic, subjects } from '@/lib/topic-tree';
     >
       <PixelSprite name={subject.sprite} class="subject-sprite" />
       <span class="name">{subject.name}</span>
-      <span class="count">{subject.topics.length} topics</span>
+      <span class="count">
+        {subject.topics.length}{' '}
+        {subject.topics.every((topic) => topic.isBoard) ? 'drawing boards' : 'topics'}
+      </span>
     </button>
   ))}
 </div>
@@ -21,7 +24,7 @@ import { featuredTopic, subjects } from '@/lib/topic-tree';
 <style>
   .subject-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   button {
@@ -60,6 +63,10 @@ import { featuredTopic, subjects } from '@/lib/topic-tree';
   @media (max-width: 900px) {
     .subject-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    button:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
 </style>

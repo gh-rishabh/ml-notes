@@ -34,11 +34,13 @@ const branches = subjects.map((subject, index) => {
     topics: subject.topics.map((topic) => ({
       ...topic,
       url: firstPartUrls.get(topic.id),
-      status: firstPartUrls.has(topic.id)
-        ? 'Ready to read'
-        : topic.isNext
-          ? 'Next lecture'
-          : 'Coming later',
+      status: topic.isBoard
+        ? 'Watch it drawn'
+        : firstPartUrls.has(topic.id)
+          ? 'Ready to read'
+          : topic.isNext
+            ? 'Next lecture'
+            : 'Coming later',
     })),
   };
 });
@@ -265,6 +267,11 @@ const branches = subjects.map((subject, index) => {
     .tree,
     .branch {
       display: block;
+    }
+
+    /* The laptop height would leave an empty space under a short list. */
+    .tree {
+      min-height: 0;
     }
 
     /* On a phone, the boxes in SubjectGrid choose the subject. */

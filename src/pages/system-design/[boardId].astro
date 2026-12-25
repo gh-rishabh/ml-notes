@@ -1,0 +1,16 @@
+---
+/** Makes one page for each board in src/data/drawing-boards.json. */
+import type { GetStaticPaths } from 'astro';
+import DrawingBoardLayout from '@/layouts/DrawingBoardLayout.astro';
+import { drawingBoards } from '@/lib/drawing-boards';
+
+export const getStaticPaths = (() =>
+  drawingBoards.map((board) => ({
+    params: { boardId: board.id },
+    props: { board },
+  }))) satisfies GetStaticPaths;
+
+const { board } = Astro.props;
+---
+
+<DrawingBoardLayout board={board} />

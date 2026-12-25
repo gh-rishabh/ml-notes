@@ -5,6 +5,8 @@ export interface Topic {
   id: string;
   name: string;
   isNext?: boolean;
+  /** A drawing board at /system-design/<topic-id>/ instead of a written note. */
+  isBoard?: boolean;
 }
 
 export interface Subject {

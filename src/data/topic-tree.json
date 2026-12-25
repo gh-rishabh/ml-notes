@@ -137,6 +137,28 @@
           "name": "Calculus"
         }
       ]
+    },
+    {
+      "id": "system-design",
+      "name": "System design",
+      "sprite": "connectedBlocks",
+      "topics": [
+        {
+          "id": "document-search-rag",
+          "name": "Company document search",
+          "isBoard": true
+        },
+        {
+          "id": "ai-support-agent",
+          "name": "AI support agent",
+          "isBoard": true
+        },
+        {
+          "id": "self-improving-agent",
+          "name": "Self-improving agent",
+          "isBoard": true
+        }
+      ]
     }
   ]
 }
