@@ -108,7 +108,7 @@ export const drawLesson: DrawLesson = (tools) => {
   ]);
   questionBubble('q1', 'Write the notes for\ntoday’s meeting.');
   send([PERSON, [475, 250], ...WAY_BACK]);
-  answerBubble('n1', '“Someone will send the\nprice list soon.”');
+  answerBubble('n1', '“Someone will send\nthe price list soon.”');
   cross('n1', 738, 74);
   say('Who will send it? When? The notes are useless, so Riya fixes them by hand.', 'It fails');
   say(

@@ -1,6 +1,19 @@
 [
   {
     "topicId": "website",
+    "version": 8,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "Jump to any step of a drawing board",
+    "request": "like when we directly jump to another step that that it shows blank page",
+    "removed": ["The blank page after a jump to another step."],
+    "added": [
+      "Each step now opens with everything that was drawn before it, in the right place.",
+      "A short line in the text side while the pencil draws the first part of a step."
+    ]
+  },
+  {
+    "topicId": "website",
     "version": 7,
     "date": "2026-12-25",
     "author": "Claude",

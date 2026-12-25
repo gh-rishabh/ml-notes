@@ -9,6 +9,7 @@ import {
   type Chapter,
   type DrawLesson,
 } from './board-canvas';
+import { getJumpOrder } from './jump-order';
 
 const PLAY_ICON = 'M2 1h2v8h-2z M4 2h2v6h-2z M6 3h1v4h-1z M7 4h1v2h-1z';
 const PAUSE_ICON = 'M2 1h2v8h-2z M6 1h2v8h-2z';
@@ -95,10 +96,12 @@ export function startBoardPlayer(root: HTMLElement, drawLesson: DrawLesson) {
   /** Draws the board. With no start time, every action is drawn again, for a jump. */
   function paint(to: number, from?: number) {
     view.pencilTip = null;
-    for (const action of actions) {
-      const isTouched =
-        from === undefined || (action.start <= to && action.start + action.seconds >= from);
-      if (isTouched) action.draw(clamp((to - action.start) / action.seconds, 0, 1));
+    const isJump = from === undefined;
+    const actionsToDraw = isJump
+      ? getJumpOrder(actions, to)
+      : actions.filter((action) => action.start <= to && action.start + action.seconds >= from);
+    for (const action of actionsToDraw) {
+      action.draw(clamp((to - action.start) / action.seconds, 0, 1));
     }
     fitCamera();
     const tip = view.pencilTip as [number, number] | null;
@@ -149,6 +152,11 @@ export function startBoardPlayer(root: HTMLElement, drawLesson: DrawLesson) {
         action.quiz ? createQuizCard(action) : createNote(action, i === notes.length - 1),
       ),
     );
+    if (notes.length === 0) {
+      explanation.append(
+        createElementWithText('p', 'Watch the pencil. The explanation comes next.'),
+      );
+    }
     explanation.scrollTop = explanation.scrollHeight;
   }
 
