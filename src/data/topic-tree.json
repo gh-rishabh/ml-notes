@@ -120,21 +120,33 @@
       ]
     },
     {
-      "id": "maths-for-ai",
-      "name": "Maths for AI",
-      "sprite": "mathsSigns",
+      "id": "rust",
+      "name": "Rust",
+      "sprite": "gear",
       "topics": [
         {
-          "id": "linear-algebra",
-          "name": "Linear algebra"
+          "id": "rust-basics",
+          "name": "Rust basics"
         },
         {
-          "id": "probability",
-          "name": "Probability"
+          "id": "ownership",
+          "name": "Ownership"
         },
         {
-          "id": "calculus",
-          "name": "Calculus"
+          "id": "borrowing",
+          "name": "Borrowing"
+        },
+        {
+          "id": "structs-and-enums",
+          "name": "Structs and enums"
+        },
+        {
+          "id": "error-handling",
+          "name": "Error handling"
+        },
+        {
+          "id": "traits-and-generics",
+          "name": "Traits and generics"
         }
       ]
     },

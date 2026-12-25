@@ -1,6 +1,20 @@
 [
   {
     "topicId": "website",
+    "version": 9,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "Rust instead of Maths for AI",
+    "request": "Instead of Maths for AI add there Rust",
+    "removed": [
+      "The subject Maths for AI, with its three empty topics: linear algebra, probability and calculus."
+    ],
+    "added": [
+      "A new subject, Rust, with six topics for later: Rust basics, ownership, borrowing, structs and enums, error handling, and traits and generics."
+    ]
+  },
+  {
+    "topicId": "website",
     "version": 8,
     "date": "2026-12-25",
     "author": "Claude",
