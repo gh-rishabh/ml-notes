@@ -33,7 +33,9 @@ import MistakeDistanceDiagram from './diagrams/MistakeDistanceDiagram.astro';
 import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
 import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro';
 import OlsAreasDiagram from './diagrams/OlsAreasDiagram.astro';
+import OneAlgorithmManyModelsDiagram from './diagrams/OneAlgorithmManyModelsDiagram.astro';
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
+import ParallelTrainingDiagram from './diagrams/ParallelTrainingDiagram.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
 import PlayTreeDiagram from './diagrams/PlayTreeDiagram.astro';
@@ -41,6 +43,7 @@ import PolynomialFitDiagram from './diagrams/PolynomialFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import RocCurveDiagram from './diagrams/RocCurveDiagram.astro';
+import SequentialTrainingDiagram from './diagrams/SequentialTrainingDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import StratifiedFoldsDiagram from './diagrams/StratifiedFoldsDiagram.astro';
@@ -51,6 +54,7 @@ import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
+import BaggingBoostingExplorer from './interactive/BaggingBoostingExplorer.astro';
 import BallTreeExplorer from './interactive/BallTreeExplorer.astro';
 import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
 import BestQuestionExplorer from './interactive/BestQuestionExplorer.astro';
@@ -105,6 +109,7 @@ export const noteComponents = {
   AucPairsDiagram,
   BackpropNetworkDiagram,
   BackpropTrainingExplorer,
+  BaggingBoostingExplorer,
   BallTreeExplorer,
   BarComparison,
   BestFitLineDiagram,
@@ -158,8 +163,10 @@ export const noteComponents = {
   NumberTiles,
   OlsAreasDiagram,
   OlsFitExplorer,
+  OneAlgorithmManyModelsDiagram,
   OutlierLineExplorer,
   OutlierPullDiagram,
+  ParallelTrainingDiagram,
   PassProbabilityExplorer,
   PenaltyCurveExplorer,
   PerceptronCombiner,
@@ -177,6 +184,7 @@ export const noteComponents = {
   RocCurveDiagram,
   RocThresholdExplorer,
   SalarySplitExplorer,
+  SequentialTrainingDiagram,
   SideBySide,
   SlopeDirectionDiagram,
   SoftMarginExplorer,

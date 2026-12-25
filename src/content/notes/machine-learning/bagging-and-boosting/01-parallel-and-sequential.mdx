@@ -1,0 +1,59 @@
+---
+title: What are bagging and boosting?
+shortTitle: Parallel and sequential
+intro: Two ways to turn many models into one better model. One trains them in parallel, the other in sequence.
+---
+
+One model can make a mistake. Many models together usually make fewer. Joining many models into one is called **ensemble learning**.
+
+There are two main ways to do it:
+
+- **Bagging** trains the models **in parallel**: all at the same time
+- **Boosting** trains the models **in sequence**: one after another
+
+## Bagging: in parallel
+
+Think of a quiz show. You ask the **audience**, and everybody votes. One person can be wrong, but the crowd is usually right.
+
+<ParallelTrainingDiagram />
+
+1. Give each model its own **random rows**. A row can repeat.
+2. Train all the models **in parallel**. They never see each other.
+3. Join the answers. **Average** the numbers, or take a **vote** for classes.
+
+In this made-up example, three trees guess a student's marks:
+
+<Formula>(72 + 68 + 58) / 3 = 66</Formula>
+
+**What it fixes:** overfitting, also called **high variance**. Each deep tree learns some noise, but each one learns different noise. The average cancels much of it.
+
+The famous one is **random forest**.
+
+## Boosting: in sequence
+
+Think of **one student** who takes a test, checks the mistakes, studies only those, and tries again.
+
+<SequentialTrainingDiagram />
+
+1. Train a **small, weak** model.
+2. Look at its **mistakes**.
+3. Train the next model to **fix those mistakes**.
+4. Repeat, then **add** all the models together.
+
+In this made-up example, the real marks are **70**:
+
+| Model | Adds | Total | Still short |
+| --- | --- | --- | --- |
+| 1 | 50 | 50 | 20 |
+| 2 | +12 | 62 | 8 |
+| 3 | +5 | 67 | 3 |
+
+Model 2 cannot start until model 1 is finished, because it needs the mistakes of model 1. That is why boosting is **sequential**.
+
+**What it fixes:** underfitting, also called **high bias**. Each small model is too simple alone, but together they learn the pattern.
+
+The famous ones are **AdaBoost**, **Gradient Boosting** and **XGBoost**.
+
+<Callout title="Remember this">
+  Bagging is **many people voting**. Boosting is **one student learning from mistakes**.
+</Callout>

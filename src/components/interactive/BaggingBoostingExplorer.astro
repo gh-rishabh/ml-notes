@@ -1,0 +1,245 @@
+---
+/** Bagging or boosting on the same points. More bagged trees stay safe, too many boosting rounds overfit. */
+import DataPoint from '@/components/diagrams/DataPoint.astro';
+import { WAVE_TEST, WAVE_TRAINING } from '@/lib/ensembles';
+import RangeSlider from './RangeSlider.astro';
+
+// The script below uses the same scale.
+const toX = (x: number) => 24 + x * 44.5;
+const toY = (y: number) => 262 - y * 25;
+---
+
+<bagging-boosting-explorer>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Train the models</legend>
+      <label>
+        <input type="radio" name="method" value="bagging" checked /> <span>In parallel</span>
+      </label>
+      <label>
+        <input type="radio" name="method" value="boosting" /> <span>In sequence</span>
+      </label>
+    </fieldset>
+    <svg
+      viewBox="0 0 480 310"
+      role="img"
+      aria-label="Training points as squares, test points as crosses, and the prediction of the whole team as a line. More bagged trees make the line calmer. More boosting rounds make it follow the points more closely."
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d="M24 10 V262 H472"></path>
+      {WAVE_TEST.map(({ x, y }) => (
+        <DataPoint x={toX(x)} y={toY(y)} classNumber={0} size={11} />
+      ))}
+      <path class="steps"></path>
+      {WAVE_TRAINING.map(({ x, y }) => (
+        <DataPoint x={toX(x)} y={toY(y)} classNumber={1} size={13} />
+      ))}
+      <DataPoint x={34} y={291} classNumber={1} size={13} />
+      <text x="50" y="299" fill="var(--colour-yes-text)">
+        training point
+      </text>
+      <DataPoint x={274} y={291} classNumber={0} size={12} />
+      <text x="290" y="299" fill="var(--colour-no-text)">
+        test point
+      </text>
+    </svg>
+    <dl>
+      <dt>Method</dt>
+      <dd data-value="method">Bagging</dd>
+      <dt>Training error</dt>
+      <dd data-value="training">1.2</dd>
+      <dt>Test error</dt>
+      <dd data-value="test">1.7</dd>
+    </dl>
+    <div class="sliders">
+      <RangeSlider id="model-count" name="Number of models" min={0} max={7} value={0} />
+    </div>
+    <p class="result" data-state="weak" aria-live="polite">
+      One deep tree: it overfits
+    </p>
+  </form>
+</bagging-boosting-explorer>
+
+<script>
+  import {
+    BAGGING_SEED,
+    BOOSTING_RATE,
+    predictWithBagging,
+    predictWithBoosting,
+    trainBagging,
+    trainBoosting,
+    WAVE_TEST,
+    WAVE_TRAINING,
+  } from '@/lib/ensembles';
+  import { formatNumber } from '@/lib/format';
+  import { rootMeanSquaredError } from '@/lib/regression-metrics';
+
+  const toX = (x: number) => 24 + x * 44.5;
+  const toY = (y: number) => 262 - y * 25;
+  const ACROSS = Array.from({ length: 501 }, (_, index) => index / 50);
+  const COUNTS = [1, 5, 10, 25, 50, 100, 200, 400];
+
+  function describe(method: string, count: number): { state: string; text: string } {
+    if (method === 'bagging') {
+      if (count === 1) return { state: 'weak', text: 'One deep tree: it overfits' };
+      return { state: 'good', text: 'The trees average out the noise' };
+    }
+    if (count <= 10) return { state: 'weak', text: 'Too few models: it underfits' };
+    if (count <= 100) return { state: 'good', text: 'Good: most mistakes are fixed' };
+    return { state: 'weak', text: 'Too many models: it overfits' };
+  }
+
+  class BaggingBoostingExplorer extends HTMLElement {
+    // Trained once at the largest size. A smaller team is just the first few models.
+    private trees = trainBagging(WAVE_TRAINING, 400, BAGGING_SEED);
+    private boosted = trainBoosting(WAVE_TRAINING, 400, BOOSTING_RATE);
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private show(name: string, text: string) {
+      this.querySelector(`[data-value="${name}"]`)!.textContent = text;
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#model-count')!;
+      const count = COUNTS[Number(slider.value)]!;
+      const method = this.querySelector<HTMLInputElement>('input:checked')!.value;
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = String(count);
+      slider.setAttribute('aria-valuetext', `${count} models`);
+
+      const trees = this.trees.slice(0, count);
+      const boosted = { ...this.boosted, stumps: this.boosted.stumps.slice(0, count) };
+      const predict = (x: number) =>
+        method === 'bagging' ? predictWithBagging(trees, x) : predictWithBoosting(boosted, x);
+
+      this.querySelector('.steps')!.setAttribute(
+        'd',
+        `M${ACROSS.map((x) => `${toX(x).toFixed(1)} ${toY(predict(x)).toFixed(1)}`).join(' L')}`,
+      );
+      const errorOn = (points: typeof WAVE_TEST) =>
+        formatNumber(rootMeanSquaredError(points.map(({ x, y }) => y - predict(x))), 1);
+      this.show('method', method === 'bagging' ? 'Bagging' : 'Boosting');
+      this.show('training', errorOn(WAVE_TRAINING));
+      this.show('test', errorOn(WAVE_TEST));
+
+      const { state, text } = describe(method, count);
+      const result = this.querySelector<HTMLElement>('.result')!;
+      result.dataset.state = state;
+      result.textContent = text;
+    }
+  }
+
+  customElements.define('bagging-boosting-explorer', BaggingBoostingExplorer);
+</script>
+
+<style>
+  bagging-boosting-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 0;
+    padding: 16px 20px 4px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    grid-column: 1 / 3;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  fieldset label {
+    position: relative;
+    display: grid;
+    cursor: pointer;
+  }
+
+  fieldset input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  fieldset span {
+    display: grid;
+    min-height: 48px;
+    place-items: center;
+    border: 1px solid var(--colour-ink);
+    font-weight: 600;
+  }
+
+  input:checked + span {
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--colour-blue);
+    outline-offset: 2px;
+  }
+
+  .steps {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 16px 20px;
+    border-top: var(--line);
+    line-height: 1.4;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .result[data-state='weak'] {
+    background: var(--colour-pink-pale);
+  }
+</style>

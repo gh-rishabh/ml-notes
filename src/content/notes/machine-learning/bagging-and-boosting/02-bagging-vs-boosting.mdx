@@ -1,0 +1,70 @@
+---
+title: Bagging vs boosting
+shortTitle: Bagging vs boosting
+intro: See the differences side by side, then add more models and watch what happens.
+---
+
+## The differences
+
+<SideBySide
+  left="Bagging"
+  right="Boosting"
+  rows={[
+    { name: 'Training', left: 'In parallel, all at the same time', right: 'In sequence, one after another' },
+    { name: 'Each model', left: 'Strong, such as a deep tree', right: 'Weak, such as a very small tree' },
+    { name: 'Learns from', left: 'Its own random rows', right: 'The mistakes of the models before it' },
+    { name: 'Mainly fixes', left: 'Overfitting (high variance)', right: 'Underfitting (high bias)' },
+    { name: 'Joins the answers with', left: 'An equal vote or an average', right: 'A weighted vote or a sum' },
+    { name: 'Too many models', left: 'Rarely overfits', right: 'Can overfit' },
+    { name: 'Noisy data', left: 'Handles it well', right: 'More sensitive, it chases the noise' },
+  ]}
+/>
+
+## Add more models
+
+These are **sample** points around a wave. Pick a way to train, then add models.
+
+<BaggingBoostingExplorer />
+
+| Models | Bagging test error | Boosting test error |
+| --- | --- | --- |
+| 1 | 1.7 | 1.9 |
+| 50 | 1.1 | **1.0** |
+| 400 | 1.1 | 1.3 |
+
+- **Bagging** gets better, then stays flat. More trees only take more time.
+- **Boosting** gets better, then **worse**. After 400 models the training error is only 0.3, because it has learned the noise.
+
+So with boosting, stop at the right number of models. **Cross-validation** finds it.
+
+## Equal vote or weighted vote
+
+In **bagging**, every model has **one equal vote**.
+
+In **AdaBoost**, a type of boosting, a better model gets a **bigger vote**. Here three models answer "Will the student pass?":
+
+| Model | Answer | Vote size |
+| --- | --- | --- |
+| 1 | Yes | 0.9 |
+| 2 | No | 0.4 |
+| 3 | No | 0.3 |
+
+- **Equal vote:** 1 Yes, 2 No. The answer is **No**.
+- **Weighted vote:** Yes has 0.9, No has 0.4 + 0.3 = 0.7. The answer is **Yes**.
+
+The votes are the same, but model 1 is trusted more.
+
+## Two ways to fix mistakes
+
+- **AdaBoost** gives the **wrong rows more weight**, so the next model looks at them more
+- **Gradient Boosting** trains the next model on the **error that is left**, like the marks example
+
+## Which one should I use?
+
+- Your model **overfits**: try **bagging**
+- Your model **underfits**: try **boosting**
+- Not sure: start with a **random forest**. It works well with little tuning.
+
+<Callout title="Remember this">
+  Bagging makes a **shaky** model **steady**. Boosting makes a **weak** model **strong**.
+</Callout>

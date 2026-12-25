@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "decision-trees",
+  "featuredTopicId": "bagging-and-boosting",
   "subjects": [
     {
       "id": "machine-learning",
@@ -49,6 +49,10 @@
         {
           "id": "decision-trees",
           "name": "Decision trees"
+        },
+        {
+          "id": "bagging-and-boosting",
+          "name": "Bagging and boosting"
         },
         {
           "id": "random-forest",

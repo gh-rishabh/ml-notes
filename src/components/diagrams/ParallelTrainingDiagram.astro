@@ -1,0 +1,92 @@
+---
+/** Bagging: three trees train side by side on their own random rows, then their answers are averaged. */
+const TREES = [
+  { centre: 80, answer: 72 },
+  { centre: 240, answer: 68 },
+  { centre: 400, answer: 58 },
+];
+---
+
+<svg
+  viewBox="0 0 480 540"
+  role="img"
+  aria-label="Bagging trains in parallel. All the data goes to three separate lanes at the same time. Each lane has its own random rows and its own tree. The trees answer 72, 68 and 58, and the average is 66."
+  fill="none"
+  font-size="23"
+  font-weight="600"
+  text-anchor="middle"
+>
+  <rect class="lane-band" x="2" y="112" width="476" height="318"></rect>
+  <rect class="box" x="140" y="10" width="200" height="50"></rect>
+  <text x="240" y="43">
+    All the data
+  </text>
+  <path class="line" d="M240 60 V86 M80 86 H400"></path>
+  <text class="band-name" x="240" y="146">
+    in parallel: same time
+  </text>
+  {TREES.map(({ centre, answer }, index) => (
+    <>
+      <path class="line" d={`M${centre} 86 V108`} />
+      <path class="line" d={`M${centre} 244 V274 M${centre - 8} 266 l8 9 l8 -9`} />
+      <rect class="box rows" x={centre - 66} y="166" width="132" height="78" />
+      <text x={centre} y="198">
+        random
+      </text>
+      <text x={centre} y="227">
+        rows {index + 1}
+      </text>
+      <rect class="box tree" x={centre - 66} y="278" width="132" height="50" />
+      <text x={centre} y="311">
+        Tree {index + 1}
+      </text>
+      <path class="line" d={`M${centre} 328 V352 M${centre - 8} 344 l8 9 l8 -9`} />
+      <text class="answer" x={centre} y="396">
+        {answer}
+      </text>
+      <path class="line" d={`M${centre} 408 V452`} />
+    </>
+  ))}
+  <path class="line" d="M80 452 H400 M240 452 V474 M232 466 l8 9 l8 -9"></path>
+  <rect class="box result" x="110" y="478" width="260" height="52"></rect>
+  <text x="240" y="512">
+    Average = 66
+  </text>
+</svg>
+
+<style>
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .lane-band {
+    fill: var(--colour-mint-pale);
+  }
+
+  .band-name {
+    fill: var(--colour-yes-text);
+  }
+
+  .line {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .box {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .tree {
+    fill: var(--colour-mint);
+  }
+
+  .answer {
+    font-size: 34px;
+  }
+
+  .result {
+    fill: var(--colour-yellow);
+  }
+</style>

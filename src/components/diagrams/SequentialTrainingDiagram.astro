@@ -1,0 +1,96 @@
+---
+/** Boosting: each model waits for the mistake of the one before it, then corrects it. */
+const MODELS = [
+  { left: 10, answer: '50', mistake: 20 },
+  { left: 178, answer: '+12', mistake: 8 },
+  { left: 346, answer: '+5', mistake: 3 },
+];
+const WIDTH = 124;
+---
+
+<svg
+  viewBox="0 0 480 430"
+  role="img"
+  aria-label="Boosting trains in sequence. The real marks are 70. Model 1 says 50 and is 20 short. That mistake goes to model 2, which adds 12 and leaves 8. That goes to model 3, which adds 5 and leaves 3. The total is 50 plus 12 plus 5, which is 67."
+  fill="none"
+  font-size="23"
+  font-weight="600"
+  text-anchor="middle"
+>
+  <rect class="lane-band" x="2" y="2" width="476" height="318"></rect>
+  <text class="band-name" x="240" y="36">
+    in sequence: one after another
+  </text>
+  {MODELS.map(({ left, answer, mistake }, index) => {
+    const centre = left + WIDTH / 2;
+    const elbow = left + WIDTH + 22;
+    return (
+      <>
+        <rect class="box model" x={left} y="60" width={WIDTH} height="104" />
+        <text x={centre} y="94">
+          Model {index + 1}
+        </text>
+        <text class="answer" x={centre} y="142">
+          {answer}
+        </text>
+        <path class="line" d={`M${centre} 164 V212 M${centre - 8} 204 l8 9 l8 -9`} />
+        <rect class="box mistake" x={left} y="216" width={WIDTH} height="80" />
+        <text x={centre} y="249">
+          still
+        </text>
+        <text x={centre} y="279">
+          {mistake} short
+        </text>
+        {index < MODELS.length - 1 && (
+          <path
+            class="line"
+            d={`M${left + WIDTH} 256 H${elbow} V112 H${elbow + 18} m-8 -8 l9 8 l-9 8`}
+          />
+        )}
+      </>
+    );
+  })}
+  <path class="line" d="M240 320 V348 M232 340 l8 9 l8 -9"></path>
+  <rect class="box result" x="60" y="352" width="360" height="66"></rect>
+  <text x="240" y="393">
+    50 + 12 + 5 = 67
+  </text>
+</svg>
+
+<style>
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .lane-band {
+    fill: var(--colour-sky);
+    fill-opacity: 0.45;
+  }
+
+  .line {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .box {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .model {
+    fill: var(--colour-sky);
+  }
+
+  .mistake {
+    fill: var(--colour-pink-pale);
+  }
+
+  .answer {
+    font-size: 34px;
+  }
+
+  .result {
+    fill: var(--colour-yellow);
+  }
+</style>

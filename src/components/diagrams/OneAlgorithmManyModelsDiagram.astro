@@ -1,0 +1,67 @@
+---
+/** One algorithm trained three times gives three models, each with its own question. */
+const MODELS = [
+  { centre: 80, question: ['Study', '> 5 hours?'] },
+  { centre: 240, question: ['Attendance', '> 75%?'] },
+  { centre: 400, question: ['Sleep', '> 6 hours?'] },
+];
+---
+
+<svg
+  viewBox="0 0 480 300"
+  role="img"
+  aria-label="One algorithm, the decision tree, is trained three times. It gives three different models. Model 1 asks if study is more than 5 hours, model 2 asks if attendance is more than 75 percent, and model 3 asks if sleep is more than 6 hours."
+  fill="none"
+  font-size="23"
+  font-weight="600"
+  text-anchor="middle"
+>
+  <rect class="box algorithm" x="70" y="10" width="340" height="82"></rect>
+  <text class="small" x="240" y="42">
+    1 algorithm
+  </text>
+  <text x="240" y="75">
+    Decision tree
+  </text>
+  <path class="line" d="M240 92 V120 M80 120 H400"></path>
+  {MODELS.map(({ centre, question }, index) => (
+    <>
+      <path class="line" d={`M${centre} 120 V148 M${centre - 8} 140 l8 9 l8 -9`} />
+      <rect class="box" x={centre - 74} y="152" width="148" height="126" />
+      <text class="small" x={centre} y="186">
+        Model {index + 1}
+      </text>
+      <text x={centre} y="226">
+        {question[0]}
+      </text>
+      <text x={centre} y="258">
+        {question[1]}
+      </text>
+    </>
+  ))}
+</svg>
+
+<style>
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .small {
+    fill: var(--colour-ink-soft);
+  }
+
+  .line {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .box {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .algorithm {
+    fill: var(--colour-yellow);
+  }
+</style>

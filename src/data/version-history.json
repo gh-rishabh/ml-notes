@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "bagging-and-boosting",
+    "version": 1,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "Bagging and boosting",
+    "request": "Use this word like parallel and sequence add in website with proper digram and easy language once it is done will go to random forest",
+    "removed": [],
+    "added": [
+      "Part 1: bagging trains models in parallel and boosting trains them in sequence, with a diagram of each.",
+      "Part 2: the differences side by side, a graph where you add more models, and equal and weighted votes.",
+      "Part 3: why it is usually one algorithm trained many times, with a diagram and code."
+    ]
+  },
+  {
     "topicId": "website",
     "version": 11,
     "date": "2026-12-25",

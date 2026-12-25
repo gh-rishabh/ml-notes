@@ -1,0 +1,65 @@
+---
+title: One algorithm or many?
+shortTitle: One algorithm or many?
+intro: Do the models use different algorithms? Usually not. It is one algorithm, trained many times.
+---
+
+## One algorithm, many models
+
+An **algorithm** is the recipe. A **model** is what you get after training.
+
+Bagging and boosting usually use **one algorithm**, and most of the time it is a **decision tree**. They train it many times.
+
+<OneAlgorithmManyModelsDiagram />
+
+All three are decision trees, but each one learned a **different question**. So "many weak models" means different trained models, not different algorithms.
+
+A tree with only one question is called a **stump**.
+
+## Why are the models different?
+
+The algorithm is the same, so the **training data** must change:
+
+- **Bagging:** each model gets different **random rows**
+- **Boosting:** each model gets different **mistakes** to fix
+
+If nothing changed, every model would be the same. Then many models would be no better than one.
+
+## Why deep trees for one and stumps for the other?
+
+- **Bagging** needs **deep** trees. A deep tree learns a lot but is shaky, and the average makes it steady.
+- **Boosting** needs **small** trees. Each one fixes a little, and the sum becomes strong.
+
+Bagging stumps does not help much. A stump is too simple, and the average of many simple answers is still quite simple.
+
+## Mixing different algorithms
+
+You can also mix, for example, a decision tree, KNN and logistic regression. That has other names:
+
+- **Voting:** every model votes, and the majority wins
+- **Stacking:** one more model learns how to join the answers
+
+## In code
+
+```python
+from sklearn.ensemble import BaggingRegressor, GradientBoostingRegressor
+from sklearn.tree import DecisionTreeRegressor
+
+# Parallel: n_jobs=-1 trains on all the CPU cores at once
+bagging = BaggingRegressor(DecisionTreeRegressor(), n_estimators=50, n_jobs=-1)
+
+# Sequential: max_depth=1 makes every tree a stump
+boosting = GradientBoostingRegressor(n_estimators=50, learning_rate=0.3, max_depth=1)
+
+hours = [[1], [2], [3], [4], [5], [6]]
+marks = [35, 45, 50, 62, 70, 78]
+
+bagging.fit(hours, marks)
+boosting.fit(hours, marks)
+```
+
+`n_estimators` is the number of models. Boosting has no `n_jobs` here, because its trees must wait for each other.
+
+<Callout title="Remember this">
+  Same recipe, different training data, different models.
+</Callout>
