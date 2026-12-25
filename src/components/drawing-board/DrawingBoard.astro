@@ -39,7 +39,7 @@ const { board } = Astro.props;
       <div class="start" data-board="start">
         <strong>{board.startHeading}</strong>
         <button type="button" data-board="start-button" disabled>
-          Start drawing
+          Getting ready…
         </button>
         <span>{board.startNote}</span>
         {board.inspiredBy && (
@@ -110,10 +110,16 @@ const { board } = Astro.props;
       const [lesson] = await Promise.all([
         lessons[`/src/drawing-boards/${this.dataset.lesson}.ts`]!(),
         // The drawing measures its text, so the handwriting font must be there first.
-        document.fonts.load('500 22px "Shantell Sans Variable"').catch(() => []),
+        // On a slow connection, start with a normal font instead of waiting for ever.
+        Promise.race([
+          document.fonts.load('500 22px "Shantell Sans Variable"').catch(() => []),
+          new Promise((resolve) => setTimeout(resolve, 4000)),
+        ]),
       ]);
       startBoardPlayer(this, lesson.drawLesson);
-      this.querySelector<HTMLButtonElement>('[data-board="start-button"]')!.disabled = false;
+      const startButton = this.querySelector<HTMLButtonElement>('[data-board="start-button"]')!;
+      startButton.textContent = 'Start drawing';
+      startButton.disabled = false;
     }
   }
 

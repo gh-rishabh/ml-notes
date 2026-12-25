@@ -56,7 +56,6 @@ export function startBoardPlayer(root: HTMLElement, drawLesson: DrawLesson) {
   const clearButton = find<HTMLButtonElement>('clear');
   const speedButton = find<HTMLButtonElement>('speed');
   const explanation = find('explanation');
-  const prefersNoMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const canvas = createBoardCanvas(svg);
   drawLesson(canvas.tools);
@@ -246,14 +245,6 @@ export function startBoardPlayer(root: HTMLElement, drawLesson: DrawLesson) {
 
   function goToChapter(index: number) {
     begin();
-    if (prefersNoMotion.matches) {
-      // Show the finished drawing of the chapter, or stop at its question.
-      const quiz = actions.find((action) => action.quiz && action.chapterIndex === index);
-      const isLast = index === chapters.length - 1;
-      setPlaying(false);
-      jumpTo(quiz ? quiz.start + JUST_AFTER : isLast ? endTime : chapterEnd(index) - 0.01);
-      return;
-    }
     jumpTo(chapters[index]!.start + JUST_AFTER);
     setPlaying(true);
   }

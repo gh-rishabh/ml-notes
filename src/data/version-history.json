@@ -1,6 +1,19 @@
 [
   {
     "topicId": "website",
+    "version": 7,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "Drawing boards play on every laptop",
+    "request": "can you check something is fishy , diagram not being buid",
+    "removed": ["The still picture on laptops that have animations turned off."],
+    "added": [
+      "The pencil now draws after you press Start, even when animations are turned off on the laptop.",
+      "The drawing starts at once, and the button says when the board is getting ready."
+    ]
+  },
+  {
+    "topicId": "website",
     "version": 6,
     "date": "2026-12-25",
     "author": "Claude",

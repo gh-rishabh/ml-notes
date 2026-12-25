@@ -100,6 +100,7 @@ export function createBoardCanvas(svg: SVGSVGElement) {
     svg,
   );
   const topLayer = createSvgElement('g', {}, svg);
+  const prefersNoMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let endTime = 0;
   let clipCount = 0;
   let cameraTarget = view.camera;
@@ -500,8 +501,13 @@ export function createBoardCanvas(svg: SVGSVGElement) {
     const from = cameraTarget;
     const to: typeof from = [x, y, width];
     cameraTarget = to;
-    addAction(0.8, (progress) => {
-      const eased = progress < 0.5 ? 2 * progress ** 2 : 1 - 2 * (1 - progress) ** 2;
+    // The first view needs no slide, so the pencil starts at once.
+    const seconds = actions.length === 0 ? 0.01 : 0.8;
+    addAction(seconds, (progress) => {
+      const slide = progress < 0.5 ? 2 * progress ** 2 : 1 - 2 * (1 - progress) ** 2;
+      // The reader asked for the drawing by pressing Start, so it always plays.
+      // With animations turned off on the computer, only the sliding view becomes a cut.
+      const eased = prefersNoMotion.matches ? Math.ceil(progress) : slide;
       const between = (index: 0 | 1 | 2) => from[index] + (to[index] - from[index]) * eased;
       view.camera = [between(0), between(1), between(2)];
     });
