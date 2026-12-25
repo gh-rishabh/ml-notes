@@ -43,7 +43,7 @@ Give every part at least one picture, graph or slider. For a new one:
 
 ## Add a system design board
 
-A board is a lesson that a pencil draws step by step. It is for wide screens, and phones see a message.
+A board is a lesson that a pencil draws step by step. It is for wide screens. Phones see the finished picture, which they can zoom.
 
 1. Add the topic under `system-design` in `topic-tree.json` with `"isBoard": true`.
 2. Write the lesson at `src/drawing-boards/<topic-id>.ts`. Copy the shape of an existing one. The tools are in
@@ -52,7 +52,8 @@ A board is a lesson that a pencil draws step by step. It is for wide screens, an
    Draw first, then explain with `say`. Keep the wrong turns that teach something.
 4. Add its details to `src/data/drawing-boards.json`, and credit a video or article that gave the idea.
    Use your own words and drawings.
-5. Save a picture of the finished board at `public/board-pictures/<topic-id>.webp`, 1000x598.
+5. Save a picture of the finished board at `public/board-pictures/<topic-id>.webp`, 2000x1196. Phones show it,
+   so describe it in `pictureDescription`.
 6. Watch it to the end at 1280px. No text may touch a line, a box edge or other text.
 
 ## Code

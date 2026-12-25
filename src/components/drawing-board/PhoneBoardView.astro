@@ -1,0 +1,219 @@
+---
+/** What phones see on a board page: the finished picture, and how to watch it on a laptop. */
+import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import type { DrawingBoardInfo } from '@/lib/drawing-boards';
+import { SITE_NAME } from '@/lib/site-name';
+import { sitePath } from '@/lib/site-path';
+
+interface Props {
+  board: DrawingBoardInfo;
+}
+
+const { board } = Astro.props;
+---
+
+<phone-board-view>
+  <header>
+    <a class="logo" href={sitePath('/')}>
+      <PixelSprite name="sprout" class="logo-sprite" />
+      {SITE_NAME}
+    </a>
+    <a class="all-topics" href={sitePath('/')}>
+      All topics
+    </a>
+  </header>
+  <main>
+    <h1>{board.heading}</h1>
+    <p class="summary">{board.summary}</p>
+
+    <div class="picture" role="group" aria-label="Finished drawing">
+      <img src={board.pictureUrl} alt={board.pictureDescription} width="2000" height="1196" />
+    </div>
+    <button type="button" class="zoom" aria-pressed="false">
+      Zoom in to read
+    </button>
+
+    <section>
+      <h2>Watch it get drawn on a laptop.</h2>
+      <p>There, a pencil draws each part, explains it, and stops to ask you questions.</p>
+      <button type="button" class="copy">
+        Copy the link for my laptop
+      </button>
+      <p class="copy-result" aria-live="polite"></p>
+    </section>
+    {board.inspiredBy && (
+      <p class="credit">
+        Topic inspired by the video <a href={board.inspiredBy.url}>{board.inspiredBy.title}</a>
+      </p>
+    )}
+  </main>
+</phone-board-view>
+
+<script>
+  class PhoneBoardView extends HTMLElement {
+    private picture = this.querySelector<HTMLElement>('.picture')!;
+    private zoomButton = this.querySelector<HTMLButtonElement>('.zoom')!;
+
+    connectedCallback() {
+      this.zoomButton.addEventListener('click', () => this.toggleZoom(0, 0));
+      // A tap on the picture zooms in on the tapped part.
+      this.picture.addEventListener('click', (event) => {
+        const area = this.picture.getBoundingClientRect();
+        this.toggleZoom(
+          (event.clientX - area.left) / area.width,
+          (event.clientY - area.top) / area.height,
+        );
+      });
+      this.querySelector('.copy')!.addEventListener('click', () => void this.copyLink());
+    }
+
+    private toggleZoom(shareX: number, shareY: number) {
+      const isZoomed = this.picture.classList.toggle('zoomed');
+      this.zoomButton.textContent = isZoomed ? 'See the whole picture' : 'Zoom in to read';
+      this.zoomButton.setAttribute('aria-pressed', String(isZoomed));
+      // A box that scrolls must be reachable with the keyboard too.
+      if (isZoomed) this.picture.tabIndex = 0;
+      else this.picture.removeAttribute('tabindex');
+      const { scrollWidth, scrollHeight, clientWidth, clientHeight } = this.picture;
+      this.picture.scrollTo(
+        shareX * scrollWidth - clientWidth / 2,
+        shareY * scrollHeight - clientHeight / 2,
+      );
+    }
+
+    private async copyLink() {
+      const result = this.querySelector('.copy-result')!;
+      const address = location.origin + location.pathname;
+      try {
+        await navigator.clipboard.writeText(address);
+        result.textContent = 'Copied. Paste it in your laptop’s browser.';
+      } catch {
+        result.textContent = `Type this on your laptop: ${address.replace('https://', '')}`;
+      }
+    }
+  }
+
+  customElements.define('phone-board-view', PhoneBoardView);
+</script>
+
+<style>
+  phone-board-view {
+    display: block;
+    width: 100%;
+  }
+
+  header {
+    display: flex;
+    border-bottom: var(--line);
+  }
+
+  header a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 18px;
+    text-decoration: none;
+  }
+
+  .logo {
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .logo :global(.logo-sprite) {
+    width: 24px;
+  }
+
+  .all-topics {
+    margin-left: auto;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  main {
+    max-width: calc(var(--reading-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: 32px var(--page-gutter) 40px;
+  }
+
+  h1 {
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .summary {
+    margin: 12px 0 22px;
+    font-size: 19px;
+  }
+
+  /* The picture uses the full width of the phone. */
+  .picture {
+    margin-inline: calc(-1 * var(--page-gutter));
+    overflow: auto;
+    border-block: var(--line);
+    background: var(--colour-surface);
+    cursor: zoom-in;
+  }
+
+  .picture img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+
+  .picture.zoomed {
+    height: min(62vh, 560px);
+    cursor: zoom-out;
+  }
+
+  .picture.zoomed img {
+    width: 1000px;
+  }
+
+  button {
+    width: 100%;
+    min-height: 54px;
+    font-weight: 600;
+  }
+
+  .zoom {
+    margin-top: 14px;
+    border: 1px solid var(--colour-ink);
+    background: var(--colour-surface);
+  }
+
+  section {
+    margin-top: 32px;
+    padding: 22px 18px;
+    background: var(--colour-mint);
+  }
+
+  h2 {
+    margin-bottom: 10px;
+    font-size: 27px;
+  }
+
+  .copy {
+    margin-top: 18px;
+    border: 0;
+    background: var(--colour-ink);
+    color: var(--colour-surface);
+  }
+
+  .copy-result:not(:empty) {
+    margin-top: 12px;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .credit {
+    margin-top: 24px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

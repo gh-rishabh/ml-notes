@@ -122,7 +122,7 @@
     {
       "id": "rust",
       "name": "Rust",
-      "sprite": "gear",
+      "sprite": "crab",
       "topics": [
         {
           "id": "rust-basics",

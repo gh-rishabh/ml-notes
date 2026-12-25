@@ -1,7 +1,7 @@
 ---
-/** A page that is only a drawing board. Small screens get a message, because the drawing is wide. */
-import BiggerScreenMessage from '@/components/drawing-board/BiggerScreenMessage.astro';
+/** A page that is only a drawing board. Phones get the finished picture instead. */
 import DrawingBoard from '@/components/drawing-board/DrawingBoard.astro';
+import PhoneBoardView from '@/components/drawing-board/PhoneBoardView.astro';
 import PageHead from '@/components/PageHead.astro';
 import type { DrawingBoardInfo } from '@/lib/drawing-boards';
 import '@/styles/global.css';
@@ -21,7 +21,7 @@ const { board } = Astro.props;
       <DrawingBoard board={board} />
     </div>
     <div class="small-screen">
-      <BiggerScreenMessage />
+      <PhoneBoardView board={board} />
     </div>
   </body>
 </html>
@@ -35,7 +35,6 @@ const { board } = Astro.props;
 
   .small-screen {
     display: none;
-    min-height: 100%;
   }
 
   /* A tablet held sideways is wide enough. A narrow laptop window is too, down to 640px. */
@@ -45,7 +44,7 @@ const { board } = Astro.props;
     }
 
     .small-screen {
-      display: flex;
+      display: block;
     }
   }
 </style>

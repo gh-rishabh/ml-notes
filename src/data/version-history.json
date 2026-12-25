@@ -1,6 +1,30 @@
 [
   {
     "topicId": "website",
+    "version": 11,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "A crab for Rust",
+    "request": "for rust use rust logo they use crab right",
+    "removed": ["The pixel gear next to Rust."],
+    "added": ["A pixel crab next to Rust, drawn for this website."]
+  },
+  {
+    "topicId": "website",
+    "version": 10,
+    "date": "2026-12-25",
+    "author": "Claude",
+    "title": "System design pictures on phones",
+    "request": "also we can one thing we can show thepicture of archetecture in mobile for interactive desktop will be fine",
+    "removed": ["The phone page that only said \"This lesson needs a bigger screen\"."],
+    "added": [
+      "Phones now show the finished architecture picture of each system design board.",
+      "Tap the picture, or the button under it, to zoom in and read it.",
+      "The interactive drawing stays on laptops, with a button to copy the link."
+    ]
+  },
+  {
+    "topicId": "website",
     "version": 9,
     "date": "2026-12-25",
     "author": "Claude",

@@ -10,12 +10,14 @@ import { drawingBoards } from '@/lib/drawing-boards';
     <p class="lead">
       A pencil draws one part, then explains it. It stops to ask you before the next one.
     </p>
-    <p class="phone-only">These need a laptop or desktop.</p>
+    <p class="phone-only">
+      On a phone you see the finished picture. Open it on a laptop to watch it get drawn.
+    </p>
     <ul>
       {drawingBoards.map((board) => (
         <li>
           <a href={board.url}>
-            <img src={board.pictureUrl} alt="" width="800" height="478" />
+            <img src={board.pictureUrl} alt="" width="2000" height="1196" loading="lazy" />
             <strong>{board.name}</strong>
             <span>{board.summary}</span>
             <small>
@@ -48,7 +50,6 @@ import { drawingBoards } from '@/lib/drawing-boards';
   .phone-only {
     display: none;
     margin-top: 10px;
-    font-weight: 600;
   }
 
   ul {

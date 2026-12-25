@@ -23,7 +23,7 @@ src/
 ├── components/
 │   ├── navigation/            Header, footer, topic sidebar, phone menu, progress bar
 │   ├── home/                  Hero, subject boxes, topic tree, board pictures
-│   ├── drawing-board/         The board page: drawing, explanation, controls, phone message
+│   ├── drawing-board/         The board page: drawing, explanation, controls, phone view
 │   ├── note-blocks/           Formula, callout, term list, comparison cards, bars
 │   ├── diagrams/              Drawings that explain an idea
 │   ├── interactive/           Sliders and graphs you can change

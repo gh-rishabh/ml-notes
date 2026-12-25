@@ -6,6 +6,7 @@
     "startNote": "About 4 minutes, with 4 questions for you. Sample company and data.",
     "firstChapterTitle": "What do we need?",
     "summary": "Answer staff questions from thousands of files.",
+    "pictureDescription": "The finished system. An employee's question goes through the app, an access filter, search, the AI model and an answer check. Below, documents are cut into small pieces and saved in a search index. A change watcher keeps the index fresh.",
     "chapterCount": 7,
     "questionCount": 4
   },
@@ -16,6 +17,7 @@
     "startNote": "About 4 minutes, with 5 questions for you. Sample shop and data.",
     "firstChapterTitle": "What do we need?",
     "summary": "Help shop customers, and know when to call a person.",
+    "pictureDescription": "The finished system. A customer's question goes through login and a router to the AI agent. The agent uses tools for orders and a vector database for shop rules. Refund rules and a support person handle big refunds. Logs and evals check the quality.",
     "chapterCount": 7,
     "questionCount": 5,
     "inspiredBy": {
@@ -30,6 +32,7 @@
     "startNote": "About 5 minutes, with 6 questions for you. Riya and her meetings are made up.",
     "firstChapterTitle": "The same mistake, every day",
     "summary": "Learn from each mistake, without getting worse.",
+    "pictureDescription": "The finished system. Riya asks an AI agent for meeting notes. What she fixes is tested first. A better change is saved in memory, skills, code or the model, and the agent uses it next time. A worse change is undone.",
     "chapterCount": 7,
     "questionCount": 6,
     "inspiredBy": {
