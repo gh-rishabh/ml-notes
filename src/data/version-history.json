@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "weight-initialisation",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Weight initialisation",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why starting weights matter, what a bad start causes, and the Glorot (2010) and He (2015) papers.",
+      "Part 2: zeros and constant starting weights, with a real experiment training from all 0, all 0.1 and random weights.",
+      "Part 3: too-small and too-large random weights, with an explorer of the signal's spread through 6 layers.",
+      "Part 4: Xavier and He formulas, a graph of weight spread against fan_in, the same explorer, and the Keras settings.",
+      "Corrected: with ReLU or tanh, zero weights give zero gradients, not only symmetric ones; Keras's default is glorot_uniform with zero biases."
+    ]
+  },
+  {
     "topicId": "website",
     "version": 14,
     "date": "2026-12-26",

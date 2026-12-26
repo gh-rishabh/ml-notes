@@ -1,0 +1,94 @@
+---
+/** The spread of the starting weights against the number of inputs per neuron: more inputs, smaller weights. */
+import { heNormalStd, xavierNormalStd } from '@/lib/weight-initialisation';
+
+const LEFT = 60;
+const RIGHT = 460;
+const TOP = 20;
+const BOTTOM = 240;
+const MAX_FAN = 500;
+const toX = (fanIn: number) => LEFT + (fanIn / MAX_FAN) * (RIGHT - LEFT);
+const toY = (std: number) => BOTTOM - (std / 0.5) * (BOTTOM - TOP);
+const fans = Array.from({ length: 98 }, (_, index) => 10 + index * 5);
+const line = (std: (fanIn: number) => number) =>
+  fans
+    .map(
+      (fanIn, index) =>
+        `${index === 0 ? 'M' : 'L'}${toX(fanIn).toFixed(1)} ${toY(std(fanIn)).toFixed(1)}`,
+    )
+    .join(' ');
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 350"
+    role="img"
+    aria-label={`The spread (standard deviation) of the starting weights against the number of inputs to each neuron, from 10 to 500, for a layer with as many outputs as inputs. He starts at ${heNormalStd(10).toFixed(2)} for 10 inputs and falls to ${heNormalStd(500).toFixed(2)} for 500. Xavier is always lower by a factor of √2: ${xavierNormalStd(10, 10).toFixed(2)} down to ${xavierNormalStd(500, 500).toFixed(3)}.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="axis" d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}></path>
+    <path class="he" d={line((fanIn) => heNormalStd(fanIn))}></path>
+    <path class="xavier" d={line((fanIn) => xavierNormalStd(fanIn, fanIn))}></path>
+    <text x={LEFT - 10} y={toY(0.4) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      0.4
+    </text>
+    <text x={LEFT - 10} y={toY(0.2) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      0.2
+    </text>
+    <text x={LEFT - 10} y={BOTTOM + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={toX(250)} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      250
+    </text>
+    <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+      500
+    </text>
+    <text x={LEFT + 10} y={TOP + 14} fill="var(--colour-ink-soft)">
+      std of weights
+    </text>
+    <path class="he" d="M20 302 H60"></path>
+    <text x="70" y="310" fill="var(--colour-ink)">
+      He
+    </text>
+    <path class="xavier" d="M150 302 H190"></path>
+    <text x="200" y="310" fill="var(--colour-ink)">
+      Xavier
+    </text>
+    <text x="20" y="342" fill="var(--colour-ink-soft)">
+      x-axis: inputs per neuron (fan_in)
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .he {
+    stroke: var(--colour-blue);
+    stroke-width: 4.5;
+  }
+
+  .xavier {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 12 7;
+  }
+</style>

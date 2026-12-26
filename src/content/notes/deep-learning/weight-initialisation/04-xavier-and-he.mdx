@@ -1,0 +1,50 @@
+---
+title: Xavier and He initialisation
+shortTitle: Xavier and He
+intro: Scale the random starting weights by the number of inputs, so the spread of the signal stays about the same from layer to layer.
+---
+
+**fan_in** is the number of inputs to a neuron. **fan_out** is the number of neurons in the layer it feeds. Both formulas make the weights smaller when there are more inputs.
+
+<FanInSpreadGraph />
+
+## Xavier (Glorot): for tanh and sigmoid
+
+<Formula>Normal: std = √(2 ÷ (fan_in + fan_out))</Formula>
+<Formula>Uniform: from −limit to +limit</Formula>
+<Formula>limit = √(6 ÷ (fan_in + fan_out))</Formula>
+
+## He: for ReLU and its variants
+
+<Formula>Normal: std = √(2 ÷ fan_in)</Formula>
+<Formula>Uniform: limit = √(6 ÷ fan_in)</Formula>
+
+- ReLU sets about **half** of its outputs to 0, which halves the signal's strength. The **2** puts that half back
+- The uniform versions have the same spread as the normal ones, because a uniform range from −a to +a has a variance of a² ÷ 3
+- A simpler version, **LeCun**, uses std = √(1 ÷ fan_in). SELU needs this one
+
+## See them work
+
+<SignalSpreadExplorer initialScheme="he" initialActivation="relu" idPrefix="spread-good" />
+
+- **He + ReLU:** the spread stays about **0.8** through all 6 layers
+- **Xavier + tanh:** it stays healthy, falling gently from 0.63 to 0.30, with almost nothing saturated
+- **Xavier + ReLU:** it shrinks from 0.59 to 0.11, because Xavier does not allow for the half that ReLU drops. That is why ReLU needs He
+
+## In Keras
+
+```python
+Dense(64, activation='relu',
+      kernel_initializer='he_normal')
+Dense(64, activation='tanh',
+      kernel_initializer='glorot_normal')
+```
+
+- The default is **`glorot_uniform`** for weights and **`zeros`** for biases
+- Other names: `he_uniform`, `glorot_uniform`, `lecun_normal`
+- Keras's normal versions use a **truncated** normal: values more than 2 standard deviations from 0 are drawn again, so no weight starts extreme
+
+<Callout>
+  Use **Xavier** for tanh and sigmoid, and **He** for ReLU, Leaky ReLU and similar. PyTorch also multiplies Xavier by a gain of 5/3 for
+  tanh, to stop the gentle shrinking seen above.
+</Callout>

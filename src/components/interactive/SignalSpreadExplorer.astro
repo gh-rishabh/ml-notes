@@ -1,0 +1,265 @@
+---
+/**
+ * The spread of the signal after each of 6 layers, for four starting-weight schemes and two
+ * activations. Worked out when the site is built; the page only switches between results.
+ */
+import {
+  signalSpread,
+  type SignalActivation,
+  type StartingScheme,
+} from '@/lib/weight-initialisation';
+
+interface Props {
+  initialScheme: StartingScheme;
+  initialActivation: SignalActivation;
+  idPrefix: string;
+}
+
+const { initialScheme, initialActivation, idPrefix } = Astro.props;
+const SCHEMES: [StartingScheme, string][] = [
+  ['small', 'Small (× 0.01)'],
+  ['large', 'Large (× 1)'],
+  ['xavier', 'Xavier'],
+  ['he', 'He'],
+];
+const ACTIVATIONS: [SignalActivation, string][] = [
+  ['tanh', 'tanh'],
+  ['relu', 'ReLU'],
+];
+const results = Object.fromEntries(
+  SCHEMES.flatMap(([scheme]) =>
+    ACTIVATIONS.map(([activation]) => [
+      `${scheme}-${activation}`,
+      signalSpread(scheme, activation),
+    ]),
+  ),
+);
+---
+
+<signal-spread-explorer data-results={JSON.stringify(results)} data-prefix={idPrefix}>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Starting weights</legend>
+      {SCHEMES.map(([scheme, label]) => (
+        <label class="choice">
+          <input
+            type="radio"
+            name={`${idPrefix}-scheme`}
+            value={scheme}
+            checked={scheme === initialScheme}
+          />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+    <fieldset class="second">
+      <legend>Activation</legend>
+      {ACTIVATIONS.map(([activation, label]) => (
+        <label class="choice">
+          <input
+            type="radio"
+            name={`${idPrefix}-activation`}
+            value={activation}
+            checked={activation === initialActivation}
+          />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+    <svg
+      viewBox="0 0 480 330"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <rect x="70" y="0" width="400" height="0" data-band fill="var(--colour-mint-pale)"></rect>
+      <path class="grid" data-grid></path>
+      <g data-labels></g>
+      <g data-bars></g>
+      <text x="70" y="318" fill="var(--colour-ink-soft)">
+        spread after each layer, log scale
+      </text>
+    </svg>
+    <p class="result" aria-live="polite"></p>
+    <p class="note">200 random inputs through 6 layers of 100 neurons, before any training.</p>
+  </form>
+</signal-spread-explorer>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const TOP = 20;
+  const BOTTOM = 260;
+  const LOW = -8;
+  const HIGH = 6;
+  const toY = (value: number) =>
+    BOTTOM - ((Math.log10(Math.max(1e-8, value)) - LOW) / (HIGH - LOW)) * (BOTTOM - TOP);
+  const healthy = (value: number) => value > 0.2 && value < 3;
+  const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  // Writes a power of ten as 10⁻⁷, which reads better than 1e-7.
+  const powerOfTen = (value: number) => {
+    const power = Math.round(Math.log10(value));
+    return `10${power < 0 ? '⁻' : ''}${[...String(Math.abs(power))].map((digit) => SUPERSCRIPT[Number(digit)]).join('')}`;
+  };
+
+  class SignalSpreadExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      const band = this.querySelector('[data-band]')!;
+      band.setAttribute('y', String(toY(3)));
+      band.setAttribute('height', String(toY(0.2) - toY(3)));
+      this.querySelector('[data-grid]')!.setAttribute(
+        'd',
+        [1e-8, 1e-4, 1, 1e4].map((value) => `M70 ${toY(value)} H470`).join(' '),
+      );
+      this.querySelector('[data-labels]')!.replaceChildren(
+        ...[
+          [1e-8, '10⁻⁸'],
+          [1e-4, '10⁻⁴'],
+          [1, '1'],
+          [1e4, '10⁴'],
+        ].map(([value, label]) => {
+          const text = document.createElementNS(NS, 'text');
+          text.setAttribute('x', '60');
+          text.setAttribute('y', String(toY(value as number) + 8));
+          text.setAttribute('text-anchor', 'end');
+          text.setAttribute('fill', 'var(--colour-ink-soft)');
+          text.textContent = label as string;
+          return text;
+        }),
+      );
+      this.update();
+    }
+
+    private update() {
+      const prefix = this.dataset.prefix!;
+      const scheme = this.querySelector<HTMLInputElement>(
+        `input[name="${prefix}-scheme"]:checked`,
+      )!.value;
+      const activation = this.querySelector<HTMLInputElement>(
+        `input[name="${prefix}-activation"]:checked`,
+      )!.value;
+      const results = JSON.parse(this.dataset.results!) as Record<
+        string,
+        { spreads: number[]; saturated: number[] }
+      >;
+      const { spreads, saturated } = results[`${scheme}-${activation}`]!;
+      this.querySelector('[data-bars]')!.replaceChildren(
+        ...spreads.flatMap((spread, layer) => {
+          const x = 90 + layer * 64;
+          const bar = document.createElementNS(NS, 'rect');
+          bar.setAttribute('x', String(x));
+          bar.setAttribute('y', String(toY(spread)));
+          bar.setAttribute('width', '40');
+          bar.setAttribute('height', String(BOTTOM - toY(spread)));
+          const ok = healthy(spread) && (activation !== 'tanh' || saturated[layer]! < 0.3);
+          bar.setAttribute('fill', ok ? 'var(--colour-green)' : 'var(--colour-pink-deep)');
+          // A hatched pattern marks unhealthy bars, so they differ by more than colour.
+          if (!ok) bar.setAttribute('stroke-dasharray', '6 4');
+          bar.setAttribute('stroke', 'var(--colour-ink)');
+          bar.setAttribute('stroke-width', '2.5');
+          const label = document.createElementNS(NS, 'text');
+          label.setAttribute('x', String(x + 20));
+          label.setAttribute('y', String(BOTTOM + 28));
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('fill', 'var(--colour-ink)');
+          label.textContent = `L${layer + 1}`;
+          return [bar, label];
+        }),
+      );
+      const first = spreads[0]!;
+      const last = spreads.at(-1)!;
+      let message: string;
+      if (last < 1e-2) {
+        message = `The signal shrinks to about ${powerOfTen(last)} by layer 6, and the gradients shrink with it: vanishing gradients.`;
+      } else if (last > 50) {
+        message = `The signal grows to about ${powerOfTen(last)} by layer 6, and the gradients blow up too: exploding gradients.`;
+      } else if (activation === 'tanh' && saturated.at(-1)! > 0.3) {
+        message = `${Math.round(saturated.at(-1)! * 100)}% of tanh outputs are stuck near ±1, where the slope is almost 0: saturation, so learning is slow.`;
+      } else if (last / first < 0.3) {
+        message = `The spread shrinks layer by layer, ${first.toFixed(2)} to ${last.toFixed(2)}. ReLU switches off about half its inputs, and Xavier does not allow for that.`;
+      } else {
+        message = `The spread stays in a healthy range, ${first.toFixed(2)} to ${last.toFixed(2)}, so the signal and gradients flow through.`;
+      }
+      this.querySelector('.result')!.textContent = message;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Spread of the signal after each of 6 layers: ${spreads.map((spread) => spread.toPrecision(2)).join(', ')}. ${message}`,
+      );
+    }
+  }
+
+  customElements.define('signal-spread-explorer', SignalSpreadExplorer);
+</script>
+
+<style>
+  signal-spread-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  fieldset.second {
+    border-top: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+    border-top: var(--line);
+  }
+
+  .grid {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .note {
+    padding: 10px 20px 14px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

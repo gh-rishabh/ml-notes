@@ -1,0 +1,30 @@
+---
+title: Why starting weights matter
+shortTitle: Why it matters
+intro: Before training starts, every weight and bias needs a first value. That choice decides whether the network learns fast, slowly, or not at all.
+---
+
+Weight initialisation means **choosing the first values of the weights and biases**, before the first step of training.
+
+<TrainingLoopDiagram />
+
+It is step one of the loop above. Every later step starts from where this one leaves the network.
+
+## What a bad start causes
+
+<TermList>
+  <Term name="Vanishing gradients">The signal and the gradients shrink layer by layer, so the early layers barely learn.</Term>
+  <Term name="Exploding gradients">They grow layer by layer instead, so the updates are huge and training breaks.</Term>
+  <Term name="Slow convergence">Training works, but takes far more steps than it should.</Term>
+</TermList>
+
+## A short history
+
+- Around 2010, deep networks were hard to train. Sigmoid activations together with badly chosen starting weights were a big reason
+- Two papers fixed much of this: **Glorot and Bengio (2010)**, which gave Xavier initialisation, and **He et al. (2015)**, which gave He initialisation for ReLU
+- Together with ReLU, these simple formulas made deep networks trainable
+
+<Callout>
+  The rule is simple: start every weight **different**, and **not too small and not too large**. The next parts show what goes wrong
+  when either rule is broken.
+</Callout>

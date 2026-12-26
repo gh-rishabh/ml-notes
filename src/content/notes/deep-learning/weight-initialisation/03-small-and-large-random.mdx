@@ -1,0 +1,32 @@
+---
+title: Too small and too large
+shortTitle: Small and large
+intro: Random starting weights fix the symmetry problem, but their size matters. Too small and the signal vanishes; too large and it saturates or explodes.
+---
+
+Each neuron adds up its inputs times its weights. If the weights are small, that sum is small, and it gets smaller at every layer. If they are large, it gets larger.
+
+<SignalSpreadExplorer initialScheme="small" initialActivation="relu" idPrefix="spread-small" />
+
+Green bars with a solid outline are healthy. Pink bars with a dashed outline are too small, too large, or stuck.
+
+## Too small, such as random × 0.01
+
+- **tanh:** the spread falls about 10 times at every layer, to about 10<sup>−6</sup> after 6 layers
+- **ReLU:** the same, down to about 10<sup>−7</sup>
+- The gradients shrink in the same way, so the early layers barely learn: **vanishing gradients**
+- With sigmoid it is worse: every output sits near 0.5, and the slope there is at most 0.25
+
+## Too large, such as random × 1
+
+- **tanh:** most sums are far from 0, so about **79%** of outputs are stuck near ±1. There the slope is almost 0: **saturation**, so learning is very slow
+- **ReLU:** it does not saturate, so the spread grows about 7 times per layer, to about 10<sup>5</sup> after 6 layers: **exploding gradients**
+
+## All positive is also bad
+
+A random number from 0 to 1, as `np.random.rand` gives, is **always positive**. Then every sum leans the same way, so the starting weights should have a mean of **0**, with both signs.
+
+<Callout>
+  The right size depends on how many inputs each neuron has. 100 inputs add up 100 terms, so each weight needs to be smaller than with 10
+  inputs. That is the idea behind Xavier and He.
+</Callout>

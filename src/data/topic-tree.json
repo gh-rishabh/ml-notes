@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "activation-functions",
+  "featuredTopicId": "weight-initialisation",
   "subjects": [
     {
       "id": "machine-learning",
@@ -121,6 +121,10 @@
         {
           "id": "activation-functions",
           "name": "Activation functions"
+        },
+        {
+          "id": "weight-initialisation",
+          "name": "Weight initialisation"
         },
         {
           "id": "cnn",

@@ -1,0 +1,35 @@
+---
+title: Zeros and constants
+shortTitle: Zeros and constants
+intro: Starting every weight at 0, or at any one shared value, stops the neurons in a layer from ever becoming different.
+---
+
+Try it: the same network, trained on the same points, from three kinds of starting weights.
+
+<ZeroConstantExplorer />
+
+## All zeros
+
+With ReLU or tanh, a hidden neuron with zero weights outputs **0**, and its outgoing weights are 0 too.
+
+- The gradient of each hidden weight is a product that contains one of those zeros, so it is **0**
+- No hidden weight ever changes. Only the output bias learns
+- So the network predicts **one flat value**, close to the average of y
+
+With sigmoid, every hidden neuron outputs **0.5**, not 0, so the outgoing weights can learn. But every neuron in a layer gets **exactly the same update**, which leads to the next problem.
+
+## Any one shared value
+
+<WeightSymmetryDiagram />
+
+If every weight starts at the same value, such as 0.1:
+
+- every neuron in a layer computes the same output
+- so every neuron gets the same gradient, and the same update
+- so they stay identical forever. This is called the **symmetry problem**
+
+A layer of 32 twins can only do what **one neuron** does. In the experiment above, 32 ReLU neurons per layer can make only one bend.
+
+<Callout>
+  Biases can start at 0. The randomness in the weights is enough to make the neurons different.
+</Callout>
