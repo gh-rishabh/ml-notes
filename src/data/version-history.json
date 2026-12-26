@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "backpropagation",
+    "version": 2,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Facts stated directly",
+    "request": "I will read it but in previously added concept don't mention the in demo lecture we are adding answer don't mention the in demo lecture",
+    "removed": [
+      "Mentions of the lecture and the demo."
+    ],
+    "added": [
+      "The same facts and examples, stated directly."
+    ]
+  },
+  {
     "topicId": "perceptron-training",
     "version": 2,
     "date": "2026-12-26",
