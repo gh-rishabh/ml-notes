@@ -48,6 +48,8 @@ export interface TrainingSettings {
   l2?: number;
   /** ReLU, or 'linear' for no activation at all. */
   activation?: 'relu' | 'linear';
+  /** Random starting weights (the default), or every weight set to the same number. */
+  startingWeights?: 'random' | number;
   hidden?: number;
   steps?: number;
   learningRate?: number;
@@ -77,6 +79,7 @@ export function trainSmallNetwork(
     l1 = 0,
     l2 = 0,
     activation = 'relu',
+    startingWeights = 'random',
     hidden = 64,
     steps = 3000,
     learningRate = 0.01,
@@ -103,6 +106,12 @@ export function trainSmallNetwork(
   for (let i = 0; i < H; i += 1) params[offsets.w1 + i] = gaussian();
   for (let i = 0; i < H * H; i += 1) params[offsets.w2 + i] = gaussian() * Math.sqrt(2 / H);
   for (let i = 0; i < H; i += 1) params[offsets.w3 + i] = gaussian() * Math.sqrt(1 / H);
+  if (startingWeights !== 'random') {
+    // Every weight gets the same value; biases start at 0 either way.
+    for (const key of ['w1', 'w2', 'w3'] as const) {
+      params.fill(startingWeights, offsets[key], offsets[key] + sizes[key]);
+    }
+  }
   const momentum = new Float64Array(total);
   const velocity = new Float64Array(total);
   // Inverted dropout: kept outputs are scaled up by 1 ÷ (1 − rate) during training.

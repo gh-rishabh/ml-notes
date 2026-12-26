@@ -1,5 +1,18 @@
 [
   {
+    "topicId": "website",
+    "version": 14,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Experiments can choose the starting weights",
+    "request": "",
+    "removed": [],
+    "added": [
+      "The shared training code can now start every weight at the same value, such as 0, instead of random. Earlier experiments did not change.",
+      "New maths for the Xavier, He and LeCun starting-weight formulas, and for measuring how the signal spreads through many layers."
+    ]
+  },
+  {
     "topicId": "activation-functions",
     "version": 1,
     "date": "2026-12-26",
