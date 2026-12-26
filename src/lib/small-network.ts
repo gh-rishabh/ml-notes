@@ -24,6 +24,21 @@ export function makeNoisyLineSample(seed = 11): { train: Point[]; test: Point[] 
   };
 }
 
+/** Noisy points around a curve, y = sin(πx), that no straight line can fit. */
+export function makeNoisyCurveSample(seed = 21): { train: Point[]; test: Point[] } {
+  const random = createRandom(seed);
+  for (let warmUp = 0; warmUp < 10; warmUp += 1) random();
+  const point = () => {
+    const x = -1 + 2 * random();
+    const noise = Math.sqrt(-2 * Math.log(random() + 1e-12)) * Math.cos(2 * Math.PI * random());
+    return { x, y: Math.sin(Math.PI * x) + 0.1 * noise };
+  };
+  return {
+    train: Array.from({ length: 40 }, point),
+    test: Array.from({ length: 60 }, point),
+  };
+}
+
 export interface TrainingSettings {
   /** Share of hidden neurons switched off at each step, for each point. */
   dropoutRate?: number;
@@ -31,6 +46,8 @@ export interface TrainingSettings {
   l1?: number;
   /** L2 strength: Keras-style, the loss gets l2 × Σw² added. */
   l2?: number;
+  /** ReLU, or 'linear' for no activation at all. */
+  activation?: 'relu' | 'linear';
   hidden?: number;
   steps?: number;
   learningRate?: number;
@@ -43,6 +60,8 @@ export interface TrainedNetwork {
   testLoss: number;
   /** Every weight, without the biases. */
   weights: number[];
+  /** Hidden ReLU neurons whose weighted sum is 0 or below for every training point: they never fire. */
+  deadNeurons: { first: boolean[]; second: boolean[] };
 }
 
 /**
@@ -57,6 +76,7 @@ export function trainSmallNetwork(
     dropoutRate = 0,
     l1 = 0,
     l2 = 0,
+    activation = 'relu',
     hidden = 64,
     steps = 3000,
     learningRate = 0.01,
@@ -64,6 +84,8 @@ export function trainSmallNetwork(
   }: TrainingSettings = {},
 ): TrainedNetwork {
   const rate = dropoutRate;
+  const fire = activation === 'relu' ? (z: number) => Math.max(0, z) : (z: number) => z;
+  const fireSlope = activation === 'relu' ? (z: number) => (z > 0 ? 1 : 0) : () => 1;
   const random = createRandom(seed);
   for (let warmUp = 0; warmUp < 10; warmUp += 1) random();
   const gaussian = () =>
@@ -101,14 +123,14 @@ export function trainSmallNetwork(
       for (let i = 0; i < H; i += 1) {
         z1[i] = params[offsets.w1 + i]! * x + params[offsets.b1 + i]!;
         mask1[i] = random() < rate ? 0 : scale;
-        kept1[i] = Math.max(0, z1[i]!) * mask1[i]!;
+        kept1[i] = fire(z1[i]!) * mask1[i]!;
       }
       for (let j = 0; j < H; j += 1) {
         let sum = params[offsets.b2 + j]!;
         for (let i = 0; i < H; i += 1) sum += params[offsets.w2 + i * H + j]! * kept1[i]!;
         z2[j] = sum;
         mask2[j] = random() < rate ? 0 : scale;
-        kept2[j] = Math.max(0, sum) * mask2[j]!;
+        kept2[j] = fire(sum) * mask2[j]!;
       }
       let prediction = params[offsets.b3]!;
       for (let j = 0; j < H; j += 1) prediction += params[offsets.w3 + j]! * kept2[j]!;
@@ -117,7 +139,7 @@ export function trainSmallNetwork(
       grads[offsets.b3] = grads[offsets.b3]! + error;
       for (let j = 0; j < H; j += 1) {
         grads[offsets.w3 + j] = grads[offsets.w3 + j]! + error * kept2[j]!;
-        slopeKept2[j] = params[offsets.w3 + j]! * error * mask2[j]! * (z2[j]! > 0 ? 1 : 0);
+        slopeKept2[j] = params[offsets.w3 + j]! * error * mask2[j]! * fireSlope(z2[j]!);
         grads[offsets.b2 + j] = grads[offsets.b2 + j]! + slopeKept2[j]!;
       }
       for (let i = 0; i < H; i += 1) {
@@ -127,7 +149,7 @@ export function trainSmallNetwork(
             grads[offsets.w2 + i * H + j]! + slopeKept2[j]! * kept1[i]!;
           back += params[offsets.w2 + i * H + j]! * slopeKept2[j]!;
         }
-        slopeKept1[i] = back * mask1[i]! * (z1[i]! > 0 ? 1 : 0);
+        slopeKept1[i] = back * mask1[i]! * fireSlope(z1[i]!);
         grads[offsets.w1 + i] = grads[offsets.w1 + i]! + slopeKept1[i]! * x;
         grads[offsets.b1 + i] = grads[offsets.b1 + i]! + slopeKept1[i]!;
       }
@@ -150,13 +172,13 @@ export function trainSmallNetwork(
 
   const predict = (x: number) => {
     const first = Array.from({ length: H }, (_, i) =>
-      Math.max(0, params[offsets.w1 + i]! * x + params[offsets.b1 + i]!),
+      fire(params[offsets.w1 + i]! * x + params[offsets.b1 + i]!),
     );
     let output = params[offsets.b3]!;
     for (let j = 0; j < H; j += 1) {
       let sum = params[offsets.b2 + j]!;
       for (let i = 0; i < H; i += 1) sum += params[offsets.w2 + i * H + j]! * first[i]!;
-      output += params[offsets.w3 + j]! * Math.max(0, sum);
+      output += params[offsets.w3 + j]! * fire(sum);
     }
     return output;
   };
@@ -165,5 +187,25 @@ export function trainSmallNetwork(
   const weights = (['w1', 'w2', 'w3'] as const).flatMap((key) =>
     Array.from(params.subarray(offsets[key], offsets[key] + sizes[key])),
   );
-  return { predict, trainLoss: loss(data.train), testLoss: loss(data.test), weights };
+  const firstDead = Array.from({ length: H }, () => true);
+  const secondDead = Array.from({ length: H }, () => true);
+  for (const { x } of data.train) {
+    const first = Array.from(
+      { length: H },
+      (_, i) => params[offsets.w1 + i]! * x + params[offsets.b1 + i]!,
+    );
+    first.forEach((z, i) => z > 0 && (firstDead[i] = false));
+    for (let j = 0; j < H; j += 1) {
+      let sum = params[offsets.b2 + j]!;
+      for (let i = 0; i < H; i += 1) sum += params[offsets.w2 + i * H + j]! * fire(first[i]!);
+      if (sum > 0) secondDead[j] = false;
+    }
+  }
+  return {
+    predict,
+    trainLoss: loss(data.train),
+    testLoss: loss(data.test),
+    weights,
+    deadNeurons: { first: firstDead, second: secondDead },
+  };
 }
