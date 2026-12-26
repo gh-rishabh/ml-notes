@@ -1,0 +1,209 @@
+---
+/** Pick an activation and a number of layers, and see how much of the gradient reaches each layer. */
+import RangeSlider from './RangeSlider.astro';
+
+const choices = [
+  { value: '0.25', label: 'Sigmoid, × 0.25' },
+  { value: '1', label: 'ReLU, × 1' },
+  { value: '2', label: 'Big weights, × 2' },
+];
+---
+
+<vanishing-gradient-explorer>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Each layer multiplies the gradient by</legend>
+      {choices.map((choice, index) => (
+        <label class="choice">
+          <input type="radio" name="factor" value={choice.value} checked={index === 0} />
+          <span>{choice.label}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="sliders">
+      <RangeSlider id="gradient-layers" name="Layers" min={2} max={10} step={1} value={10} />
+    </div>
+    <svg
+      viewBox="0 0 480 500"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <g data-rows></g>
+    </svg>
+    <p class="result" data-state="bad" aria-live="polite"></p>
+    <p class="note">
+      Sample numbers: every weight is 1 and every slope is at its biggest, so this is the best case.
+    </p>
+  </form>
+</vanishing-gradient-explorer>
+
+<script>
+  import { formatGradient, gradientByLayer, updatedWeight } from '@/lib/vanishing-gradient';
+  import { formatNumber } from '@/lib/format';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const ROW = 48;
+  const BAR_LEFT = 120;
+  const BAR_WIDTH = 220;
+  // Bars use a log scale from 0.000001 to 1000, so tiny and huge gradients both fit.
+  const barWidth = (value: number) =>
+    Math.max(3, Math.min(BAR_WIDTH, ((Math.log10(value) + 6) / 9) * BAR_WIDTH));
+
+  const svgText = (x: number, y: number, content: string, anchor = 'start') => {
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', String(x));
+    text.setAttribute('y', String(y));
+    text.setAttribute('text-anchor', anchor);
+    text.setAttribute('fill', 'var(--colour-ink)');
+    text.textContent = content;
+    return text;
+  };
+
+  class VanishingGradientExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#gradient-layers')!;
+      const layers = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = String(layers);
+      const factor = Number(
+        this.querySelector<HTMLInputElement>('input[name="factor"]:checked')!.value,
+      );
+      const values = gradientByLayer(factor, layers).reverse();
+      const colour =
+        factor < 1
+          ? 'var(--colour-blue)'
+          : factor > 1
+            ? 'var(--colour-pink-deep)'
+            : 'var(--colour-green)';
+
+      const rows = values.map((value, index) => {
+        const y = index * ROW;
+        const group = document.createElementNS(NS, 'g');
+        const bar = document.createElementNS(NS, 'rect');
+        bar.setAttribute('x', String(BAR_LEFT));
+        bar.setAttribute('y', String(y + 10));
+        bar.setAttribute('width', barWidth(value).toFixed(1));
+        bar.setAttribute('height', '28');
+        bar.setAttribute('fill', colour);
+        group.append(
+          svgText(10, y + 32, index === 0 ? 'Output' : `Layer ${layers - index}`),
+          bar,
+          svgText(470, y + 32, formatGradient(value), 'end'),
+        );
+        return group;
+      });
+      this.querySelector('[data-rows]')!.replaceChildren(...rows);
+      const svg = this.querySelector('svg')!;
+      svg.setAttribute('viewBox', `0 0 480 ${layers * ROW + 6}`);
+      svg.setAttribute(
+        'aria-label',
+        `Share of the gradient that reaches each layer: ${values
+          .map(
+            (value, index) =>
+              `${index === 0 ? 'output' : `layer ${layers - index}`} ${formatGradient(value)}`,
+          )
+          .join(', ')}.`,
+      );
+
+      const first = values.at(-1)!;
+      const weight = updatedWeight(0.5, 0.1, first);
+      const result = this.querySelector<HTMLElement>('.result')!;
+      const start = `Layer 1 gets ${formatGradient(first)}. With η = 0.1, a weight of 0.5 becomes`;
+      if (first < 0.01) {
+        result.dataset.state = 'bad';
+        result.textContent = `${start} ${formatNumber(weight, 7)}: almost no change, so layer 1 stops learning.`;
+      } else if (first > 10) {
+        result.dataset.state = 'warn';
+        result.textContent = `${start} ${formatNumber(weight, 1)}: a huge jump, so training goes wild.`;
+      } else {
+        result.dataset.state = 'good';
+        result.textContent = `${start} ${formatNumber(weight, 3)}: a healthy step.`;
+      }
+    }
+  }
+
+  customElements.define('vanishing-gradient-explorer', VanishingGradientExplorer);
+</script>
+
+<style>
+  vanishing-gradient-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 6px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .result[data-state='warn'] {
+    background: var(--colour-yellow);
+  }
+
+  .result[data-state='bad'] {
+    background: var(--colour-pink-pale);
+  }
+
+  .note {
+    padding: 10px 20px 14px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

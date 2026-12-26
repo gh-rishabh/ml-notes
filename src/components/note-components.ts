@@ -2,6 +2,7 @@
  * Components that every note can use without an import.
  * To add one: import it here, add it to the list, then write <ItsName /> in a note.
  */
+import ActivationSlopeGraph from './diagrams/ActivationSlopeGraph.astro';
 import ArchitectureChangesDiagram from './diagrams/ArchitectureChangesDiagram.astro';
 import AssumptionChecksDiagram from './diagrams/AssumptionChecksDiagram.astro';
 import AucPairsDiagram from './diagrams/AucPairsDiagram.astro';
@@ -22,6 +23,7 @@ import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
 import ForestRangeDiagram from './diagrams/ForestRangeDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
 import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
+import GradientChainDiagram from './diagrams/GradientChainDiagram.astro';
 import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
 import KernelShapesDiagram from './diagrams/KernelShapesDiagram.astro';
 import LayerShapesDiagram from './diagrams/LayerShapesDiagram.astro';
@@ -98,6 +100,7 @@ import StudentForestExplorer from './interactive/StudentForestExplorer.astro';
 import SvrTubeExplorer from './interactive/SvrTubeExplorer.astro';
 import ThresholdGainExplorer from './interactive/ThresholdGainExplorer.astro';
 import TreeDepthExplorer from './interactive/TreeDepthExplorer.astro';
+import VanishingGradientExplorer from './interactive/VanishingGradientExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -108,6 +111,7 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  ActivationSlopeGraph,
   AdjustedRSquaredExplorer,
   AgeTreeExplorer,
   ArchitectureChangesDiagram,
@@ -146,6 +150,7 @@ export const noteComponents = {
   ForwardBackwardDiagram,
   ForwardNetworkDiagram,
   ForwardPassCalculator,
+  GradientChainDiagram,
   GradientDescentGraph,
   HousePriceExplorer,
   ImpurityExplorer,
@@ -210,6 +215,7 @@ export const noteComponents = {
   TimeSeriesSplitDiagram,
   TrainingLoopDiagram,
   TreeDepthExplorer,
+  VanishingGradientExplorer,
   WeightMatrixDiagram,
   XBar,
 };

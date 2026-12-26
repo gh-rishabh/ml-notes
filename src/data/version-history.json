@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "vanishing-gradient",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Vanishing gradient",
+    "request": "Add to website and also show there how loss gradient become 0",
+    "removed": [],
+    "added": [
+      "Part 1: what the problem is, with a drawing of the gradient shrinking at every layer.",
+      "Part 2: why the gradient becomes almost 0, with a slider for sigmoid, ReLU and big weights, and how to spot it.",
+      "Part 3: the five fixes, with a graph of the slopes of sigmoid, tanh and ReLU.",
+      "Part 4: the exploding gradient problem and gradient clipping.",
+      "Corrected from the lecture: sigmoid's slope is at most 0.25, not 0.5."
+    ]
+  },
+  {
     "topicId": "random-forest",
     "version": 1,
     "date": "2026-12-25",

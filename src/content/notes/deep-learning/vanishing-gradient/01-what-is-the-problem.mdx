@@ -1,0 +1,40 @@
+---
+title: What is the vanishing gradient problem?
+shortTitle: What it is
+intro: In a deep network, the gradient gets smaller at every layer on its way back. The first layers get almost nothing, so they stop learning.
+---
+
+<GradientChainDiagram factor={0.25} />
+
+## The idea
+
+- Backpropagation updates every weight with its gradient: w<sub>new</sub> = w<sub>old</sub> − η · ∂L/∂w
+- In a deep network, the gradient of an early weight is a **product of many numbers**, one for each layer
+- If those numbers are smaller than 1, the product gets smaller and smaller
+- The gradient **vanishes**: it gets so close to 0 that the weight hardly changes
+
+## The simple maths behind it
+
+Multiply numbers smaller than 1, and the answer is smaller than all of them:
+
+<Formula>0.25 × 0.25 × 0.25 = 0.0156</Formula>
+
+Add more layers, and you multiply more of them. After 9 layers you get about **0.0000038**.
+
+## What it does to a weight
+
+A sample weight, with η = 0.1 and that tiny gradient:
+
+<Formula>w<sub>new</sub> = 0.5 − 0.1 × 0.0000038 = 0.49999962</Formula>
+
+The weight has basically not changed. If the weights don't change, the loss doesn't fall either, and the network does not train.
+
+## Three things to remember
+
+- It comes from multiplying many small numbers
+- It happens in **deep** networks, with many layers
+- It happens mostly with **sigmoid** or **tanh** activations
+
+<Callout title="Why it matters">
+  For years this made deep networks very hard to train. It is also a favourite interview question.
+</Callout>

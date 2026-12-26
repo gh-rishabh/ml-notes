@@ -1,0 +1,41 @@
+---
+title: Five ways to fix it
+shortTitle: How to fix it
+intro: Fewer layers, ReLU, good starting weights, batch normalisation and residual networks.
+---
+
+<ActivationSlopeGraph />
+
+## 1. Reduce the model's complexity
+
+- Fewer layers means fewer small numbers to multiply
+- In the lecture's demo, a smaller network's loss kept falling, and its weights changed
+- But you build deep networks to learn complex patterns. Remove the layers, and you lose that power
+- Use it only when your data is simple
+
+## 2. Use ReLU
+
+<Formula>ReLU(z) = max(0, z)</Formula>
+
+- Its slope is **1** for any positive input and **0** for negative input
+- 1 × 1 × 1 stays 1, so the gradient does not shrink
+- ReLU does not squash big values. Its output goes from 0 up to any size
+- In the demo, with ReLU, some first-layer weights changed by 5% to 26% after one epoch, and the loss fell a lot
+
+**Its problem, dying ReLU:** if a neuron's input is always negative, its slope is always 0. Its weights never update, so the neuron is "dead". **Leaky ReLU** fixes this by giving negative inputs a small slope.
+
+## 3. Start the weights properly
+
+Random weights that are too small make the gradient vanish. Methods such as **Xavier (Glorot)** and **He** initialisation pick starting weights of a good size.
+
+## 4. Batch normalisation
+
+An extra layer that keeps the values flowing through the network in a steady range.
+
+## 5. Residual networks
+
+**ResNet** uses residual blocks, with shortcuts that let the gradient skip over layers. This comes up again in CNNs.
+
+<Callout title="Exam tip">
+  Most common answer: use ReLU instead of sigmoid in the hidden layers, start the weights properly, and add batch normalisation.
+</Callout>

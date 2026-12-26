@@ -1,0 +1,85 @@
+---
+/**
+ * The gradient travelling back from the output layer to layer 1, multiplied by the same factor at
+ * every layer. With 0.25 the bars vanish; with 2 they explode.
+ */
+import { formatGradient, gradientByLayer } from '@/lib/vanishing-gradient';
+
+interface Props {
+  factor: number;
+  layers?: number;
+}
+
+const { factor, layers = 6 } = Astro.props;
+const values = gradientByLayer(factor, layers).reverse();
+const biggest = Math.max(...values);
+const ROW = 50;
+const TOP = 52;
+const BAR_LEFT = 130;
+const BAR_WIDTH = 210;
+const height = TOP + layers * ROW + 10;
+const shrinking = factor < 1;
+const description = values
+  .map((value, index) => `layer ${layers - index}: ${formatGradient(value)}`)
+  .join(', ');
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox={`0 0 480 ${height}`}
+    role="img"
+    aria-label={`The gradient going backward through ${layers} layers, multiplied by ${factor} at each layer. ${description}.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="28" fill="var(--colour-ink-soft)">
+      going backward, × {factor} each layer
+    </text>
+    <path class="arrow" d={`M${BAR_LEFT - 16} ${TOP + 6} V${TOP + layers * ROW - 16}`}></path>
+    <path
+      fill="var(--colour-ink)"
+      d={`M${BAR_LEFT - 16} ${TOP + layers * ROW - 6} l-8 -14 h16Z`}
+    ></path>
+    {values.map((value, index) => {
+      const y = TOP + index * ROW;
+      const width = Math.max(3, (value / biggest) * BAR_WIDTH);
+      return (
+        <g>
+          <text x="10" y={y + 28} fill="var(--colour-ink)">
+            {index === 0 ? 'Output' : `Layer ${layers - index}`}
+          </text>
+          <rect
+            x={BAR_LEFT}
+            y={y + 8}
+            width={width}
+            height="28"
+            fill={shrinking ? 'var(--colour-blue)' : 'var(--colour-pink-deep)'}
+          ></rect>
+          <text x="470" y={y + 30} text-anchor="end" fill="var(--colour-ink)">
+            {formatGradient(value)}
+          </text>
+        </g>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .arrow {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+</style>

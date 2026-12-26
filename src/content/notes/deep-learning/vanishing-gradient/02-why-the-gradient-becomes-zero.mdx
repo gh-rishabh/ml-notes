@@ -1,0 +1,41 @@
+---
+title: Why the gradient becomes almost zero
+shortTitle: Why it hits zero
+intro: Each layer multiplies the gradient by its weight times its activation's slope. Sigmoid's slope is never more than 0.25.
+---
+
+<VanishingGradientExplorer />
+
+## Follow the chain rule
+
+To update a weight in layer 1, the chain rule goes through every layer after it:
+
+<Formula>∂L/∂w<sup>1</sup> = ∂L/∂ŷ × (w · σ′) × (w · σ′) × … × x</Formula>
+
+- Each layer adds one factor: its **weight × the slope of its activation**
+- The slope of sigmoid, σ′, is between **0 and 0.25**. It is biggest, 0.25, when the input is 0
+- So even with weights of 1, each sigmoid layer cuts the gradient to a quarter or less
+- The last layers get a big gradient and learn. The **first layers** get almost nothing
+
+Try the slider above. With sigmoid and 10 layers, layer 1 gets about 0.0000038 of the gradient. Switch to ReLU and every layer gets all of it.
+
+<Callout title="It is not only the activation">
+  The weights are in every factor too. Small weights make vanishing worse. That is why good starting weights are one of the fixes.
+</Callout>
+
+## How to spot it
+
+1. **Watch the loss.** If it stops falling after a few epochs, suspect a vanishing gradient. Keras prints the loss after every epoch
+2. **Plot a first-layer weight against the epochs.** A flat line means the weight is not changing
+
+## What the lecture's demo showed
+
+- A deep network with sigmoid in every hidden layer, on a two-input classification dataset
+- After one epoch, almost none of the first layer's 20 weights changed, not even by 1%
+- After many more epochs, the loss was stuck near **0.6** and did not go lower
+
+<Callout title="A note on the demo code">
+  The code worked out the gradient as (w<sub>old</sub> − w<sub>new</sub>) ÷ η. That is only exact for one step
+  of plain gradient descent. Over a full epoch it adds up many steps. It is still a good sign of how little
+  the weights moved.
+</Callout>

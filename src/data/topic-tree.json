@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "random-forest",
+  "featuredTopicId": "vanishing-gradient",
   "subjects": [
     {
       "id": "machine-learning",
@@ -93,6 +93,10 @@
         {
           "id": "backpropagation",
           "name": "Backpropagation"
+        },
+        {
+          "id": "vanishing-gradient",
+          "name": "Vanishing gradient"
         },
         {
           "id": "cnn",

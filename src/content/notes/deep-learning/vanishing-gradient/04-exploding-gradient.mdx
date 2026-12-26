@@ -1,0 +1,39 @@
+---
+title: The exploding gradient problem
+shortTitle: Exploding gradient
+intro: The opposite problem. When each layer multiplies the gradient by more than 1, it grows huge.
+---
+
+<GradientChainDiagram factor={2} />
+
+## The idea
+
+- Multiply numbers **bigger than 1**, and the answer is bigger than all of them: 2 × 2 × 2 × 2 × 2 = 32
+- Over 10 layers, 2<sup>9</sup> = **512**
+- A huge gradient makes a huge weight update
+
+## What it does to a weight
+
+Start with w = 1, η = 0.1 and a gradient of 1000:
+
+<Formula>w<sub>new</sub> = 1 − 0.1 × 1000 = −99</Formula>
+
+The next update can throw it even further. The weights jump around at random and the loss does not fall.
+
+## Where you see it
+
+- Mostly in **RNNs**, recurrent neural networks, which multiply by the same weights over many time steps
+- Large weights can cause it in any deep network
+
+## The fix
+
+**Gradient clipping:** if a gradient is bigger than a set limit, cut it down to that limit before the update. This is covered in detail with RNNs.
+
+## Vanishing vs exploding
+
+| | Vanishing | Exploding |
+| --- | --- | --- |
+| Each factor | Smaller than 1 | Bigger than 1 |
+| Gradient | Close to 0 | Huge |
+| Weights | Stop changing | Jump wildly |
+| Main fix | ReLU | Gradient clipping |

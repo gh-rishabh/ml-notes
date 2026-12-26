@@ -1,0 +1,109 @@
+---
+/** The slopes of sigmoid, tanh and ReLU. Sigmoid's slope is never above 0.25; ReLU's is 1 for every positive input. */
+import { sigmoidSlope, tanhSlope } from '@/lib/vanishing-gradient';
+
+const LEFT = 70;
+const RIGHT = 460;
+const TOP = 30;
+const BOTTOM = 220;
+const toX = (z: number) => LEFT + ((z + 6) / 12) * (RIGHT - LEFT);
+const toY = (slope: number) => BOTTOM - slope * (BOTTOM - TOP);
+const inputs = Array.from({ length: 97 }, (_, index) => -6 + index * 0.125);
+const line = (slope: (z: number) => number) =>
+  inputs
+    .map((z, index) => `${index === 0 ? 'M' : 'L'}${toX(z).toFixed(1)} ${toY(slope(z)).toFixed(1)}`)
+    .join(' ');
+const reluLine = `M${toX(-6)} ${toY(0) - 4} H${toX(0)} V${toY(1)} H${toX(6)}`;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 350"
+    role="img"
+    aria-label="The slope of three activation functions for inputs from −6 to 6. Sigmoid's slope is a low hill that peaks at 0.25. Tanh's slope is a taller hill that peaks at 1. Both fall close to 0 for big inputs. ReLU's slope is 0 for negative inputs and exactly 1 for positive inputs."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="grid" d={`M${LEFT} ${toY(1)} H${RIGHT} M${LEFT} ${toY(0.25)} H${RIGHT}`}></path>
+    <path class="axis" d={`M${LEFT} ${TOP - 14} V${BOTTOM} H${RIGHT + 8}`}></path>
+    <path class="tanh" d={line(tanhSlope)}></path>
+    <path class="sigmoid" d={line(sigmoidSlope)}></path>
+    <path class="relu" d={reluLine}></path>
+    <text x={LEFT - 10} y={toY(1) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      1
+    </text>
+    <text x={LEFT - 10} y={toY(0.25) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      0.25
+    </text>
+    <text x={LEFT - 10} y={BOTTOM + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={toX(-6)} y={BOTTOM + 30} fill="var(--colour-ink-soft)">
+      −6
+    </text>
+    <text x={toX(0)} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={toX(6)} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+      6
+    </text>
+    <path class="sigmoid" d="M20 288 H70"></path>
+    <text x="80" y="296" fill="var(--colour-ink)">
+      sigmoid′
+    </text>
+    <path class="tanh" d="M250 288 H300"></path>
+    <text x="310" y="296" fill="var(--colour-ink)">
+      tanh′
+    </text>
+    <path class="relu" d="M20 330 H70"></path>
+    <text x="80" y="338" fill="var(--colour-ink)">
+      ReLU′
+    </text>
+    <text x="250" y="338" fill="var(--colour-ink-soft)">
+      x-axis: input
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .grid {
+    stroke: var(--colour-line-strong);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 6;
+  }
+
+  .sigmoid {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .tanh {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 12 7;
+  }
+
+  .relu {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+    stroke-dasharray: 3 6;
+  }
+</style>
