@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "backpropagation",
+    "version": 3,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "More layers and memoization",
+    "request": "Add it previous topic in website",
+    "removed": [],
+    "added": [
+      "A new part 4: what memoization is, with a Fibonacci call tree where you can switch memoization on and off.",
+      "How a weight reaches the loss by two paths when there are two hidden layers, and why both paths are added.",
+      "Why backpropagation is the chain rule plus memoization.",
+      "The coding and why-it-works parts are now parts 5 and 6."
+    ]
+  },
+  {
     "topicId": "decision-trees",
     "version": 2,
     "date": "2026-12-26",

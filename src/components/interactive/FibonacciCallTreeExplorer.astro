@@ -1,0 +1,257 @@
+---
+/** The calls that fib(5) makes. Switch memoization on to see the repeats become lookups, and count calls for bigger n. */
+import RangeSlider from './RangeSlider.astro';
+import { callTree } from '@/lib/memoization';
+
+const tree = callTree(5, false);
+const children = tree.map((_, index) =>
+  tree.flatMap((node, child) => (node.parent === index ? [child] : [])),
+);
+const x: number[] = [];
+let leaf = 0;
+const place = (index: number): number => {
+  const kids = children[index]!;
+  x[index] =
+    kids.length === 0 ? 30 + leaf++ * 60 : kids.map(place).reduce((a, b) => a + b) / kids.length;
+  return x[index]!;
+};
+place(0);
+const y = (depth: number) => 40 + depth * 72;
+// The first repeat on a branch becomes a lookup with memo; the calls under it are never made.
+const topRepeat = tree.map(
+  (node) => node.state === 'repeat' && tree[node.parent ?? 0]!.state !== 'repeat',
+);
+const memoCalls = callTree(5, true).length;
+---
+
+<fibonacci-call-tree-explorer>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Calls made by fib(5)</legend>
+      <label class="choice">
+        <input type="radio" name="memo" value="off" checked />
+        <span>Without memo: {tree.length} calls</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="memo" value="on" />
+        <span>With memo: {memoCalls} calls</span>
+      </label>
+    </fieldset>
+    <svg
+      viewBox="0 0 480 360"
+      role="img"
+      aria-label={`The call tree of fib(5). Without memoization it makes ${tree.length} calls: fib(3) is worked out twice and fib(2) three times. With memoization the repeats are looked up in the dictionary, so it makes ${memoCalls} calls.`}
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      {tree.map((node, index) =>
+        node.parent === null ? null : (
+          <path
+            class:list={['edge', { repeat: node.state === 'repeat' }]}
+            data-hide-with-memo={node.state === 'repeat' && !topRepeat[index] ? '' : undefined}
+            d={`M${x[node.parent]} ${y(node.depth - 1) + 24} L${x[index]} ${y(node.depth) - 24}`}
+          />
+        ),
+      )}
+      {tree.map((node, index) => (
+        <g
+          data-hide-with-memo={node.state === 'repeat' && !topRepeat[index] ? '' : undefined}
+          data-top-repeat={topRepeat[index] ? '' : undefined}
+          class={node.state === 'repeat' ? 'repeat' : 'worked-out'}
+        >
+          {node.state === 'repeat' ? (
+            <rect x={x[index]! - 23} y={y(node.depth) - 23} width="46" height="46" />
+          ) : (
+            <circle cx={x[index]} cy={y(node.depth)} r="24" />
+          )}
+          <text x={x[index]} y={y(node.depth) + 8} text-anchor="middle" fill="var(--colour-ink)">
+            {node.n}
+          </text>
+        </g>
+      ))}
+    </svg>
+    <ul class="key">
+      <li>
+        <span class="swatch worked-out"></span>Worked out
+      </li>
+      <li>
+        <span class="swatch repeat"></span>Repeat: wasted work
+      </li>
+      <li>
+        <span class="swatch lookup"></span>Looked up in the dictionary
+      </li>
+    </ul>
+    <div class="sliders">
+      <RangeSlider
+        id="fibonacci-n"
+        name="Count the calls for fib(n), n"
+        min={5}
+        max={40}
+        value={36}
+      />
+    </div>
+    <p class="result" aria-live="polite"></p>
+  </form>
+</fibonacci-call-tree-explorer>
+
+<script>
+  import { callsWithMemo, callsWithoutMemo } from '@/lib/memoization';
+
+  const count = (value: number) => value.toLocaleString('en-GB');
+
+  class FibonacciCallTreeExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const memo =
+        this.querySelector<HTMLInputElement>('input[name="memo"]:checked')!.value === 'on';
+      this.querySelectorAll<SVGElement>('[data-hide-with-memo]').forEach((element) => {
+        element.style.display = memo ? 'none' : '';
+      });
+      this.querySelectorAll('[data-top-repeat]').forEach((element) => {
+        element.setAttribute('class', memo ? 'lookup' : 'repeat');
+      });
+      const slider = this.querySelector<HTMLInputElement>('#fibonacci-n')!;
+      const n = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = String(n);
+      this.querySelector('.result')!.textContent =
+        `fib(${n}): ${count(callsWithoutMemo(n))} calls without memo, ${count(callsWithMemo(n))} with memo`;
+    }
+  }
+
+  customElements.define('fibonacci-call-tree-explorer', FibonacciCallTreeExplorer);
+</script>
+
+<style>
+  fibonacci-call-tree-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+    border-top: var(--line);
+  }
+
+  .edge {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+  }
+
+  .edge.repeat {
+    stroke: var(--colour-pink-deep);
+    stroke-dasharray: 6 5;
+  }
+
+  .worked-out :is(circle, rect),
+  .swatch.worked-out {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+    stroke-width: 2.5;
+  }
+
+  .repeat :is(circle, rect),
+  .swatch.repeat {
+    fill: var(--colour-pink-pale);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 4;
+  }
+
+  .lookup :is(circle, rect),
+  .swatch.lookup {
+    fill: var(--colour-mint);
+    stroke: var(--colour-yes-text);
+    stroke-width: 2.5;
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 8px 20px 14px;
+    list-style: none;
+    font-size: 16px;
+  }
+
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--colour-blue);
+    background: var(--colour-sky);
+  }
+
+  .swatch.worked-out {
+    border-radius: 50%;
+  }
+
+  .swatch.repeat {
+    border: 2px dashed var(--colour-pink-deep);
+    background: var(--colour-pink-pale);
+  }
+
+  .swatch.lookup {
+    border-color: var(--colour-yes-text);
+    background: var(--colour-mint);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

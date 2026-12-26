@@ -1,0 +1,128 @@
+---
+/** A 3-2-2-1 network. The first-layer weight w¹₁₁ changes o₁₁, which reaches the output by two paths. */
+const inputs = [70, 165, 260];
+const hidden = [100, 230];
+const OUTPUT = 165;
+const X = { input: 45, first: 175, second: 305, output: 430 };
+const thinEdges = [
+  ...inputs.flatMap((y) => hidden.map((to) => [X.input, y, X.first, to])),
+  ...hidden.flatMap((from) => hidden.map((to) => [X.first, from, X.second, to])),
+  ...hidden.map((from) => [X.second, from, X.output, OUTPUT]),
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 360"
+    role="img"
+    aria-label="A network with 3 inputs, two hidden layers of 2 nodes and 1 output. The weight w1 11 joins x1 to o11. From o11, path 1 goes through o21 to the output, and path 2 goes through o22 to the output. So the weight reaches the loss by two paths, and both are added."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {thinEdges.map(([x1, y1, x2, y2]) => (
+      <path class="edge" d={`M${x1} ${y1} L${x2} ${y2}`} />
+    ))}
+    <path class="weight" d={`M${X.input} ${inputs[0]} L${X.first} ${hidden[0]}`}></path>
+    <path
+      class="path-one"
+      d={`M${X.first} ${hidden[0]} L${X.second} ${hidden[0]} L${X.output} ${OUTPUT}`}
+    ></path>
+    <path
+      class="path-two"
+      d={`M${X.first} ${hidden[0]} L${X.second} ${hidden[1]} L${X.output} ${OUTPUT}`}
+    ></path>
+    {inputs.map((y, index) => (
+      <g>
+        <rect x={X.input - 28} y={y - 26} width="56" height="52" fill="var(--colour-yellow)" />
+        <text x={X.input - 12} y={y + 8} fill="var(--colour-ink)">
+          x
+          <tspan font-size="16" dy="6">
+            {index + 1}
+          </tspan>
+        </text>
+      </g>
+    ))}
+    {[X.first, X.second].flatMap((x, layer) =>
+      hidden.map((y, index) => (
+        <g>
+          <rect
+            x={x - 32}
+            y={y - 30}
+            width="64"
+            height="60"
+            fill={layer === 0 && index === 0 ? 'var(--colour-pink-pale)' : 'var(--colour-sky)'}
+          />
+          <text x={x - 20} y={y + 8} fill="var(--colour-ink)">
+            o<tspan font-size="16" dy="6">{`${layer + 1}${index + 1}`}</tspan>
+          </text>
+        </g>
+      )),
+    )}
+    <rect
+      x={X.output - 30}
+      y={OUTPUT - 32}
+      width="60"
+      height="64"
+      fill="var(--colour-green)"
+    ></rect>
+    <text x={X.output} y={OUTPUT + 8} text-anchor="middle" fill="var(--colour-ink)">
+      ŷ
+    </text>
+    <text x="88" y="54" fill="var(--colour-no-text)">
+      w
+      <tspan font-size="16" dy="-10">
+        1
+      </tspan>
+      <tspan font-size="16" dx="-8" dy="16">
+        11
+      </tspan>
+    </text>
+    <path class="path-one" d="M20 312 H70"></path>
+    <text x="80" y="320" fill="var(--colour-ink)">
+      path 1
+    </text>
+    <path class="path-two" d="M200 312 H250"></path>
+    <text x="260" y="320" fill="var(--colour-ink)">
+      path 2
+    </text>
+    <text x="20" y="352" fill="var(--colour-ink-soft)">
+      Add both paths
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .edge {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .weight {
+    stroke: var(--colour-no-text);
+    stroke-width: 6;
+  }
+
+  .path-one {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+
+  .path-two {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 5;
+    stroke-dasharray: 12 7;
+  }
+</style>

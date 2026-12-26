@@ -1,0 +1,75 @@
+---
+title: More layers, and memoization
+shortTitle: Memoization
+intro: With two hidden layers, a weight reaches the loss by more than one path. Backpropagation saves the slopes it has already worked out and reuses them.
+---
+
+<FibonacciCallTreeExplorer />
+
+## What memoization is
+
+- If a program works out the same thing again and again, **save the answer the first time**
+- Next time the same input comes, look the answer up instead of working it out again
+- It uses a little more **memory** to save a lot of **time**
+- It is the main trick of **dynamic programming** in computer science
+
+## Example: Fibonacci
+
+Each number is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8, …
+
+```python
+# Plain recursion
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+# With memoization: save each answer once
+saved = {0: 0, 1: 1}
+
+def fib_memo(n):
+    if n not in saved:
+        saved[n] = fib_memo(n - 1) + fib_memo(n - 2)
+    return saved[n]
+```
+
+- Plain recursion solves the same small problems many times. Inside fib(5), fib(3) is worked out twice and fib(2) three times
+- Its calls roughly double each time n goes up by 1. Its time is O(2<sup>n</sup>)
+- fib(36) makes **48,315,633** calls without memo and only **71** with memo. With memo, the time is O(n)
+
+Some code starts the series with 1, 1 instead of 0, 1. Then fib(5) is 8. The idea is the same.
+
+## Two hidden layers: add the paths
+
+<MultiPathNetworkDiagram />
+
+- The weight w<sup>1</sup><sub>11</sub> changes o<sub>11</sub>, and o<sub>11</sub> feeds **both** nodes of the next layer
+- So the change reaches the loss by **two paths**
+- The chain rule says: work out each path, then **add** them
+
+If z depends on x and y, and both depend on t:
+
+<Formula>dz/dt = ∂z/∂x · dx/dt + ∂z/∂y · dy/dt</Formula>
+
+So for the network above, work out each path:
+
+<Formula>path 1 = ∂ŷ/∂o<sub>21</sub> · ∂o<sub>21</sub>/∂o<sub>11</sub></Formula>
+
+<Formula>path 2 = ∂ŷ/∂o<sub>22</sub> · ∂o<sub>22</sub>/∂o<sub>11</sub></Formula>
+
+Then add them:
+
+<Formula>∂L/∂w<sup>1</sup><sub>11</sub> = ∂L/∂ŷ · (path 1 + path 2) · ∂o<sub>11</sub>/∂w<sup>1</sup><sub>11</sub></Formula>
+
+Each extra layer multiplies the number of paths. Writing every formula out in full soon gets out of hand.
+
+## Where memoization comes in
+
+- Going backward, the slopes for a later layer, such as ∂L/∂ŷ, ∂L/∂o<sub>21</sub> and ∂L/∂o<sub>22</sub>, are exactly the pieces the earlier layers need
+- So backpropagation **saves** them and **reuses** them, like the dictionary above
+- Each weight then needs only a little extra work, however deep the network is
+
+<Callout title="Backpropagation = chain rule + memoization">
+  The chain rule comes from maths, and memoization from computer science. Libraries such as Keras, TensorFlow and
+  PyTorch use both. Saving all these values is also why training uses much more memory than making predictions.
+</Callout>

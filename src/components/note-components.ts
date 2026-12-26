@@ -35,6 +35,7 @@ import LossFamiliesDiagram from './diagrams/LossFamiliesDiagram.astro';
 import MistakeDistanceDiagram from './diagrams/MistakeDistanceDiagram.astro';
 import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
 import MultiLayerNetworkDiagram from './diagrams/MultiLayerNetworkDiagram.astro';
+import MultiPathNetworkDiagram from './diagrams/MultiPathNetworkDiagram.astro';
 import OlsAreasDiagram from './diagrams/OlsAreasDiagram.astro';
 import OneAlgorithmManyModelsDiagram from './diagrams/OneAlgorithmManyModelsDiagram.astro';
 import OutOfBagDiagram from './diagrams/OutOfBagDiagram.astro';
@@ -68,6 +69,7 @@ import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.ast
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import DistanceExplorer from './interactive/DistanceExplorer.astro';
 import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
+import FibonacciCallTreeExplorer from './interactive/FibonacciCallTreeExplorer.astro';
 import FoldScoresExplorer from './interactive/FoldScoresExplorer.astro';
 import ForestVarianceExplorer from './interactive/ForestVarianceExplorer.astro';
 import ForwardPassCalculator from './interactive/ForwardPassCalculator.astro';
@@ -142,6 +144,7 @@ export const noteComponents = {
   DimensionsDiagram,
   DistanceExplorer,
   ErrorMetricsExplorer,
+  FibonacciCallTreeExplorer,
   FitComparisonDiagram,
   FoldScoresExplorer,
   ForestRangeDiagram,
@@ -172,6 +175,7 @@ export const noteComponents = {
   ModelComplexityExplorer,
   ModelRecipesDiagram,
   MultiLayerNetworkDiagram,
+  MultiPathNetworkDiagram,
   NearestFruitExplorer,
   NumberTiles,
   OlsAreasDiagram,
