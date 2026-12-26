@@ -1,0 +1,24 @@
+---
+title: Why neural networks overfit
+shortTitle: Why they overfit
+intro: Every extra neuron gives a network more power to bend its fit. With enough neurons, it bends around every training point.
+---
+
+<NeuronCountFitExplorer />
+
+## More neurons, more bends
+
+- Roughly, each neuron can draw one line
+- One neuron can only draw a straight boundary or fit. A few can bend it
+- Hundreds of neurons can twist it around every single training point, noise included
+- That is **overfitting**: very good results on the training data, worse results on new data
+
+Try the experiment above. It trains the same kind of network four times, with more neurons each time. With 2 neurons the fit is almost straight. With 16 or 64 it bends to reach single points.
+
+## Ways to fight overfitting
+
+1. **More data.** If you can't collect more, **data augmentation** makes new examples from the ones you have, such as flipped or rotated images
+2. **A simpler model.** Fewer neurons, **dropout** or **early stopping**
+3. **Regularisation.** Keep the network but push its weights towards 0
+
+A neuron whose weights are all close to 0 barely affects the output. So small weights make a big network act like a smaller, simpler one. This topic is about how regularisation does that.

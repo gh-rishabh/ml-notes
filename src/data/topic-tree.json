@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "dropout",
+  "featuredTopicId": "l1-l2-regularisation",
   "subjects": [
     {
       "id": "machine-learning",
@@ -113,6 +113,10 @@
         {
           "id": "dropout",
           "name": "Dropout"
+        },
+        {
+          "id": "l1-l2-regularisation",
+          "name": "L1 and L2 regularisation"
         },
         {
           "id": "cnn",

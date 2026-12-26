@@ -1,5 +1,33 @@
 [
   {
+    "topicId": "l1-l2-regularisation",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "L1 and L2 regularisation",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why neural networks overfit, with a real experiment fitting the same points with 2 to 64 neurons.",
+      "Part 2: the L1 and L2 penalties, with a graph of their shapes.",
+      "Part 3: why L2 is called weight decay, with a slider showing how L2 and L1 shrink a weight.",
+      "Part 4: regularisation in Keras, with a real experiment training the same network with five L2 strengths.",
+      "Added: Keras's λ has no ÷ 2n, L2 and weight decay differ with Adam, and L1 weights get close to 0 but not exactly 0."
+    ]
+  },
+  {
+    "topicId": "website",
+    "version": 12,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Shared training code for experiments",
+    "request": "",
+    "removed": [],
+    "added": [
+      "The small network used in the dropout experiment now lives in its own file, so other notes can reuse it with L1 or L2. The dropout results did not change."
+    ]
+  },
+  {
     "topicId": "dropout",
     "version": 1,
     "date": "2026-12-26",

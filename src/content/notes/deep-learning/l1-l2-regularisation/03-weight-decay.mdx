@@ -1,0 +1,34 @@
+---
+title: Why the weights shrink
+shortTitle: Weight decay
+intro: With L2, every update multiplies each weight by a number just below 1. Step by step, the weights decay towards 0.
+---
+
+<WeightShrinkExplorer />
+
+## The update with L2
+
+For one weight, the penalty (λ ÷ 2) × w² has the slope λw. So the gradient descent update becomes:
+
+<Formula>w<sub>new</sub> = w<sub>old</sub> − η × (∂L/∂w + λ × w<sub>old</sub>)</Formula>
+
+Rearranged:
+
+<Formula>w<sub>new</sub> = (1 − ηλ) × w<sub>old</sub> − η × ∂L/∂w</Formula>
+
+- The last part is the normal update
+- The new part: before it, the weight is multiplied by **(1 − ηλ)**, a number just below 1
+- So at every step every weight shrinks a little. It gets closer and closer to 0, but never reaches it
+- That is why L2 is also called **weight decay**
+
+## L1 is different
+
+- L1's penalty has the same slope for every weight, so each step takes off a **fixed amount**
+- A weight can be pushed all the way to 0
+- So L1 gives a **sparse** model, where many weights are 0 or nearly 0. L2 only makes weights small
+
+Try the slider. With λ = 0.5, L2 shrinks the weight to about 0.07 after 60 steps, while L1 reaches exactly 0 at step 30.
+
+<Callout title="L2 and weight decay with Adam">
+  With plain gradient descent, L2 regularisation and weight decay are exactly the same. With Adam they behave differently. For true weight decay with Adam, use the AdamW optimizer.
+</Callout>

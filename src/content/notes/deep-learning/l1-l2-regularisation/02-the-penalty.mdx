@@ -1,0 +1,39 @@
+---
+title: The penalty for big weights
+shortTitle: The penalty
+intro: Regularisation adds a penalty to the loss. To keep the total small, the network has to keep its weights small.
+---
+
+<PenaltyShapesGraph />
+
+## Add a penalty to the loss
+
+Training normally makes the loss as small as possible. Regularisation adds one more term:
+
+<Formula>cost = loss + penalty</Formula>
+
+Now the network must balance two things: fit the data well, and keep its weights small.
+
+## L2 regularisation
+
+<Formula>cost = loss + (λ ÷ 2n) × Σ w²</Formula>
+
+- Add up the **square of every weight**, in every layer
+- **n** is the number of rows. The ÷ 2 only makes the maths tidier
+- This is the most used kind in deep learning
+
+## L1 regularisation
+
+<Formula>cost = loss + (λ ÷ n) × Σ |w|</Formula>
+
+- Add up the **size of every weight**, ignoring its sign
+- Using both L1 and L2 together is called **Elastic Net**
+
+## Things to remember
+
+- **λ (lambda)** is a hyperparameter you choose. A bigger λ makes the penalty stronger
+- λ = 0 means no regularisation. A λ that is too big pushes every weight to 0, and the model **underfits**
+- Only the **weights** get a penalty, never the **biases**
+- Books write the constants differently, such as λ ÷ 2n, λ ÷ n or just λ. The idea is the same
+
+The graph shows the difference in shape. L2's penalty is a smooth bowl: big weights cost a lot, small ones almost nothing. L1's is a sharp V: every weight pays the same rate, right down to 0.

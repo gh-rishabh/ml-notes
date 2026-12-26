@@ -1,0 +1,45 @@
+---
+title: Regularisation in Keras
+shortTitle: In Keras
+intro: One setting per layer. Choose λ so the weights shrink enough to stop overfitting, but not so much that the network can't learn.
+---
+
+<RegularisationExplorer />
+
+## The code
+
+```python
+from tensorflow.keras import regularizers
+from tensorflow.keras.layers import Dense
+
+model.add(Dense(128, activation='relu',
+                kernel_regularizer=regularizers.l2(0.01)))
+```
+
+- `kernel_regularizer` puts the penalty on the layer's weights. The biases are left alone
+- Use `regularizers.l1(...)` for L1, or `regularizers.l1_l2(l1=..., l2=...)` for both
+- Keras adds exactly λ × Σw² for that layer, with no ÷ 2 and no ÷ n. So a λ from a formula in a book is not the same number as Keras's λ
+
+## The experiment above
+
+The same network, trained with five L2 strengths:
+
+- **λ = 0:** some weights grow large, and the fit chases training points
+- **λ = 0.001 to 0.03:** the weights shrink, the fit gets smoother, and the test loss goes down
+- **λ = 0.1:** every weight is pushed to almost 0 and the fit goes flat. That is underfitting
+
+The strip shows the first layer's 64 weights. As λ grows, they crowd in towards 0.
+
+## What about L1?
+
+On the same data, L1 with λ = 0.003 pushed about half of the 4,224 weights below 0.001. But none became exactly 0. With normal optimizers, L1 weights wobble around 0 instead of landing on it. Exact zeros need special training methods.
+
+## Tips
+
+- In deep learning, **L2 usually works better** than L1
+- Start with a small λ, such as 0.0001 to 0.01, and adjust: raise it if the model overfits, lower it if it underfits
+- Regularisation works well together with dropout and early stopping
+
+<Callout title="Exam tip">
+  Regularisation adds a penalty for big weights to the loss. L2 shrinks every weight a little at every step, which is why it is called weight decay. L1 can push weights to 0 and give a sparse model.
+</Callout>

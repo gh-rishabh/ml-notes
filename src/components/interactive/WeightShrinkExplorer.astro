@@ -1,0 +1,166 @@
+---
+/** One weight under the penalty alone: L2 shrinks it by a share each step, L1 by a fixed amount until it hits 0. */
+import RangeSlider from './RangeSlider.astro';
+
+const LEFT = 50;
+const RIGHT = 465;
+const TOP = 20;
+const BOTTOM = 260;
+---
+
+<weight-shrink-explorer>
+  <form autocomplete="off">
+    <div class="sliders">
+      <RangeSlider
+        id="penalty-strength"
+        name="Penalty strength λ"
+        min={0}
+        max={1}
+        step={0.05}
+        value={0.5}
+      />
+    </div>
+    <svg
+      viewBox="0 0 480 380"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}></path>
+      <path class="l2" data-l2></path>
+      <path class="l1" data-l1></path>
+      <text x={LEFT - 10} y={TOP + 14} text-anchor="end" fill="var(--colour-ink-soft)">
+        1.5
+      </text>
+      <text x={LEFT - 10} y={BOTTOM + 6} text-anchor="end" fill="var(--colour-ink-soft)">
+        0
+      </text>
+      <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+        60 steps
+      </text>
+      <text x={LEFT + 10} y={TOP + 14} fill="var(--colour-ink-soft)">
+        weight
+      </text>
+      <path class="l2" d="M20 322 H60"></path>
+      <text x="70" y="330" fill="var(--colour-ink)">
+        L2: × (1 − ηλ) each step
+      </text>
+      <path class="l1" d="M20 362 H60"></path>
+      <text x="70" y="370" fill="var(--colour-ink)">
+        L1: − ηλ each step
+      </text>
+    </svg>
+    <p class="result" aria-live="polite"></p>
+    <p class="note">
+      Only the penalty is shown, with η = 0.1. In real training, the loss pulls important weights
+      back.
+    </p>
+  </form>
+</weight-shrink-explorer>
+
+<script>
+  import { shrinkWithL1, shrinkWithL2 } from '@/lib/weight-penalties';
+
+  const LEFT = 50;
+  const RIGHT = 465;
+  const TOP = 20;
+  const BOTTOM = 260;
+  const STEPS = 60;
+  const toX = (step: number) => LEFT + (step / STEPS) * (RIGHT - LEFT);
+  const toY = (weight: number) => BOTTOM - (weight / 1.5) * (BOTTOM - TOP - 10);
+  const line = (path: number[]) =>
+    path
+      .map(
+        (weight, step) =>
+          `${step === 0 ? 'M' : 'L'}${toX(step).toFixed(1)} ${toY(weight).toFixed(1)}`,
+      )
+      .join(' ');
+
+  class WeightShrinkExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#penalty-strength')!;
+      const strength = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = strength.toFixed(2);
+      const l2 = shrinkWithL2(1.5, 0.1, strength, STEPS);
+      const l1 = shrinkWithL1(1.5, 0.1, strength, STEPS);
+      this.querySelector('[data-l2]')!.setAttribute('d', line(l2));
+      this.querySelector('[data-l1]')!.setAttribute('d', line(l1));
+      const zero = l1.indexOf(0);
+      const message =
+        strength === 0
+          ? 'λ = 0: no penalty, so the weight stays at 1.5.'
+          : `After ${STEPS} steps, L2 has shrunk the weight to ${l2.at(-1)!.toFixed(3)}: small, but not 0. ` +
+            (zero > 0
+              ? `L1 reaches exactly 0 at step ${zero} and stays there.`
+              : `L1 has brought it to ${l1.at(-1)!.toFixed(2)}.`);
+      this.querySelector('.result')!.textContent = message;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `A weight starting at 1.5, shrunk by the penalty alone. ${message}`,
+      );
+    }
+  }
+
+  customElements.define('weight-shrink-explorer', WeightShrinkExplorer);
+</script>
+
+<style>
+  weight-shrink-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+    border-top: var(--line);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .l2 {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .l1 {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 12 7;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .note {
+    padding: 10px 20px 14px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

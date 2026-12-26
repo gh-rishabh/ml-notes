@@ -1,0 +1,83 @@
+---
+/** The two penalties for one weight: L2 adds w², a smooth bowl; L1 adds |w|, a sharp V. */
+const LEFT = 30;
+const RIGHT = 450;
+const TOP = 20;
+const BOTTOM = 250;
+const toX = (w: number) => LEFT + ((w + 2) / 4) * (RIGHT - LEFT);
+const toY = (penalty: number) => BOTTOM - (penalty / 4) * (BOTTOM - TOP);
+const curve = (penalty: (w: number) => number) =>
+  Array.from({ length: 81 }, (_, index) => -2 + index * 0.05)
+    .map(
+      (w, index) => `${index === 0 ? 'M' : 'L'}${toX(w).toFixed(1)} ${toY(penalty(w)).toFixed(1)}`,
+    )
+    .join(' ');
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 360"
+    role="img"
+    aria-label="The penalty added for one weight w, from −2 to 2. L2 adds w squared: a smooth bowl that is very flat near 0 and steep for big weights. L1 adds the size of w: a sharp V shape with the same slope everywhere, right down to 0."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="axis" d={`M${toX(0)} ${TOP} V${BOTTOM} M${LEFT} ${BOTTOM} H${RIGHT}`}></path>
+    <path class="l2" d={curve((w) => w * w)}></path>
+    <path class="l1" d={curve((w) => Math.abs(w))}></path>
+    <text x={LEFT} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      −2
+    </text>
+    <text x={toX(0)} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={RIGHT} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      2
+    </text>
+    <text x={toX(0) + 12} y={TOP + 20} fill="var(--colour-ink-soft)">
+      penalty
+    </text>
+    <path class="l2" d="M20 312 H60"></path>
+    <text x="70" y="320" fill="var(--colour-ink)">
+      L2: w²
+    </text>
+    <path class="l1" d="M240 312 H280"></path>
+    <text x="290" y="320" fill="var(--colour-ink)">
+      L1: |w|
+    </text>
+    <text x="20" y="352" fill="var(--colour-ink-soft)">
+      x-axis: the weight w
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .l2 {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .l1 {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 12 7;
+  }
+</style>

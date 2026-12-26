@@ -50,6 +50,7 @@ import OneAlgorithmManyModelsDiagram from './diagrams/OneAlgorithmManyModelsDiag
 import OutOfBagDiagram from './diagrams/OutOfBagDiagram.astro';
 import OutlierPullDiagram from './diagrams/OutlierPullDiagram.astro';
 import ParallelTrainingDiagram from './diagrams/ParallelTrainingDiagram.astro';
+import PenaltyShapesGraph from './diagrams/PenaltyShapesGraph.astro';
 import PerceptronDiagram from './diagrams/PerceptronDiagram.astro';
 import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
 import PlayTreeDiagram from './diagrams/PlayTreeDiagram.astro';
@@ -105,6 +106,7 @@ import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import MarginExplorer from './interactive/MarginExplorer.astro';
 import ModelComplexityExplorer from './interactive/ModelComplexityExplorer.astro';
 import NearestFruitExplorer from './interactive/NearestFruitExplorer.astro';
+import NeuronCountFitExplorer from './interactive/NeuronCountFitExplorer.astro';
 import OlsFitExplorer from './interactive/OlsFitExplorer.astro';
 import OutlierLineExplorer from './interactive/OutlierLineExplorer.astro';
 import PassProbabilityExplorer from './interactive/PassProbabilityExplorer.astro';
@@ -115,6 +117,7 @@ import PolynomialCurveExplorer from './interactive/PolynomialCurveExplorer.astro
 import PrecisionRecallExplorer from './interactive/PrecisionRecallExplorer.astro';
 import RandomSampleExplorer from './interactive/RandomSampleExplorer.astro';
 import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
+import RegularisationExplorer from './interactive/RegularisationExplorer.astro';
 import RidgeLassoExplorer from './interactive/RidgeLassoExplorer.astro';
 import RocThresholdExplorer from './interactive/RocThresholdExplorer.astro';
 import SalarySplitExplorer from './interactive/SalarySplitExplorer.astro';
@@ -125,6 +128,7 @@ import SvrTubeExplorer from './interactive/SvrTubeExplorer.astro';
 import ThresholdGainExplorer from './interactive/ThresholdGainExplorer.astro';
 import TreeDepthExplorer from './interactive/TreeDepthExplorer.astro';
 import VanishingGradientExplorer from './interactive/VanishingGradientExplorer.astro';
+import WeightShrinkExplorer from './interactive/WeightShrinkExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -212,6 +216,7 @@ export const noteComponents = {
   MultiLayerNetworkDiagram,
   MultiPathNetworkDiagram,
   NearestFruitExplorer,
+  NeuronCountFitExplorer,
   NumberTiles,
   OlsAreasDiagram,
   OlsFitExplorer,
@@ -222,6 +227,7 @@ export const noteComponents = {
   ParallelTrainingDiagram,
   PassProbabilityExplorer,
   PenaltyCurveExplorer,
+  PenaltyShapesGraph,
   PerceptronCombiner,
   PerceptronDiagram,
   PlacementPredictor,
@@ -235,6 +241,7 @@ export const noteComponents = {
   RSquaredDiagram,
   RandomSampleExplorer,
   RegressionLossExplorer,
+  RegularisationExplorer,
   RidgeLassoExplorer,
   RocCurveDiagram,
   RocThresholdExplorer,
@@ -263,6 +270,7 @@ export const noteComponents = {
   VectorisedPredictionDiagram,
   WarmupScheduleGraph,
   WeightMatrixDiagram,
+  WeightShrinkExplorer,
   WeightSpreadDiagram,
   WeightSymmetryDiagram,
   XBar,
