@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "l1-l2-regularisation",
+  "featuredTopicId": "activation-functions",
   "subjects": [
     {
       "id": "machine-learning",
@@ -117,6 +117,10 @@
         {
           "id": "l1-l2-regularisation",
           "name": "L1 and L2 regularisation"
+        },
+        {
+          "id": "activation-functions",
+          "name": "Activation functions"
         },
         {
           "id": "cnn",

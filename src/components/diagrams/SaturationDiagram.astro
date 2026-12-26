@@ -1,0 +1,110 @@
+---
+/** Sigmoid saturates: for big inputs it goes flat and its slope is almost 0. ReLU keeps rising on the positive side. */
+import { ACTIVATIONS } from '@/lib/activation-functions';
+
+const LEFT = 30;
+const RIGHT = 465;
+const TOP = 20;
+const BOTTOM = 230;
+const toX = (z: number) => LEFT + ((z + 6) / 12) * (RIGHT - LEFT);
+const toY = (v: number) => BOTTOM - (v / 2) * (BOTTOM - TOP);
+const line = (key: string) =>
+  Array.from({ length: 121 }, (_, index) => -6 + index * 0.1)
+    .map(
+      (z, index) =>
+        `${index === 0 ? 'M' : 'L'}${toX(z).toFixed(1)} ${toY(ACTIVATIONS[key]!.value(z)).toFixed(1)}`,
+    )
+    .join(' ');
+// Where sigmoid's slope is below 0.05, it has saturated.
+const flatEdge = 2.94;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 340"
+    role="img"
+    aria-label="Sigmoid and ReLU for inputs from −6 to 6. Beyond about −3 and +3, sigmoid is almost flat: its slope is below 0.05, so it has saturated and gradients vanish there. ReLU is flat at 0 for negative inputs but keeps rising for positive inputs without ever flattening."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <rect
+      x={toX(-6)}
+      y={TOP}
+      width={toX(-flatEdge) - toX(-6)}
+      height={BOTTOM - TOP}
+      fill="var(--colour-pink-pale)"
+    ></rect>
+    <rect
+      x={toX(flatEdge)}
+      y={TOP}
+      width={toX(6) - toX(flatEdge)}
+      height={BOTTOM - TOP}
+      fill="var(--colour-pink-pale)"
+    ></rect>
+    <path class="axis" d={`M${toX(0)} ${TOP} V${BOTTOM} M${LEFT} ${BOTTOM} H${RIGHT}`}></path>
+    <defs>
+      <clipPath id="saturation-area">
+        <rect x={LEFT} y={TOP} width={RIGHT - LEFT} height={BOTTOM - TOP + 4}></rect>
+      </clipPath>
+    </defs>
+    <path class="relu" d={line('relu')} clip-path="url(#saturation-area)"></path>
+    <path class="sigmoid" d={line('sigmoid')}></path>
+    <text x={toX(-6) + 8} y={TOP + 28} fill="var(--colour-no-text)">
+      flat
+    </text>
+    <text x={toX(6) - 8} y={TOP + 28} text-anchor="end" fill="var(--colour-no-text)">
+      flat
+    </text>
+    <text x={LEFT} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      −6
+    </text>
+    <text x={toX(0)} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+      6
+    </text>
+    <path class="sigmoid" d="M20 292 H60"></path>
+    <text x="70" y="300" fill="var(--colour-ink)">
+      sigmoid
+    </text>
+    <path class="relu" d="M220 292 H260"></path>
+    <text x="270" y="300" fill="var(--colour-ink)">
+      ReLU
+    </text>
+    <text x="20" y="332" fill="var(--colour-ink-soft)">
+      Pink: sigmoid's slope is below 0.05
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .sigmoid {
+    stroke: var(--colour-blue);
+    stroke-width: 4.5;
+  }
+
+  .relu {
+    stroke: var(--colour-green);
+    stroke-width: 4;
+    stroke-dasharray: 12 7;
+  }
+</style>

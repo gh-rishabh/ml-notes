@@ -1,0 +1,30 @@
+---
+title: The dying ReLU problem
+shortTitle: Dying ReLU
+intro: A ReLU neuron whose weighted sum is always negative outputs 0 for every input. Its slope is 0 too, so it can never learn again.
+---
+
+<DeadNeuronExplorer />
+
+## What a dead neuron is
+
+- ReLU outputs 0 whenever its weighted sum z is 0 or below, and its slope there is 0
+- If z is negative for **every** input, the neuron always outputs 0
+- Its weights' gradients are all multiplied by that slope of 0, so its weights never change
+- The neuron is **dead**. It usually stays dead, because nothing pushes z back above 0
+- If many neurons die, say more than half, the network loses most of its power to learn
+
+## Why it happens
+
+The weighted sum is z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b. It turns negative for every input in two main ways:
+
+1. **A high learning rate.** One big update can push the weights far into the negative
+2. **A large negative bias.** It outweighs the inputs, which are small after scaling. A high learning rate can also push the bias there
+
+Try the experiment above. The same network, trained with higher and higher learning rates: more and more neurons die. At 0.3 almost all of them are dead, and the network cannot learn at all.
+
+## How to fix it
+
+1. **Use a lower learning rate**
+2. **Start the biases at a small positive value**, such as 0.01, so neurons start out firing
+3. **Use a ReLU variant** that keeps a small slope for negative inputs. That is the next part

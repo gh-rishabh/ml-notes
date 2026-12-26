@@ -1,0 +1,31 @@
+---
+title: Why neural networks need activation functions
+shortTitle: Why we need them
+intro: Without an activation function, a neural network of any size can only draw a straight line.
+---
+
+<LinearVsReluExplorer />
+
+## What an activation function is
+
+- Every neuron first works out a weighted sum of its inputs plus a bias: z = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + b
+- Then it passes z through a function, g(z). That function is the **activation function**
+- It acts like a gate: it decides whether the neuron fires, and how strongly
+- Sigmoid, tanh, ReLU and softmax are all activation functions
+
+## Why we need them
+
+- Without one, each layer just multiplies by weights and adds a bias. That is a **linear** step
+- A linear step after a linear step is still one linear step. Stack 10 layers, and the network still acts like a single layer
+- So it can only learn a straight line, just like linear or logistic regression
+
+With two layers and no activation:
+
+<Formula>ŷ = W<sub>2</sub>(W<sub>1</sub>x + b<sub>1</sub>) + b<sub>2</sub> = (W<sub>2</sub>W<sub>1</sub>)x + (W<sub>2</sub>b<sub>1</sub> + b<sub>2</sub>)</Formula>
+
+That is one weight times x, plus one bias: a straight line.
+
+- A **non-linear** activation lets each layer bend its output, and the next layer combine the bends
+- With enough neurons, a network with non-linear activations can fit almost any pattern. This is called the **universal approximation theorem**
+
+Try the experiment above. The same network with two hidden layers of 32 neurons fits a straight line through the curve with no activation, and follows the curve with ReLU.

@@ -60,6 +60,7 @@ import ProblemsAndFixesDiagram from './diagrams/ProblemsAndFixesDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import RocCurveDiagram from './diagrams/RocCurveDiagram.astro';
 import RowsPerUpdateDiagram from './diagrams/RowsPerUpdateDiagram.astro';
+import SaturationDiagram from './diagrams/SaturationDiagram.astro';
 import ScalingMethodsDiagram from './diagrams/ScalingMethodsDiagram.astro';
 import SequentialTrainingDiagram from './diagrams/SequentialTrainingDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
@@ -75,6 +76,7 @@ import WarmupScheduleGraph from './diagrams/WarmupScheduleGraph.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import WeightSpreadDiagram from './diagrams/WeightSpreadDiagram.astro';
 import WeightSymmetryDiagram from './diagrams/WeightSymmetryDiagram.astro';
+import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
@@ -84,6 +86,7 @@ import BatchSizeExplorer from './interactive/BatchSizeExplorer.astro';
 import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
 import BestQuestionExplorer from './interactive/BestQuestionExplorer.astro';
 import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
+import DeadNeuronExplorer from './interactive/DeadNeuronExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import DistanceExplorer from './interactive/DistanceExplorer.astro';
@@ -101,6 +104,7 @@ import KFoldExplorer from './interactive/KFoldExplorer.astro';
 import KdTreeExplorer from './interactive/KdTreeExplorer.astro';
 import KernelLiftExplorer from './interactive/KernelLiftExplorer.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
+import LinearVsReluExplorer from './interactive/LinearVsReluExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
 import LossTermExplorer from './interactive/LossTermExplorer.astro';
 import MarginExplorer from './interactive/MarginExplorer.astro';
@@ -139,6 +143,7 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  ActivationFunctionExplorer,
   ActivationSlopeGraph,
   AdjustedRSquaredExplorer,
   AgeTreeExplorer,
@@ -164,6 +169,7 @@ export const noteComponents = {
   CostCurveExplorer,
   CostShapesDiagram,
   DataSplitDiagram,
+  DeadNeuronExplorer,
   DecisionBoundaryExplorer,
   DegreeShapesDiagram,
   DependencyChainDiagram,
@@ -203,6 +209,7 @@ export const noteComponents = {
   LineOrSigmoidDiagram,
   LineScoreDiagram,
   LinearLimitDiagram,
+  LinearVsReluExplorer,
   LocalMinimumDiagram,
   LogLossExplorer,
   LogicGatesDiagram,
@@ -247,6 +254,7 @@ export const noteComponents = {
   RocThresholdExplorer,
   RowsPerUpdateDiagram,
   SalarySplitExplorer,
+  SaturationDiagram,
   ScalingMethodsDiagram,
   ScalingPathExplorer,
   SequentialTrainingDiagram,

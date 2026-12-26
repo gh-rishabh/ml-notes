@@ -1,0 +1,268 @@
+---
+/**
+ * A real experiment: the same ReLU network trained with four learning rates, showing which of its
+ * 64 hidden neurons ended up dead. Trained when the site is built.
+ */
+import { makeNoisyCurveSample, trainSmallNetwork } from '@/lib/small-network';
+
+const RATES = [0.001, 0.01, 0.1, 0.3];
+const data = makeNoisyCurveSample();
+const results = RATES.map((learningRate) => {
+  const network = trainSmallNetwork(data, { learningRate, hidden: 32, steps: 2000 });
+  const { first, second } = network.deadNeurons;
+  return { learningRate, first, second, trainLoss: network.trainLoss };
+});
+const CELL = 24;
+const GAP = 4;
+const blockX = [20, 255];
+const cells = [0, 1].flatMap((layer) =>
+  Array.from({ length: 32 }, (_, index) => ({
+    layer,
+    index,
+    x: blockX[layer]! + (index % 8) * (CELL + GAP),
+    y: 50 + Math.floor(index / 8) * (CELL + GAP),
+  })),
+);
+---
+
+<dead-neuron-explorer data-results={JSON.stringify(results)}>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Learning rate</legend>
+      {RATES.map((rate, index) => (
+        <label class="choice">
+          <input type="radio" name="dead-rate" value={index} checked={index === 1} />
+          <span>{rate}</span>
+        </label>
+      ))}
+    </fieldset>
+    <svg
+      viewBox="0 0 480 180"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <text x={blockX[0]} y="30" fill="var(--colour-ink)">
+        Hidden layer 1
+      </text>
+      <text x={blockX[1]} y="30" fill="var(--colour-ink)">
+        Hidden layer 2
+      </text>
+      {cells.map((cell) => (
+        <g data-cell={`${cell.layer}-${cell.index}`}>
+          <rect x={cell.x} y={cell.y} width={CELL} height={CELL} />
+          <path class="cross" d={`M${cell.x + 5} ${cell.y + 5} l14 14 m0 -14 l-14 14`} />
+        </g>
+      ))}
+    </svg>
+    <ul class="key">
+      <li>
+        <span class="swatch alive"></span>Alive
+      </li>
+      <li>
+        <span class="swatch dead"></span>Dead: outputs 0 for every input
+      </li>
+    </ul>
+    <dl class="numbers">
+      <div>
+        <dt>Dead neurons</dt>
+        <dd data-dead></dd>
+      </div>
+      <div>
+        <dt>Training loss</dt>
+        <dd data-loss></dd>
+      </div>
+    </dl>
+    <p class="result" aria-live="polite"></p>
+    <p class="note">
+      Real training with Adam on the curved sample data, two hidden layers of 32 ReLU neurons.
+    </p>
+  </form>
+</dead-neuron-explorer>
+
+<script>
+  interface Result {
+    learningRate: number;
+    first: boolean[];
+    second: boolean[];
+    trainLoss: number;
+  }
+
+  class DeadNeuronExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const results = JSON.parse(this.dataset.results!) as Result[];
+      const result =
+        results[
+          Number(this.querySelector<HTMLInputElement>('input[name="dead-rate"]:checked')!.value)
+        ]!;
+      const layers = [result.first, result.second];
+      this.querySelectorAll<SVGGElement>('[data-cell]').forEach((cell) => {
+        const [layer, index] = cell.dataset.cell!.split('-').map(Number);
+        cell.setAttribute('class', layers[layer!]![index!] ? 'dead' : 'alive');
+      });
+      const dead = layers.flat().filter(Boolean).length;
+      this.querySelector('[data-dead]')!.textContent = `${dead} of 64`;
+      this.querySelector('[data-loss]')!.textContent = result.trainLoss.toFixed(3);
+      const verdict =
+        dead > 56
+          ? 'Almost every neuron is dead, so the network cannot learn at all.'
+          : dead > 32
+            ? 'Most neurons have died. The network is working with a fraction of its power.'
+            : 'Only a few neurons have died. Most can still learn.';
+      this.querySelector('.result')!.textContent = verdict;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `With learning rate ${result.learningRate}, ${dead} of the 64 hidden neurons are dead. ${verdict}`,
+      );
+    }
+  }
+
+  customElements.define('dead-neuron-explorer', DeadNeuronExplorer);
+</script>
+
+<style>
+  dead-neuron-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+    border-top: var(--line);
+  }
+
+  :global(dead-neuron-explorer .alive) rect,
+  .swatch.alive {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+    stroke-width: 2;
+  }
+
+  :global(dead-neuron-explorer .dead) rect {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+  }
+
+  .cross {
+    display: none;
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2.5;
+  }
+
+  :global(dead-neuron-explorer .dead) .cross {
+    display: inline;
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 4px 20px 14px;
+    list-style: none;
+    font-size: 16px;
+  }
+
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--colour-blue);
+    background: var(--colour-sky);
+  }
+
+  .swatch.dead {
+    border: 2px dashed var(--colour-ink-soft);
+    background: var(--colour-surface);
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: var(--line);
+  }
+
+  .numbers div {
+    padding: 12px 20px;
+  }
+
+  .numbers div + div {
+    border-left: var(--line);
+  }
+
+  dt {
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .note {
+    padding: 10px 20px 14px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

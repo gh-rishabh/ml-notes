@@ -1,0 +1,24 @@
+---
+title: What makes a good activation function
+shortTitle: A good one
+intro: Five qualities. The most important is being non-linear, and the most troublesome is saturating.
+---
+
+<SaturationDiagram />
+
+## The five qualities
+
+1. **Non-linear:** so the network can learn curved patterns. This is the one that is truly needed
+2. **Differentiable:** backpropagation needs the slope at every point. ReLU has no slope at exactly 0, but that one point is easy to work around
+3. **Cheap to compute:** the function and its slope are worked out millions of times, so simple maths keeps training fast
+4. **Zero-centred:** outputs that average around 0 help training converge faster
+5. **Non-saturating:** it should not squash big inputs flat
+
+## What saturating means
+
+- A **saturating** function squeezes every input into a small range. Sigmoid squeezes everything into 0 to 1, and tanh into −1 to 1
+- For big inputs, the curve goes flat, so its **slope is almost 0**
+- Backpropagation multiplies these slopes together layer by layer, so the gradient **vanishes**, and the early layers stop learning
+- **ReLU** does not saturate for positive inputs: it keeps rising, and its slope stays 1
+
+The drawing shows it. In the pink zones, beyond about −3 and +3, sigmoid's slope is below 0.05.

@@ -1,5 +1,34 @@
 [
   {
+    "topicId": "activation-functions",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Activation functions",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why networks need activation functions, with a real experiment fitting a curve with no activation and with ReLU.",
+      "Part 2: the five qualities of a good activation function, with a drawing of sigmoid saturating.",
+      "Part 3: sigmoid, tanh and ReLU, with an explorer of their shapes and slopes.",
+      "Part 4: the dying ReLU problem, with a real experiment counting dead neurons at four learning rates.",
+      "Part 5: Leaky ReLU, PReLU, ELU and SELU, with the same explorer.",
+      "Corrected: ELU's usual α is 1, PReLU's slope is learned, and SELU only self-normalises under certain conditions."
+    ]
+  },
+  {
+    "topicId": "website",
+    "version": 13,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Experiments can switch off the activation",
+    "request": "",
+    "removed": [],
+    "added": [
+      "The shared training code can now train with no activation and count dead ReLU neurons. Earlier experiments did not change."
+    ]
+  },
+  {
     "topicId": "l1-l2-regularisation",
     "version": 1,
     "date": "2026-12-26",

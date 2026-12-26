@@ -1,0 +1,44 @@
+---
+title: ReLU variants
+shortTitle: ReLU variants
+intro: Leaky ReLU, PReLU, ELU and SELU keep what is good about ReLU, but give negative inputs a slope, so neurons can't die.
+---
+
+<ActivationFunctionExplorer functions={['relu', 'leakyRelu', 'prelu', 'elu', 'selu']} initial="leakyRelu" idPrefix="variant" />
+
+## Leaky ReLU
+
+<Formula>f(z) = z if z > 0, otherwise 0.01z</Formula>
+
+- For negative inputs, the slope is **0.01** instead of 0, so a small gradient always flows and no neuron dies
+- It does not saturate, it is cheap, and its outputs are closer to zero-centred
+- The 0.01 was chosen by experiment. Other small values work too
+
+## PReLU (parametric ReLU)
+
+<Formula>f(z) = z if z > 0, otherwise a × z</Formula>
+
+- The same as Leaky ReLU, but the negative slope **a** is a **parameter learned in training**, like a weight
+- That gives it a little more flexibility, and sometimes better results
+
+## ELU (exponential linear unit)
+
+<Formula>f(z) = z if z > 0, otherwise α(e<sup>z</sup> − 1)</Formula>
+
+- Negative inputs curve smoothly down towards −α. The usual α is **1**
+- Its outputs are closer to zero-centred, so it often converges faster, and it often does better on new data than ReLU
+- With α = 1 it is smooth at 0 too, so it is differentiable everywhere
+- **Bad:** e<sup>z</sup> is slower to compute
+
+## SELU (scaled ELU)
+
+<Formula>f(z) = λz if z > 0, otherwise λα(e<sup>z</sup> − 1)</Formula>
+
+- ELU scaled by fixed constants: **λ ≈ 1.0507** and **α ≈ 1.6733**
+- It is **self-normalising**: layer after layer, the outputs tend to keep a mean of 0 and a standard deviation of 1 by themselves, so training converges fast
+- That only works with LeCun-normal starting weights, scaled inputs, and a plain stack of dense layers
+- It is still quite new and less used
+
+<Callout title="Which one to use?">
+  Start with ReLU in the hidden layers. If many neurons die, try Leaky ReLU or ELU. For the output layer, use sigmoid for yes/no, softmax for several classes, and no activation (linear) for regression.
+</Callout>

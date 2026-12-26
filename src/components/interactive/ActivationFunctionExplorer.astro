@@ -1,0 +1,312 @@
+---
+/** Pick an activation function and see its shape, its slope and its main properties. */
+import RangeSlider from './RangeSlider.astro';
+
+interface Props {
+  functions: string[];
+  initial: string;
+  /** Keeps ids unique if two explorers ever share a page. */
+  idPrefix?: string;
+}
+
+const { functions, initial, idPrefix = 'activation' } = Astro.props;
+const LABELS: Record<string, string> = {
+  sigmoid: 'Sigmoid',
+  tanh: 'Tanh',
+  relu: 'ReLU',
+  leakyRelu: 'Leaky ReLU',
+  prelu: 'PReLU',
+  elu: 'ELU',
+  selu: 'SELU',
+};
+const LEFT = 40;
+const RIGHT = 465;
+const TOP = 15;
+const BOTTOM = 255;
+const toX = (z: number) => LEFT + ((z + 4) / 8) * (RIGHT - LEFT);
+const toY = (v: number) => BOTTOM - ((v + 2) / 6) * (BOTTOM - TOP);
+---
+
+<activation-function-explorer data-initial={initial} data-prefix={idPrefix}>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Activation function</legend>
+      {functions.map((key) => (
+        <label class="choice">
+          <input type="radio" name={`${idPrefix}-function`} value={key} checked={key === initial} />
+          <span>{LABELS[key]}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="sliders" data-setting hidden>
+      <RangeSlider
+        id={`${idPrefix}-setting`}
+        name="Setting"
+        min={0}
+        max={2}
+        step={0.05}
+        value={1}
+      />
+    </div>
+    <svg
+      viewBox="0 0 480 350"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="grid" d={[-1, 1, 3].map((v) => `M${LEFT} ${toY(v)} H${RIGHT}`).join(' ')}></path>
+      <path class="axis" d={`M${toX(0)} ${TOP} V${BOTTOM} M${LEFT} ${toY(0)} H${RIGHT}`}></path>
+      <path class="slope" data-slope></path>
+      <path class="value" data-value></path>
+      {[-1, 1, 3].map((v) => (
+        <text x={LEFT - 8} y={toY(v) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+          {v}
+        </text>
+      ))}
+      <text x={LEFT} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+        −4
+      </text>
+      <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+        4
+      </text>
+      <path class="value" d="M20 322 H60"></path>
+      <text x="70" y="330" fill="var(--colour-ink)">
+        function
+      </text>
+      <path class="slope" d="M220 322 H260"></path>
+      <text x="270" y="330" fill="var(--colour-ink)">
+        its slope
+      </text>
+    </svg>
+    <dl class="facts"></dl>
+  </form>
+</activation-function-explorer>
+
+<script>
+  import { ACTIVATIONS } from '@/lib/activation-functions';
+
+  const LEFT = 40;
+  const RIGHT = 465;
+  const TOP = 15;
+  const BOTTOM = 255;
+  const toX = (z: number) => LEFT + ((z + 4) / 8) * (RIGHT - LEFT);
+  const toY = (v: number) => BOTTOM - ((Math.max(-2, Math.min(4, v)) + 2) / 6) * (BOTTOM - TOP);
+  const SETTINGS: Record<string, { name: string; min: number; max: number; value: number }> = {
+    prelu: { name: 'Negative slope a (learned in training)', min: 0, max: 0.5, value: 0.25 },
+    elu: { name: 'α', min: 0.1, max: 2, value: 1 },
+  };
+  const FACTS: Record<string, [string, string][]> = {
+    sigmoid: [
+      ['Range', '0 to 1'],
+      ['Zero-centred', 'No'],
+      ['Saturates', 'Yes, both sides'],
+      ['Use', 'Output layer for yes/no'],
+    ],
+    tanh: [
+      ['Range', '−1 to 1'],
+      ['Zero-centred', 'Yes'],
+      ['Saturates', 'Yes, both sides'],
+      ['Use', 'Rare in hidden layers now'],
+    ],
+    relu: [
+      ['Range', '0 to ∞'],
+      ['Zero-centred', 'No'],
+      ['Saturates', 'No, on the positive side'],
+      ['Can die', 'Yes'],
+    ],
+    leakyRelu: [
+      ['Range', '−∞ to ∞'],
+      ['Zero-centred', 'Close to it'],
+      ['Negative slope', '0.01, fixed'],
+      ['Can die', 'No'],
+    ],
+    prelu: [
+      ['Range', '−∞ to ∞'],
+      ['Zero-centred', 'Close to it'],
+      ['Negative slope', 'a, learned'],
+      ['Can die', 'No'],
+    ],
+    elu: [
+      ['Range', '−α to ∞'],
+      ['Zero-centred', 'Close to it'],
+      ['Smooth at 0', 'Only when α = 1'],
+      ['Can die', 'No'],
+    ],
+    selu: [
+      ['Range', 'About −1.76 to ∞'],
+      ['Self-normalising', 'Yes, with LeCun-normal weights'],
+      ['Constants', 'λ = 1.0507, α = 1.6733'],
+      ['Can die', 'No'],
+    ],
+  };
+
+  class ActivationFunctionExplorer extends HTMLElement {
+    private current = '';
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const prefix = this.dataset.prefix!;
+      const key = this.querySelector<HTMLInputElement>(
+        `input[name="${prefix}-function"]:checked`,
+      )!.value;
+      const slider = this.querySelector<HTMLInputElement>(`#${prefix}-setting`)!;
+      const setting = SETTINGS[key];
+      const box = this.querySelector<HTMLElement>('[data-setting]')!;
+      box.hidden = !setting;
+      if (setting && key !== this.current) {
+        slider.min = String(setting.min);
+        slider.max = String(setting.max);
+        slider.value = String(setting.value);
+        this.querySelector(`label[for="${slider.id}"] span`)!.textContent = setting.name;
+      }
+      this.current = key;
+      const value = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = value.toFixed(2);
+      const activation = ACTIVATIONS[key]!;
+      const zs = Array.from({ length: 161 }, (_, index) => -4 + index * 0.05);
+      const line = (pick: (z: number) => number) =>
+        zs
+          .map(
+            (z, index) =>
+              `${index === 0 ? 'M' : 'L'}${toX(z).toFixed(1)} ${toY(pick(z)).toFixed(1)}`,
+          )
+          .join(' ');
+      this.querySelector('[data-value]')!.setAttribute(
+        'd',
+        line((z) => activation.value(z, value)),
+      );
+      this.querySelector('[data-slope]')!.setAttribute(
+        'd',
+        line((z) => activation.slope(z, value)),
+      );
+      const facts = FACTS[key]!;
+      this.querySelector('.facts')!.replaceChildren(
+        ...facts.map(([term, detail]) => {
+          const row = document.createElement('div');
+          const dt = document.createElement('dt');
+          dt.textContent = term;
+          const dd = document.createElement('dd');
+          dd.textContent = detail;
+          row.append(dt, dd);
+          return row;
+        }),
+      );
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `${activation.name}: its shape and slope for inputs from −4 to 4. ${facts.map(([t, d]) => `${t}: ${d}`).join('. ')}.`,
+      );
+    }
+  }
+
+  customElements.define('activation-function-explorer', ActivationFunctionExplorer);
+</script>
+
+<style>
+  activation-function-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+    border-top: var(--line);
+  }
+
+  .sliders[hidden] {
+    display: none;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+    border-top: var(--line);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .grid {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+  }
+
+  .value {
+    stroke: var(--colour-blue);
+    stroke-width: 4.5;
+  }
+
+  .slope {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3.5;
+    stroke-dasharray: 10 6;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: var(--line);
+  }
+
+  .facts :global(div) {
+    padding: 10px 16px;
+    border-bottom: var(--line);
+  }
+
+  .facts :global(div:nth-child(odd)) {
+    border-right: var(--line);
+  }
+
+  .facts :global(dt) {
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  .facts :global(dd) {
+    margin: 2px 0 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+</style>

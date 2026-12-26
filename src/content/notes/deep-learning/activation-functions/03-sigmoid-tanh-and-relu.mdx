@@ -1,0 +1,40 @@
+---
+title: Sigmoid, tanh and ReLU
+shortTitle: Sigmoid, tanh, ReLU
+intro: The three classic activation functions. Sigmoid now lives in output layers, and ReLU is the default for hidden layers.
+---
+
+<ActivationFunctionExplorer functions={['sigmoid', 'tanh', 'relu']} initial="sigmoid" idPrefix="classic" />
+
+## Sigmoid
+
+<Formula>σ(z) = 1 ÷ (1 + e<sup>−z</sup>)</Formula>
+
+- **Good:** its output, between 0 and 1, reads as a probability. That makes it the choice for the **output layer of yes/no problems**
+- **Good:** it is non-linear and smooth, so it is differentiable everywhere
+- **Bad:** it saturates, and its slope is at most **0.25**, so gradients vanish in deep networks
+- **Bad:** it is **not zero-centred**: every output is positive
+- **Bad:** e<sup>z</sup> is slower to compute than simple maths
+
+Why does not zero-centred hurt? A neuron's inputs are all positive sigmoid outputs, so the slopes of all the weights going **into that neuron** have the same sign. They must all grow or all shrink together, so training zig-zags towards the best weights instead of going straight there.
+
+## Tanh
+
+<Formula>tanh(z) = (e<sup>z</sup> − e<sup>−z</sup>) ÷ (e<sup>z</sup> + e<sup>−z</sup>)</Formula>
+
+- The same S shape, but from **−1 to 1**, so it **is zero-centred** and trains faster than sigmoid
+- Its slope, 1 − tanh²(z), is at most **1**
+- **Bad:** it still saturates, so vanishing gradients remain, and it still needs e<sup>z</sup>
+
+## ReLU
+
+<Formula>ReLU(z) = max(0, z)</Formula>
+
+- **Good:** it does not saturate for positive inputs, it is very cheap, and training converges fast
+- **Bad:** it has no slope at exactly 0. Libraries simply use 0 there
+- **Bad:** it is not zero-centred. Batch normalisation helps with that
+- **Bad:** neurons can **die**. That is the next part
+
+<ActivationSlopeGraph />
+
+The slopes side by side: sigmoid peaks at 0.25, tanh at 1, and ReLU is 1 for every positive input.
