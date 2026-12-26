@@ -20,12 +20,16 @@ import DegreeShapesDiagram from './diagrams/DegreeShapesDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
 import DescentPathDiagram from './diagrams/DescentPathDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
+import EarlyStoppingGraph from './diagrams/EarlyStoppingGraph.astro';
+import FeatureHierarchyDiagram from './diagrams/FeatureHierarchyDiagram.astro';
 import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
 import ForestRangeDiagram from './diagrams/ForestRangeDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
 import ForwardNetworkDiagram from './diagrams/ForwardNetworkDiagram.astro';
 import GradientChainDiagram from './diagrams/GradientChainDiagram.astro';
 import GradientDescentGraph from './diagrams/GradientDescentGraph.astro';
+import HiddenLayerSizesDiagram from './diagrams/HiddenLayerSizesDiagram.astro';
+import ImprovementRoadmapDiagram from './diagrams/ImprovementRoadmapDiagram.astro';
 import KernelShapesDiagram from './diagrams/KernelShapesDiagram.astro';
 import LayerShapesDiagram from './diagrams/LayerShapesDiagram.astro';
 import LineOrSigmoidDiagram from './diagrams/LineOrSigmoidDiagram.astro';
@@ -49,6 +53,7 @@ import PlaneFitDiagram from './diagrams/PlaneFitDiagram.astro';
 import PlayTreeDiagram from './diagrams/PlayTreeDiagram.astro';
 import PolynomialFitDiagram from './diagrams/PolynomialFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
+import ProblemsAndFixesDiagram from './diagrams/ProblemsAndFixesDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import RocCurveDiagram from './diagrams/RocCurveDiagram.astro';
 import RowsPerUpdateDiagram from './diagrams/RowsPerUpdateDiagram.astro';
@@ -61,7 +66,9 @@ import SvmMarginDiagram from './diagrams/SvmMarginDiagram.astro';
 import TimeSeriesSplitDiagram from './diagrams/TimeSeriesSplitDiagram.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import VectorisedPredictionDiagram from './diagrams/VectorisedPredictionDiagram.astro';
+import WarmupScheduleGraph from './diagrams/WarmupScheduleGraph.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
+import WeightSymmetryDiagram from './diagrams/WeightSymmetryDiagram.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
@@ -151,7 +158,9 @@ export const noteComponents = {
   DescentStepExplorer,
   DimensionsDiagram,
   DistanceExplorer,
+  EarlyStoppingGraph,
   ErrorMetricsExplorer,
+  FeatureHierarchyDiagram,
   FibonacciCallTreeExplorer,
   FitComparisonDiagram,
   FoldScoresExplorer,
@@ -163,7 +172,9 @@ export const noteComponents = {
   ForwardPassCalculator,
   GradientChainDiagram,
   GradientDescentGraph,
+  HiddenLayerSizesDiagram,
   HousePriceExplorer,
+  ImprovementRoadmapDiagram,
   ImpurityExplorer,
   KFoldExplorer,
   KdTreeExplorer,
@@ -206,6 +217,7 @@ export const noteComponents = {
   PolynomialFitDiagram,
   PrecisionRecallExplorer,
   ProbabilityBandsDiagram,
+  ProblemsAndFixesDiagram,
   RSquaredDiagram,
   RandomSampleExplorer,
   RegressionLossExplorer,
@@ -232,6 +244,8 @@ export const noteComponents = {
   TreeDepthExplorer,
   VanishingGradientExplorer,
   VectorisedPredictionDiagram,
+  WarmupScheduleGraph,
   WeightMatrixDiagram,
+  WeightSymmetryDiagram,
   XBar,
 };

@@ -1,0 +1,26 @@
+---
+title: Two ways to improve a neural network
+shortTitle: Two ways
+intro: Getting a network to work is easy. Making it better takes two jobs. Tune its settings, and fix the problems that hold it back.
+---
+
+<ImprovementRoadmapDiagram />
+
+## Job 1: tune the hyperparameters
+
+- **Hyperparameters** are the settings you choose before training. The network learns its weights, but you pick these
+- There are seven big ones: hidden layers, neurons per layer, learning rate, optimizer, batch size, activation function and epochs
+- Good values alone can lift a network's results
+
+## Job 2: fix the problems
+
+Even with good settings, a deep network can struggle. Four problems come up again and again:
+
+1. **Vanishing or exploding gradients:** the first layers stop learning, or the weights jump wildly
+2. **Not enough data:** deep learning needs a lot of data
+3. **Slow training:** the network takes too long to learn
+4. **Overfitting:** millions of weights can memorise the training data instead of learning from it
+
+<Callout title="A roadmap">
+  This topic gives the overview. Each setting and each fix gets its own topic later.
+</Callout>

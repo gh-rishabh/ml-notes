@@ -1,0 +1,73 @@
+---
+/** The two ways to improve a network: tune seven settings, and fix four problems. */
+const settings = [
+  'Hidden layers',
+  'Neurons per layer',
+  'Learning rate',
+  'Optimizer',
+  'Batch size',
+  'Activation',
+  'Epochs',
+];
+const problems = ['Gradient problems', 'Not enough data', 'Slow training', 'Overfitting'];
+const cell = (index: number, top: number) => ({
+  x: 10 + (index % 2) * 235,
+  y: top + Math.floor(index / 2) * 52,
+});
+const PROBLEMS_TOP = 290;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 420"
+    role="img"
+    aria-label="Two ways to improve a neural network. First, tune seven hyperparameters: hidden layers, neurons per layer, learning rate, optimizer, batch size, activation and epochs. Second, fix four problems: vanishing or exploding gradients, not enough data, slow training and overfitting."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="28" fill="var(--colour-ink)">
+      1. Tune 7 hyperparameters
+    </text>
+    {settings.map((name, index) => {
+      const { x, y } = cell(index, 44);
+      return (
+        <g>
+          <rect x={x} y={y} width="225" height="42" fill="var(--colour-sky)" />
+          <text x={x + 12} y={y + 29} fill="var(--colour-ink)">
+            {name}
+          </text>
+        </g>
+      );
+    })}
+    <text x="10" y={PROBLEMS_TOP - 16} fill="var(--colour-ink)">
+      2. Fix 4 problems
+    </text>
+    {problems.map((name, index) => {
+      const { x, y } = cell(index, PROBLEMS_TOP);
+      return (
+        <g>
+          <rect x={x} y={y} width="225" height="42" fill="var(--colour-pink-pale)" />
+          <rect x={x} y={y} width="8" height="42" fill="var(--colour-pink-deep)" />
+          <text x={x + 18} y={y + 29} fill="var(--colour-ink)">
+            {name}
+          </text>
+        </g>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

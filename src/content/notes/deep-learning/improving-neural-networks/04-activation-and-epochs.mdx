@@ -1,0 +1,33 @@
+---
+title: Activation function and epochs
+shortTitle: Activation and epochs
+intro: The activation function affects whether a deep network can learn at all. For epochs, set a big number and let early stopping decide.
+---
+
+<ActivationSlopeGraph />
+
+## Activation function
+
+- Sigmoid and tanh have small slopes, so in deep networks the gradient can vanish
+- **ReLU** has a slope of 1 for positive inputs, so the gradient gets through
+- Choosing the activation function is one of the main fixes for vanishing gradients
+
+## Epochs and early stopping
+
+How many times should the network go over the data? You don't need to guess.
+
+<EarlyStoppingGraph />
+
+- Set a **large** number of epochs
+- Turn on **early stopping**. It watches the validation loss, the loss on data the model does not train on
+- Training loss keeps falling, but validation loss starts to rise once the model overfits
+- Early stopping waits a few epochs, called the **patience**, in case the loss improves again. If it doesn't, training stops
+
+```python
+from tensorflow.keras.callbacks import EarlyStopping
+
+stop = EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)
+model.fit(X, y, epochs=1000, validation_split=0.2, callbacks=[stop])
+```
+
+`restore_best_weights=True` keeps the weights from the best epoch, not the last one.

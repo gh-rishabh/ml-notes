@@ -1,0 +1,32 @@
+---
+title: Learning rate, optimizer and batch size
+shortTitle: Learning rate and batch
+intro: The learning rate sets the step size, the optimizer sets how the steps are taken, and the batch size sets how many rows make each step.
+---
+
+<LearningRateExplorer />
+
+## Learning rate
+
+- **Too small:** training is very slow
+- **Too big:** the steps jump around and may never settle
+- Try the slider above. It runs gradient descent on a U-shaped loss
+
+## Optimizer
+
+Plain gradient descent is rarely used in deep learning. Optimizers such as **Adam** change how each step is taken, so training reaches a good answer faster and more steadily. They get their own topic later.
+
+## Batch size: two schools of thought
+
+- **Small batches, such as 8 to 32:** training is slower, but the model usually does better on new data
+- **Large batches, as big as the GPU's memory allows, such as 8192:** training is fast, but less stable, and the model can do worse on new data
+
+Large batches work much better with a **learning rate warm-up**:
+
+<WarmupScheduleGraph />
+
+- Start with a small learning rate and raise it over the first few epochs
+- Then, usually, lower it slowly again
+- With warm-up, large batches can train fast and still give good results
+
+**A good plan:** try a large batch with warm-up first. If the results are not good enough, switch to small batches.

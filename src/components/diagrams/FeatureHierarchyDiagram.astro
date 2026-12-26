@@ -1,0 +1,71 @@
+---
+/** Each layer builds on the one before: edges, then shapes, then a whole face. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 250"
+    role="img"
+    aria-label="Three layers in a row. Layer 1 finds small edges and lines. Layer 2 joins them into shapes such as squares and corners. Layer 3 joins the shapes into a whole face. Arrows go from each layer to the next."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <rect x="10" y="20" width="130" height="150" fill="var(--colour-mint-pale)"></rect>
+    <rect x="175" y="20" width="130" height="150" fill="var(--colour-mint-pale)"></rect>
+    <rect x="340" y="20" width="130" height="150" fill="var(--colour-mint-pale)"></rect>
+    <path class="ink" d="M30 45 H70 M95 40 V80 M30 100 L65 135 M90 140 L125 105 M40 155 H80"></path>
+    <path
+      class="ink"
+      d="M195 40 H235 V80 H195 Z M255 45 H290 M255 45 V80 M200 115 H240 M220 115 V155 M260 120 L290 150 M260 150 L290 120"
+    ></path>
+    <path
+      class="ink"
+      d="M365 40 H445 V150 H365 Z M385 65 H400 V80 H385 Z M410 65 H425 V80 H410 Z M398 95 V115 M385 130 H425"
+    ></path>
+    <path class="arrow" d="M144 95 H168 M309 95 H333"></path>
+    <path fill="var(--colour-ink)" d="M171 95 l-10 -7 v14Z M336 95 l-10 -7 v14Z"></path>
+    <text x="75" y="205" text-anchor="middle" fill="var(--colour-ink)">
+      Layer 1
+    </text>
+    <text x="75" y="235" text-anchor="middle" fill="var(--colour-ink-soft)">
+      edges
+    </text>
+    <text x="240" y="205" text-anchor="middle" fill="var(--colour-ink)">
+      Layer 2
+    </text>
+    <text x="240" y="235" text-anchor="middle" fill="var(--colour-ink-soft)">
+      shapes
+    </text>
+    <text x="405" y="205" text-anchor="middle" fill="var(--colour-ink)">
+      Layer 3
+    </text>
+    <text x="405" y="235" text-anchor="middle" fill="var(--colour-ink-soft)">
+      a face
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .ink {
+    stroke: var(--colour-ink);
+    stroke-width: 5;
+  }
+
+  .arrow {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+title: Four problems and their fixes
+shortTitle: Problems and fixes
+intro: Vanishing gradients, too little data, slow training and overfitting, each with the tools that fix it.
+---
+
+<ProblemsAndFixesDiagram />
+
+## 1. Vanishing or exploding gradients
+
+- **Weight initialisation:** start the weights with values of a good size, such as Xavier (Glorot) or He initialisation
+- **ReLU activation** instead of sigmoid or tanh
+- **Batch normalisation:** keeps the values flowing through the network in a steady range
+- **Gradient clipping:** caps big gradients, for exploding gradients
+
+## Starting weights must be random
+
+<WeightSymmetryDiagram />
+
+- If every weight starts at the same value, every neuron in a layer computes the same thing
+- They then get the same updates, so they stay the same forever. A layer of 64 neurons acts like 1
+- So weights start **random**. Biases can start at 0
+- Keras does this by default, with random Glorot starting weights
+
+## 2. Not enough data
+
+- **Transfer learning:** reuse a network trained on a similar problem, and retrain only its last layers
+- **Unsupervised pre-training:** first train on lots of unlabelled data, then on your small labelled set. Today this usually means starting from a pre-trained model
+
+## 3. Slow training
+
+- **Better optimizers**, such as Adam
+- A **learning rate scheduler**, which changes the learning rate as the epochs go on
+
+## 4. Overfitting
+
+- **L1 and L2 regularisation:** add a penalty for big weights to the loss
+- **Dropout:** switch off random neurons during training, so the network can't rely on any one of them
+- **Early stopping:** stop before the validation loss starts to rise
+
+<Callout title="Exam tip">
+  Tune the 7 hyperparameters, then fix the 4 problems: gradients, data, speed and overfitting.
+</Callout>

@@ -1,0 +1,34 @@
+---
+title: Hidden layers and neurons
+shortTitle: Layers and neurons
+intro: More layers with fewer neurons usually beats one huge layer. Give every layer enough neurons.
+---
+
+<FeatureHierarchyDiagram />
+
+## How many hidden layers?
+
+- One hidden layer with lots of neurons can, in theory, learn almost any pattern
+- In practice, **several layers with fewer neurons** usually work better
+- The reason is **representation learning**: each layer builds on the one before
+- In an image model, early layers find edges and lines, middle layers join them into shapes, and later layers join shapes into things like faces
+- Keep adding layers while the results improve. **Stop when the model starts to overfit**
+
+Deeper networks are harder to train, because of vanishing gradients. That is why the fixes in part 5 matter.
+
+## A bonus: transfer learning
+
+The early layers learn simple patterns that many problems share. A network trained to find human faces already knows edges and shapes. To find monkey faces, keep its early layers and retrain only the last ones.
+
+## How many neurons per layer?
+
+- **Input layer:** one neuron per input column. CGPA and IQ means 2 neurons
+- **Output layer:** 1 neuron for regression, 1 for yes/no classification, and one per class when there are more classes
+- **Hidden layers:** there is no fixed rule
+
+<HiddenLayerSizesDiagram />
+
+- People used to build a **pyramid**, getting smaller in each layer, because many simple patterns join into fewer complex ones
+- Tests show that same-size layers work **about as well**. Either is fine
+- Every layer needs **enough** neurons. If an early layer is too small, it loses information, and later layers can't get it back
+- **Start with more neurons**, and cut down if the model overfits

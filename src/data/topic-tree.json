@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "gradient-descent-types",
+  "featuredTopicId": "improving-neural-networks",
   "subjects": [
     {
       "id": "machine-learning",
@@ -101,6 +101,10 @@
         {
           "id": "gradient-descent-types",
           "name": "Batch, stochastic and mini-batch"
+        },
+        {
+          "id": "improving-neural-networks",
+          "name": "Improving a neural network"
         },
         {
           "id": "cnn",

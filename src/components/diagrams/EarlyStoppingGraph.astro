@@ -1,0 +1,110 @@
+---
+/**
+ * Training loss keeps falling while validation loss turns up again. Early stopping waits a few
+ * epochs past the best validation loss, then stops and keeps the best weights.
+ */
+import { earlyStopping, sampleLossCurves } from '@/lib/training-schedules';
+
+const EPOCHS = 40;
+const PATIENCE = 5;
+const curves = sampleLossCurves(EPOCHS);
+const { bestEpoch, stopEpoch } = earlyStopping(
+  curves.map((point) => point.validation),
+  PATIENCE,
+);
+const LEFT = 30;
+const RIGHT = 465;
+const TOP = 20;
+const BOTTOM = 250;
+const toX = (epoch: number) => LEFT + (epoch / EPOCHS) * (RIGHT - LEFT);
+const toY = (loss: number) => BOTTOM - (loss / 1.05) * (BOTTOM - TOP);
+const line = (key: 'training' | 'validation') =>
+  curves
+    .map(
+      (point, epoch) =>
+        `${epoch === 0 ? 'M' : 'L'}${toX(epoch).toFixed(1)} ${toY(point[key]).toFixed(1)}`,
+    )
+    .join(' ');
+const best = curves[bestEpoch]!.validation;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 380"
+    role="img"
+    aria-label={`Sample loss curves over ${EPOCHS} epochs. Training loss keeps falling. Validation loss falls until epoch ${bestEpoch}, then starts to rise as the model overfits. Early stopping with a patience of ${PATIENCE} epochs stops training at epoch ${stopEpoch} and keeps the weights from epoch ${bestEpoch}.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="stop" d={`M${toX(stopEpoch)} ${TOP} V${BOTTOM}`}></path>
+    <path class="training" d={line('training')}></path>
+    <path class="validation" d={line('validation')}></path>
+    <path
+      fill="var(--colour-green)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+      d={`M${toX(bestEpoch)} ${toY(best) - 13} l13 13 l-13 13 l-13 -13Z`}
+    ></path>
+    <path class="axis" d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}></path>
+    <text x={toX(stopEpoch) + 8} y={TOP + 24} fill="var(--colour-no-text)">
+      stops here
+    </text>
+    <text x={toX(bestEpoch)} y={toY(best) - 24} text-anchor="middle" fill="var(--colour-yes-text)">
+      best
+    </text>
+    <text x={LEFT} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+      {EPOCHS} epochs
+    </text>
+    <path class="training" d="M20 312 H60"></path>
+    <text x="70" y="320" fill="var(--colour-ink)">
+      training loss
+    </text>
+    <path class="validation" d="M20 352 H60"></path>
+    <text x="70" y="360" fill="var(--colour-ink)">
+      validation loss
+    </text>
+    <text x="300" y="360" fill="var(--colour-ink-soft)">
+      sample data
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .training {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .validation {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-dasharray: 12 7;
+  }
+
+  .stop {
+    stroke: var(--colour-no-text);
+    stroke-width: 2.5;
+    stroke-dasharray: 5 5;
+  }
+</style>

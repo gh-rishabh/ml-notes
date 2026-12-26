@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "improving-neural-networks",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Improving a neural network",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: the two ways to improve a network, with a roadmap drawing.",
+      "Part 2: hidden layers and neurons, with drawings of layers building features and of pyramid and same-size layers.",
+      "Part 3: learning rate, optimizer and batch size, with the learning rate slider and a warm-up graph.",
+      "Part 4: activation function and epochs, with a graph of early stopping.",
+      "Part 5: the four problems and their fixes, with a drawing of why starting weights must be random."
+    ]
+  },
+  {
     "topicId": "gradient-descent-types",
     "version": 1,
     "date": "2026-12-26",

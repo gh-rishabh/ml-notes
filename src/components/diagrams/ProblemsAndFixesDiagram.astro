@@ -1,0 +1,81 @@
+---
+/** The four problems that hold a network back, each with the fixes that solve it. */
+const problems = [
+  {
+    name: 'Vanishing or exploding gradients',
+    fixes: ['Weight initialisation', 'ReLU activation', 'Batch normalisation', 'Gradient clipping'],
+  },
+  { name: 'Not enough data', fixes: ['Transfer learning', 'Unsupervised pre-training'] },
+  { name: 'Slow training', fixes: ['Better optimizers', 'Learning rate scheduler'] },
+  { name: 'Overfitting', fixes: ['L1 and L2 regularisation', 'Dropout', 'Early stopping'] },
+];
+const HEADER = 44;
+const LINE = 34;
+const GAP = 22;
+let top = 10;
+const placed = problems.map((problem) => {
+  const block = { ...problem, top };
+  top += HEADER + 10 + problem.fixes.length * LINE + GAP;
+  return block;
+});
+const height = top;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox={`0 0 480 ${height}`}
+    role="img"
+    aria-label={problems
+      .map((problem) => `${problem.name}: fixed by ${problem.fixes.join(', ')}.`)
+      .join(' ')}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {placed.map((problem) => (
+      <g>
+        <rect x="10" y={problem.top} width="460" height={HEADER} fill="var(--colour-pink-pale)" />
+        <rect x="10" y={problem.top} width="8" height={HEADER} fill="var(--colour-pink-deep)" />
+        <text x="30" y={problem.top + 30} fill="var(--colour-ink)">
+          {problem.name}
+        </text>
+        {problem.fixes.map((fix, index) => {
+          const y = problem.top + HEADER + 10 + index * LINE;
+          return (
+            <g>
+              <path class="link" d={`M30 ${y - 6} V${y + 14} H52`} />
+              <rect x="58" y={y + 6} width="14" height="14" fill="var(--colour-green)" />
+              <text x="84" y={y + 21} fill="var(--colour-ink)">
+                {fix}
+              </text>
+            </g>
+          );
+        })}
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .link {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2.5;
+  }
+</style>

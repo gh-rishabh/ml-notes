@@ -1,0 +1,125 @@
+---
+/**
+ * Two hidden neurons. With equal starting weights they compute the same thing and get the same
+ * updates, so they stay twins. Random starting weights let each learn something different.
+ */
+const halves = [
+  {
+    name: 'Same start',
+    left: 10,
+    sign: '=',
+    note: 'twins forever',
+    colour: 'var(--colour-no-text)',
+    dashes: ['', '', '', ''],
+  },
+  {
+    name: 'Random start',
+    left: 250,
+    sign: '≠',
+    note: 'each learns',
+    colour: 'var(--colour-yes-text)',
+    dashes: ['', '10 6', '3 5', '14 4 3 4'],
+  },
+];
+const inputs = [90, 170];
+const hidden = [90, 170];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 320"
+    role="img"
+    aria-label="Two small networks with 2 inputs and 2 hidden neurons. Left, same start: every weight is 0.5, drawn as identical lines, so h1 equals h2 and the two neurons stay twins forever. Right, random start: every weight is different, drawn as different lines, so h1 is not equal to h2 and each neuron learns its own pattern."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {halves.map((half) => (
+      <g>
+        <text x={half.left + 110} y="30" text-anchor="middle" fill="var(--colour-ink)">
+          {half.name}
+        </text>
+        {inputs.flatMap((from, i) =>
+          hidden.map((to, j) => (
+            <path
+              class="edge"
+              stroke-dasharray={half.dashes[i * 2 + j] || undefined}
+              d={`M${half.left + 50} ${from} L${half.left + 170} ${to}`}
+            />
+          )),
+        )}
+        {inputs.map((y, index) => (
+          <g>
+            <rect
+              x={half.left + 10}
+              y={y - 24}
+              width="48"
+              height="48"
+              fill="var(--colour-yellow)"
+            />
+            <text x={half.left + 34} y={y + 8} text-anchor="middle" fill="var(--colour-ink)">
+              x
+              <tspan font-size="16" dy="6">
+                {index + 1}
+              </tspan>
+            </text>
+          </g>
+        ))}
+        {hidden.map((y, index) => (
+          <g>
+            <rect x={half.left + 166} y={y - 24} width="48" height="48" fill="var(--colour-sky)" />
+            <text x={half.left + 190} y={y + 8} text-anchor="middle" fill="var(--colour-ink)">
+              h
+              <tspan font-size="16" dy="6">
+                {index + 1}
+              </tspan>
+            </text>
+          </g>
+        ))}
+        <text x={half.left + 110} y="250" text-anchor="middle" fill={half.colour}>
+          h
+          <tspan font-size="16" dy="6">
+            1
+          </tspan>
+          <tspan dy="-6"> {half.sign} h</tspan>
+          <tspan font-size="16" dy="6">
+            2
+          </tspan>
+        </text>
+        <text x={half.left + 110} y="285" text-anchor="middle" fill={half.colour}>
+          {half.note}
+        </text>
+      </g>
+    ))}
+    <path class="divider" d="M240 10 V300"></path>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .edge {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 3;
+  }
+
+  .divider {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+</style>

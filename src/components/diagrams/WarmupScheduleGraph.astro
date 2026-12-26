@@ -1,0 +1,85 @@
+---
+/** Learning rate over training: a short warm-up from a small value to the full rate, then a slow fall. */
+import { warmupLearningRate } from '@/lib/training-schedules';
+
+const SETTINGS = { peak: 0.01, warmupEpochs: 5, totalEpochs: 30 };
+const LEFT = 40;
+const RIGHT = 465;
+const TOP = 80;
+const BOTTOM = 230;
+const toX = (epoch: number) => LEFT + (epoch / SETTINGS.totalEpochs) * (RIGHT - LEFT);
+const toY = (rate: number) => BOTTOM - (rate / SETTINGS.peak) * (BOTTOM - TOP);
+const curve = Array.from({ length: 121 }, (_, index) => index / 4)
+  .map(
+    (epoch, index) =>
+      `${index === 0 ? 'M' : 'L'}${toX(epoch).toFixed(1)} ${toY(warmupLearningRate(epoch, SETTINGS)).toFixed(1)}`,
+  )
+  .join(' ');
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 300"
+    role="img"
+    aria-label="The learning rate over 30 epochs. During the first 5 epochs of warm-up it rises in a straight line from a small value to its full value. After that it falls slowly along a smooth curve to a tenth of the full value."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <rect
+      x={toX(0)}
+      y={TOP - 15}
+      width={toX(5) - toX(0)}
+      height={BOTTOM - TOP + 15}
+      fill="var(--colour-yellow)"
+      opacity="0.35"
+    ></rect>
+    <path class="curve" d={curve}></path>
+    <path class="axis" d={`M${LEFT} ${TOP - 15} V${BOTTOM} H${RIGHT}`}></path>
+    <text x={toX(0) + 6} y="45" fill="var(--colour-ink)">
+      warm-up
+    </text>
+    <text x={toX(9)} y="45" fill="var(--colour-ink)">
+      full rate, then lower
+    </text>
+    <text x={LEFT - 10} y={BOTTOM - 80} text-anchor="end" fill="var(--colour-ink-soft)">
+      η
+    </text>
+    <text x={LEFT} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={toX(5)} y={BOTTOM + 30} text-anchor="middle" fill="var(--colour-ink-soft)">
+      5
+    </text>
+    <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+      30 epochs
+    </text>
+    <text x={toX(15)} y={BOTTOM + 62} text-anchor="middle" fill="var(--colour-ink-soft)">
+      Sample schedule
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    stroke: var(--colour-blue);
+    stroke-width: 5;
+  }
+</style>
