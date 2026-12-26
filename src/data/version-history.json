@@ -1,6 +1,20 @@
 [
   {
     "topicId": "vanishing-gradient",
+    "version": 2,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Facts stated directly",
+    "request": "I will read it but in previously added concept don't mention the in demo lecture we are adding answer don't mention the in demo lecture",
+    "removed": [
+      "Mentions of the lecture and the demo."
+    ],
+    "added": [
+      "The same facts and examples, stated directly."
+    ]
+  },
+  {
+    "topicId": "vanishing-gradient",
     "version": 1,
     "date": "2026-12-26",
     "author": "Claude",
@@ -52,8 +66,12 @@
     "author": "Claude",
     "title": "A crab for Rust",
     "request": "for rust use rust logo they use crab right",
-    "removed": ["The pixel gear next to Rust."],
-    "added": ["A pixel crab next to Rust, drawn for this website."]
+    "removed": [
+      "The pixel gear next to Rust."
+    ],
+    "added": [
+      "A pixel crab next to Rust, drawn for this website."
+    ]
   },
   {
     "topicId": "website",
@@ -62,7 +80,9 @@
     "author": "Claude",
     "title": "System design pictures on phones",
     "request": "also we can one thing we can show thepicture of archetecture in mobile for interactive desktop will be fine",
-    "removed": ["The phone page that only said \"This lesson needs a bigger screen\"."],
+    "removed": [
+      "The phone page that only said \"This lesson needs a bigger screen\"."
+    ],
     "added": [
       "Phones now show the finished architecture picture of each system design board.",
       "Tap the picture, or the button under it, to zoom in and read it.",
@@ -90,7 +110,9 @@
     "author": "Claude",
     "title": "Jump to any step of a drawing board",
     "request": "like when we directly jump to another step that that it shows blank page",
-    "removed": ["The blank page after a jump to another step."],
+    "removed": [
+      "The blank page after a jump to another step."
+    ],
     "added": [
       "Each step now opens with everything that was drawn before it, in the right place.",
       "A short line in the text side while the pencil draws the first part of a step."
@@ -103,7 +125,9 @@
     "author": "Claude",
     "title": "Drawing boards play on every laptop",
     "request": "can you check something is fishy , diagram not being buid",
-    "removed": ["The still picture on laptops that have animations turned off."],
+    "removed": [
+      "The still picture on laptops that have animations turned off."
+    ],
     "added": [
       "The pencil now draws after you press Start, even when animations are turned off on the laptop.",
       "The drawing starts at once, and the button says when the board is getting ready."
@@ -116,7 +140,9 @@
     "author": "Claude",
     "title": "System design drawing boards",
     "request": "system design will be vissible on desktop if user try to see show them msg like comes from desktop and i want veri interactive animation, some thing like we draw then we explain",
-    "removed": ["The big empty space under short topic lists on phones."],
+    "removed": [
+      "The big empty space under short topic lists on phones."
+    ],
     "added": [
       "A new subject, System design, in the home page boxes, the topic tree and the menus.",
       "Three drawing boards: company document search, AI support agent, and self-improving agent. A pencil draws one part, explains it, and stops to ask you questions.",
@@ -173,8 +199,12 @@
     "author": "Claude",
     "title": "Short names keep their capitals",
     "request": "",
-    "removed": ["Small letters in short names at the bottom of the page, such as \"svm\"."],
-    "added": ["\"Next to grow\" now writes short names in capitals, such as SVM."]
+    "removed": [
+      "Small letters in short names at the bottom of the page, such as \"svm\"."
+    ],
+    "added": [
+      "\"Next to grow\" now writes short names in capitals, such as SVM."
+    ]
   },
   {
     "topicId": "classification-metrics",
@@ -407,7 +437,9 @@
     "title": "Topic menu on phones",
     "request": "like in desktop there is side menu where we can navigate through topic what about there is must be slider click it can show us same right",
     "removed": [],
-    "added": ["A menu button on phones. It slides in the same topic tree as the desktop side menu."]
+    "added": [
+      "A menu button on phones. It slides in the same topic tree as the desktop side menu."
+    ]
   },
   {
     "topicId": "website",
@@ -416,7 +448,9 @@
     "author": "Claude",
     "title": "New name and address",
     "request": "instead Of ML note add there Linearly",
-    "removed": ["The name ML Notes."],
+    "removed": [
+      "The name ML Notes."
+    ],
     "added": [
       "The name Linearly, on every page and in the browser tab.",
       "The site's own address: linearly.net."
@@ -429,7 +463,9 @@
     "author": "Claude",
     "title": "New pixel grid design",
     "request": "I want this type of looking website",
-    "removed": ["The hand-drawn notebook design."],
+    "removed": [
+      "The hand-drawn notebook design."
+    ],
     "added": [
       "A clean grid design with pixel art, on every page.",
       "A topic tree: AI, then a subject, then its topics.",

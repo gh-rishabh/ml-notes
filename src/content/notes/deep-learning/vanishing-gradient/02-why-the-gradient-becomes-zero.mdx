@@ -28,14 +28,13 @@ Try the slider above. With sigmoid and 10 layers, layer 1 gets about 0.0000038 o
 1. **Watch the loss.** If it stops falling after a few epochs, suspect a vanishing gradient. Keras prints the loss after every epoch
 2. **Plot a first-layer weight against the epochs.** A flat line means the weight is not changing
 
-## What the lecture's demo showed
+## An example: a deep sigmoid network
 
 - A deep network with sigmoid in every hidden layer, on a two-input classification dataset
 - After one epoch, almost none of the first layer's 20 weights changed, not even by 1%
 - After many more epochs, the loss was stuck near **0.6** and did not go lower
 
-<Callout title="A note on the demo code">
-  The code worked out the gradient as (w<sub>old</sub> − w<sub>new</sub>) ÷ η. That is only exact for one step
-  of plain gradient descent. Over a full epoch it adds up many steps. It is still a good sign of how little
-  the weights moved.
+<Callout title="Measuring how much a weight moved">
+  A quick check in code is (w<sub>old</sub> − w<sub>new</sub>) ÷ η. It equals the gradient only for one step of
+  plain gradient descent. Over a full epoch it adds up many steps. It still shows how little the weights moved.
 </Callout>
