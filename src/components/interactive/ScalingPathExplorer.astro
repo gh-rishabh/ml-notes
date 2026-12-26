@@ -1,0 +1,203 @@
+---
+/** Gradient descent seen from above, on a stretched bowl (unscaled inputs) or a round bowl (scaled inputs). */
+const choices = [
+  { value: 'unscaled', label: 'Unscaled: age and salary' },
+  { value: 'scaled', label: 'Scaled' },
+];
+---
+
+<scaling-path-explorer>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Inputs</legend>
+      {choices.map((choice, index) => (
+        <label class="choice">
+          <input type="radio" name="scaling" value={choice.value} checked={index === 0} />
+          <span>{choice.label}</span>
+        </label>
+      ))}
+    </fieldset>
+    <svg
+      viewBox="0 0 480 360"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <defs>
+        <clipPath id="scaling-path-area">
+          <rect x="40" y="40" width="425" height="260"></rect>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#scaling-path-area)">
+        <g data-rings></g>
+        <path class="path" data-path></path>
+        <g data-steps></g>
+      </g>
+      <path class="axis" d="M40 40 V300 H465"></path>
+      <text x="40" y="26" fill="var(--colour-ink-soft)">
+        up: weight of salary
+      </text>
+      <path
+        data-minimum
+        fill="var(--colour-green)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      ></path>
+      <text x="465" y="330" text-anchor="end" fill="var(--colour-ink-soft)">
+        weight of age
+      </text>
+      <text x="50" y="324" fill="var(--colour-ink-soft)">
+        rings: equal loss
+      </text>
+    </svg>
+    <p class="result" aria-live="polite"></p>
+  </form>
+</scaling-path-explorer>
+
+<script>
+  import { BOWLS, descendBowl, stepsToReach } from '@/lib/feature-scaling';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const STEPS = 25;
+  const toX = (w1: number) => 40 + w1 * 106;
+  const toY = (w2: number) => 300 - w2 * 62;
+
+  class ScalingPathExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      const [x, y] = [toX(3), toY(2)];
+      this.querySelector('[data-minimum]')!.setAttribute(
+        'd',
+        `M${x} ${y - 12} l12 12 l-12 12 l-12 -12Z`,
+      );
+      this.update();
+    }
+
+    private update() {
+      const choice = this.querySelector<HTMLInputElement>('input[name="scaling"]:checked')!.value;
+      const bowl = choice === 'scaled' ? BOWLS.scaled : BOWLS.unscaled;
+      const colour = choice === 'scaled' ? 'var(--colour-green)' : 'var(--colour-pink-deep)';
+
+      const rings = [0.25, 1, 2.5, 5, 9].map((level) => {
+        const ring = document.createElementNS(NS, 'ellipse');
+        ring.setAttribute('cx', String(toX(3)));
+        ring.setAttribute('cy', String(toY(2)));
+        ring.setAttribute('rx', (Math.sqrt(level) * 106).toFixed(1));
+        ring.setAttribute('ry', (Math.sqrt(level / bowl.stretch) * 62).toFixed(1));
+        ring.setAttribute('class', 'ring');
+        return ring;
+      });
+      this.querySelector('[data-rings]')!.replaceChildren(...rings);
+
+      const path = descendBowl(bowl.stretch, bowl.learningRate, STEPS);
+      const line = this.querySelector('[data-path]')!;
+      line.setAttribute(
+        'd',
+        path
+          .map(
+            (point, index) =>
+              `${index === 0 ? 'M' : 'L'}${toX(point.w1).toFixed(1)} ${toY(point.w2).toFixed(1)}`,
+          )
+          .join(' '),
+      );
+      line.setAttribute('stroke', colour);
+      this.querySelector('[data-steps]')!.replaceChildren(
+        ...path.map((point) => {
+          const step = document.createElementNS(NS, 'rect');
+          step.setAttribute('x', (toX(point.w1) - 5).toFixed(1));
+          step.setAttribute('y', (toY(point.w2) - 5).toFixed(1));
+          step.setAttribute('width', '10');
+          step.setAttribute('height', '10');
+          step.setAttribute('fill', colour);
+          return step;
+        }),
+      );
+
+      const reached = stepsToReach(path);
+      const message =
+        reached === null
+          ? `Stretched bowl: the steps zig-zag across the narrow side and crawl along the long side. After ${STEPS} steps they still haven't reached the lowest point.`
+          : `Round bowl: the steps go almost straight to the lowest point, in ${reached} steps.`;
+      this.querySelector('.result')!.textContent = message;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Rings of equal loss seen from above, with gradient descent steps starting at the top left. ${message}`,
+      );
+    }
+  }
+
+  customElements.define('scaling-path-explorer', ScalingPathExplorer);
+</script>
+
+<style>
+  scaling-path-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+    border-top: var(--line);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  svg :global(.ring) {
+    fill: none;
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .path {
+    stroke-width: 2.5;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>

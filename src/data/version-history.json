@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "early-stopping-and-scaling",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Early stopping and feature scaling",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: early stopping, with a slider for the patience on sample loss curves.",
+      "Part 2: early stopping in Keras, its settings, and why it should watch a validation set.",
+      "Part 3: why inputs on different scales train badly, with a drawing of age and salary and a stretched-bowl slider.",
+      "Part 4: standardisation and min-max scaling, with a drawing of sample salaries scaled both ways.",
+      "Corrected: standardised values are not limited to −1 and +1."
+    ]
+  },
+  {
     "topicId": "improving-neural-networks",
     "version": 1,
     "date": "2026-12-26",

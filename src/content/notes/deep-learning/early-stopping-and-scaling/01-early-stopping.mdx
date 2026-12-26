@@ -1,0 +1,29 @@
+---
+title: Early stopping
+shortTitle: Early stopping
+intro: Train for too many epochs and the model overfits. Early stopping watches the model and stops training at the right time.
+---
+
+<EarlyStoppingExplorer />
+
+## The problem: how many epochs?
+
+- An **epoch** is one pass over all the training data
+- Too few epochs, and the model hasn't learned enough
+- Too many, and it **overfits**: it learns the training data too well and does worse on new data
+- You can see it in the graph. Training loss keeps falling, but **validation loss** falls and then starts to rise
+
+The best number of epochs is where the validation loss is lowest. But you don't know that number before you train.
+
+## The fix: early stopping
+
+- Set a **large** number of epochs, such as 1000
+- After every epoch, early stopping checks the validation loss
+- When it stops improving, early stopping waits a few more epochs, called the **patience**, in case it gets better again
+- If it doesn't improve, training stops
+
+Move the patience slider. A small patience stops soon after the best epoch. A big patience waits longer, but may let the model overfit for a while.
+
+<Callout title="An example">
+  A small network trained on a two-class dataset for 3500 epochs. Its validation loss started rising after about 300 epochs. With early stopping, training stopped by itself at epoch 327.
+</Callout>

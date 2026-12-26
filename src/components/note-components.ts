@@ -22,6 +22,7 @@ import DescentPathDiagram from './diagrams/DescentPathDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
 import EarlyStoppingGraph from './diagrams/EarlyStoppingGraph.astro';
 import FeatureHierarchyDiagram from './diagrams/FeatureHierarchyDiagram.astro';
+import FeatureRangeDiagram from './diagrams/FeatureRangeDiagram.astro';
 import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
 import ForestRangeDiagram from './diagrams/ForestRangeDiagram.astro';
 import ForwardBackwardDiagram from './diagrams/ForwardBackwardDiagram.astro';
@@ -57,6 +58,7 @@ import ProblemsAndFixesDiagram from './diagrams/ProblemsAndFixesDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import RocCurveDiagram from './diagrams/RocCurveDiagram.astro';
 import RowsPerUpdateDiagram from './diagrams/RowsPerUpdateDiagram.astro';
+import ScalingMethodsDiagram from './diagrams/ScalingMethodsDiagram.astro';
 import SequentialTrainingDiagram from './diagrams/SequentialTrainingDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
@@ -81,6 +83,7 @@ import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import DistanceExplorer from './interactive/DistanceExplorer.astro';
+import EarlyStoppingExplorer from './interactive/EarlyStoppingExplorer.astro';
 import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
 import FibonacciCallTreeExplorer from './interactive/FibonacciCallTreeExplorer.astro';
 import FoldScoresExplorer from './interactive/FoldScoresExplorer.astro';
@@ -110,6 +113,7 @@ import RegressionLossExplorer from './interactive/RegressionLossExplorer.astro';
 import RidgeLassoExplorer from './interactive/RidgeLassoExplorer.astro';
 import RocThresholdExplorer from './interactive/RocThresholdExplorer.astro';
 import SalarySplitExplorer from './interactive/SalarySplitExplorer.astro';
+import ScalingPathExplorer from './interactive/ScalingPathExplorer.astro';
 import SoftMarginExplorer from './interactive/SoftMarginExplorer.astro';
 import StudentForestExplorer from './interactive/StudentForestExplorer.astro';
 import SvrTubeExplorer from './interactive/SvrTubeExplorer.astro';
@@ -158,9 +162,11 @@ export const noteComponents = {
   DescentStepExplorer,
   DimensionsDiagram,
   DistanceExplorer,
+  EarlyStoppingExplorer,
   EarlyStoppingGraph,
   ErrorMetricsExplorer,
   FeatureHierarchyDiagram,
+  FeatureRangeDiagram,
   FibonacciCallTreeExplorer,
   FitComparisonDiagram,
   FoldScoresExplorer,
@@ -226,6 +232,8 @@ export const noteComponents = {
   RocThresholdExplorer,
   RowsPerUpdateDiagram,
   SalarySplitExplorer,
+  ScalingMethodsDiagram,
+  ScalingPathExplorer,
   SequentialTrainingDiagram,
   SideBySide,
   SlopeDirectionDiagram,

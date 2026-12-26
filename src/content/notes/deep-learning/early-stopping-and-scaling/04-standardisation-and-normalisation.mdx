@@ -1,0 +1,40 @@
+---
+title: Standardisation and normalisation
+shortTitle: Two ways to scale
+intro: Two ways to put inputs on the same scale. Standardise when you don't know the limits, and use min-max when you do.
+---
+
+<ScalingMethodsDiagram />
+
+## Standardisation
+
+<Formula>z = (x − mean) ÷ standard deviation</Formula>
+
+- The mean becomes **0** and the standard deviation becomes **1**
+- There are **no fixed limits**. Most values end up between about −3 and +3, and some go past ±1
+- Use it when you don't know the smallest and largest values, as with salary
+
+## Normalisation (min-max scaling)
+
+<Formula>x' = (x − min) ÷ (max − min)</Formula>
+
+- Every value lands between **0 and 1**
+- Use it when the limits are known, such as a CGPA from 0 to 10, or image pixels from 0 to 255
+
+## The code
+
+```python
+from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)   # learn mean and std from training data
+X_test = scaler.transform(X_test)         # reuse them on the test data
+```
+
+- **Fit the scaler on the training data only**, then use it to transform the test data
+- If you fit it on the test data too, information from the test data leaks into training
+- For min-max scaling, use `MinMaxScaler` in the same way
+
+<Callout title="Good habit">
+  Always scale a neural network's inputs. It rarely hurts and often helps a lot. If the inputs are already on the same scale, you can skip it.
+</Callout>

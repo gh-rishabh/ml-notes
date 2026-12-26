@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "improving-neural-networks",
+  "featuredTopicId": "early-stopping-and-scaling",
   "subjects": [
     {
       "id": "machine-learning",
@@ -105,6 +105,10 @@
         {
           "id": "improving-neural-networks",
           "name": "Improving a neural network"
+        },
+        {
+          "id": "early-stopping-and-scaling",
+          "name": "Early stopping and feature scaling"
         },
         {
           "id": "cnn",

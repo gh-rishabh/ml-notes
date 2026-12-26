@@ -1,0 +1,38 @@
+---
+title: Early stopping in Keras
+shortTitle: In Keras
+intro: Early stopping is a callback, a piece of code Keras runs after every epoch. A few settings control when it stops.
+---
+
+<DataSplitDiagram />
+
+## The code
+
+```python
+from tensorflow.keras.callbacks import EarlyStopping
+
+stop = EarlyStopping(
+    monitor='val_loss',
+    patience=5,
+    restore_best_weights=True,
+)
+model.fit(X_train, y_train, epochs=1000,
+          validation_split=0.2, callbacks=[stop])
+```
+
+Nothing else in the model changes. You only pass the callback to `fit`.
+
+## The settings
+
+- `monitor`: what to watch. Usually `val_loss`, or `val_accuracy`
+- `min_delta`: the smallest change that counts as an improvement
+- `patience`: epochs with no improvement before training stops
+- `mode`: `min` for a loss, `max` for accuracy. `auto` picks for you
+- `baseline`: stop if the model doesn't beat this value
+- `verbose`: 1 prints a message when training stops
+- `restore_best_weights`: `True` keeps the weights from the best epoch
+
+## Two things to get right
+
+- **Use `restore_best_weights=True`.** Otherwise you keep the weights from the last epoch, which comes `patience` epochs after the best one, when the model is already overfitting
+- **Watch a validation set, not the test set.** Early stopping picks the epoch that does best on the data it watches. If that is the test set, the test score looks better than it really is. Use `validation_split`, as in the drawing, and keep the test set for the final score

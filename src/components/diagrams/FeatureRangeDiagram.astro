@@ -1,0 +1,101 @@
+---
+/** Age and salary on the same scale: before scaling, age is a sliver next to salary; after standardising, both cover about the same range. */
+import { SAMPLE_PEOPLE, standardise } from '@/lib/feature-scaling';
+
+const LEFT = 110;
+const RIGHT = 465;
+const BAR = 30;
+const raw = {
+  age: [Math.min(...SAMPLE_PEOPLE.ages), Math.max(...SAMPLE_PEOPLE.ages)],
+  salary: [Math.min(...SAMPLE_PEOPLE.salaries), Math.max(...SAMPLE_PEOPLE.salaries)],
+};
+const rawX = (value: number) => LEFT + (value / 150000) * (RIGHT - LEFT);
+const ages = standardise(SAMPLE_PEOPLE.ages);
+const salaries = standardise(SAMPLE_PEOPLE.salaries);
+const scaledX = (value: number) => LEFT + ((value + 2) / 4) * (RIGHT - LEFT);
+const span = (values: number[]) => [Math.min(...values), Math.max(...values)];
+const rows = [
+  { top: 50, name: 'Age', from: rawX(raw.age[0]!), to: rawX(raw.age[1]!), note: '19 to 60' },
+  { top: 100, name: 'Salary', from: rawX(raw.salary[0]!), to: rawX(raw.salary[1]!), note: '' },
+  { top: 230, name: 'Age', from: scaledX(span(ages)[0]!), to: scaledX(span(ages)[1]!), note: '' },
+  {
+    top: 280,
+    name: 'Salary',
+    from: scaledX(span(salaries)[0]!),
+    to: scaledX(span(salaries)[1]!),
+    note: '',
+  },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 370"
+    role="img"
+    aria-label="Sample ages and salaries on one scale. Before scaling, age runs from 19 to 60 and is a tiny sliver next to salary, which runs from 18,000 to 150,000. After standardising, age runs from about −1.5 to 1.6 and salary from about −1.3 to 1.9, so both cover about the same range."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="28" fill="var(--colour-ink)">
+      Before scaling
+    </text>
+    <text x="10" y="208" fill="var(--colour-ink)">
+      After standardising
+    </text>
+    {rows.map((row) => (
+      <g>
+        <text x="10" y={row.top + 23} fill="var(--colour-ink-soft)">
+          {row.name}
+        </text>
+        <rect
+          x={row.from}
+          y={row.top}
+          width={Math.max(4, row.to - row.from)}
+          height={BAR}
+          fill="var(--colour-sky)"
+        />
+        {row.note && (
+          <text x={row.to + 14} y={row.top + 23} fill="var(--colour-no-text)">
+            {row.note}
+          </text>
+        )}
+      </g>
+    ))}
+    <path class="axis" d={`M${LEFT} 140 H${RIGHT} M${LEFT} 320 H${RIGHT}`}></path>
+    <text x={LEFT} y="166" text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={RIGHT} y="166" text-anchor="end" fill="var(--colour-ink-soft)">
+      150,000
+    </text>
+    <text x={scaledX(-2)} y="346" text-anchor="middle" fill="var(--colour-ink-soft)">
+      −2
+    </text>
+    <text x={scaledX(0)} y="346" text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={scaledX(2)} y="346" text-anchor="end" fill="var(--colour-ink-soft)">
+      2
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+</style>

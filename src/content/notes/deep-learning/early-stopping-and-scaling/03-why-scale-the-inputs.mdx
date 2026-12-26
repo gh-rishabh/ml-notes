@@ -1,0 +1,31 @@
+---
+title: Why scale the inputs?
+shortTitle: Why scale
+intro: When one input is in the tens and another in the tens of thousands, a network trains slowly or not at all. Putting them on the same scale fixes it.
+---
+
+<FeatureRangeDiagram />
+
+## The problem
+
+- Say a network predicts whether a person buys a product, from their **age** and **salary**
+- Age runs from about 18 to 60. Salary runs from about 18,000 to 150,000
+- On such data a network can train very slowly, or get stuck. In one example, validation accuracy stayed around **60%** for 100 epochs
+
+## Why it happens
+
+- A weight's slope is multiplied by its input: ∂L/∂w = (something) × x
+- So the **salary weight gets huge slopes**, and the **age weight gets tiny ones**
+- A learning rate small enough to keep the salary weight steady is far too small for the age weight. That weight hardly moves
+
+## The picture: a stretched bowl
+
+<ScalingPathExplorer />
+
+- Seen from above, the loss of **unscaled** inputs is a long, narrow bowl
+- Gradient descent zig-zags across the narrow side and crawls along the long side
+- With **scaled** inputs the bowl is round, and the steps go almost straight to the lowest point
+
+After scaling, the same example reached about **90%** accuracy.
+
+The bowl above is a sample, so the numbers of steps are only an example.
