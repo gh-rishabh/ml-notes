@@ -15,7 +15,7 @@ The penalty is the sum of the **squared** coefficients.
 - Reduces overfitting
 - Shrinks coefficients **towards 0, but never exactly 0**
 
-Lecture example, where every coefficient gets smaller:
+Example, where every coefficient gets smaller:
 
 - **Before**: 0.34 + 0.52x<sub>1</sub> + 0.48x<sub>2</sub> + 0.24x<sub>3</sub>
 - **After**: 0.34 + 0.40x<sub>1</sub> + 0.38x<sub>2</sub> + 0.14x<sub>3</sub>
@@ -29,7 +29,7 @@ The penalty is the sum of the **absolute** coefficients.
 - Can push useless coefficients to **exactly 0**
 - So it also does **feature selection**
 
-Lecture example, where x<sub>4</sub> is dropped:
+Example, where x<sub>4</sub> is dropped:
 
 - **Before**: 0.52 + 0.65x<sub>1</sub> + 0.72x<sub>2</sub> + 0.34x<sub>3</sub> + 0.12x<sub>4</sub>
 - **After**: 0.52 + 0.51x<sub>1</sub> + 0.60x<sub>2</sub> + 0.14x<sub>3</sub> + **0**x<sub>4</sub>
