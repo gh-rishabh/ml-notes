@@ -1,0 +1,51 @@
+---
+title: Batch vs stochastic
+shortTitle: Batch vs stochastic
+intro: Batch is faster per epoch. Stochastic needs fewer epochs. Its noisy steps help and hurt.
+---
+
+<LossCurveGraph />
+
+## Which one is faster?
+
+Both answers are right, because they measure different things:
+
+- **Time for the same number of epochs: batch is faster.** It makes 1 update per epoch, using fast vectorised maths. Stochastic makes one update for every row
+- **Epochs to reach a good answer: stochastic needs fewer.** It updates far more often, so it gets close much sooner
+
+<BarComparison
+  bars={[
+    { name: 'Batch', value: 10 },
+    { name: 'Mini-batch, 32', value: 130 },
+    { name: 'Stochastic', value: 4000 },
+  ]}
+/>
+
+Updates in 10 epochs with 400 rows.
+
+## Smooth vs spiky loss
+
+- Batch's loss goes down **smoothly**, because every step uses all the data
+- Stochastic's loss goes down but **jumps up and down**, because every step uses one random row
+
+The graph above uses the same 400 sample rows. The loss scale is a log scale, so both the start and the end fit.
+
+## The noise helps and hurts
+
+<LocalMinimumDiagram />
+
+- **Helps:** a loss can have small dips called **local minima**. Smooth batch steps can roll into one and stay. Stochastic's jumps can throw it out, so it may reach the lowest point, the **global minimum**
+- **Hurts:** stochastic never settles exactly at the minimum. It keeps wobbling around it, so it gives an **approximate** answer
+- A common fix is to make the learning rate smaller as training goes on, called a **learning rate schedule**
+
+<SideBySide
+  left="Batch"
+  right="Stochastic"
+  rows={[
+    { name: 'Rows per update', left: 'All', right: '1' },
+    { name: 'Time per epoch', left: 'Short', right: 'Long' },
+    { name: 'Epochs needed', left: 'Many', right: 'Few' },
+    { name: 'Loss curve', left: 'Smooth', right: 'Spiky' },
+    { name: 'Memory', left: 'All data at once', right: 'One row at a time' },
+  ]}
+/>

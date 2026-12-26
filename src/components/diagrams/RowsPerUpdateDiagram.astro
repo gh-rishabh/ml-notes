@@ -1,0 +1,91 @@
+---
+/** Eight rows of data, grouped the three ways: all at once, one at a time, and in small batches. */
+import { batchSizes } from '@/lib/gradient-descent-variants';
+
+const ROWS = 8;
+const BLOCK = 32;
+const GAP = 7;
+const LEFT = 12;
+const blockX = (index: number) => LEFT + index * (BLOCK + GAP);
+const methods = [
+  { name: 'Batch: all rows', size: ROWS },
+  { name: 'Stochastic: 1 row', size: 1 },
+  { name: 'Mini-batch: 3 rows', size: 3 },
+].map((method, index) => {
+  const sizes = batchSizes(ROWS, method.size);
+  let start = 0;
+  const groups = sizes.map((size) => {
+    const group = { start, size };
+    start += size;
+    return group;
+  });
+  return { ...method, groups, top: 14 + index * 112 };
+});
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 350"
+    role="img"
+    aria-label="Eight rows of data grouped three ways. Batch puts all 8 rows in one group, so 1 update per epoch. Stochastic takes 1 row at a time, so 8 updates. Mini-batch with 3 rows makes groups of 3, 3 and 2, so 3 updates."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {methods.map((method) => (
+      <g>
+        <text x={LEFT} y={method.top + 22} fill="var(--colour-ink)">
+          {method.name}
+        </text>
+        {Array.from({ length: ROWS }, (_, index) => (
+          <rect
+            x={blockX(index)}
+            y={method.top + 36}
+            width={BLOCK}
+            height={BLOCK}
+            fill="var(--colour-yellow)"
+          />
+        ))}
+        {method.groups.map((group) => {
+          const left = blockX(group.start);
+          const right = blockX(group.start + group.size - 1) + BLOCK;
+          const y = method.top + 80;
+          return (
+            <g>
+              <path
+                class="bracket"
+                d={`M${left} ${y - 6} V${y} H${right} V${y - 6} M${(left + right) / 2} ${y} V${y + 8}`}
+              />
+              <path
+                fill="var(--colour-pink-deep)"
+                d={`M${(left + right) / 2 - 6} ${y + 8} h12 l-6 9Z`}
+              />
+            </g>
+          );
+        })}
+        <text x="468" y={method.top + 62} text-anchor="end" fill="var(--colour-no-text)">
+          {method.groups.length} {method.groups.length === 1 ? 'update' : 'updates'}
+        </text>
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .bracket {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3;
+  }
+</style>

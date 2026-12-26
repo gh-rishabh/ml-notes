@@ -1,0 +1,130 @@
+---
+/**
+ * Loss after every update over 20 epochs on the sample rows. Batch falls smoothly but slowly;
+ * stochastic drops at once and then jumps up and down.
+ */
+import { makeSampleRows, train } from '@/lib/gradient-descent-variants';
+
+const rows = makeSampleRows();
+const LEFT = 70;
+const RIGHT = 465;
+const TOP = 15;
+const BOTTOM = 260;
+const LOW = 0.05;
+const HIGH = 15;
+const EPOCHS = 20;
+const toX = (epoch: number) => LEFT + (epoch / EPOCHS) * (RIGHT - LEFT);
+// The loss runs from 12.8 down to 0.08, so a log scale fits both ends.
+const toY = (loss: number) =>
+  BOTTOM -
+  ((Math.log10(loss) - Math.log10(LOW)) / (Math.log10(HIGH) - Math.log10(LOW))) * (BOTTOM - TOP);
+const line = (steps: { epoch: number; loss: number }[]) =>
+  steps
+    .map(
+      (step, index) =>
+        `${index === 0 ? 'M' : 'L'}${toX(step.epoch).toFixed(1)} ${toY(step.loss).toFixed(1)}`,
+    )
+    .join(' ');
+const batch = train(rows, 400, EPOCHS, 0.1);
+const miniBatch = train(rows, 32, EPOCHS, 0.1);
+const stochastic = train(rows, 1, EPOCHS, 0.1).filter((_, index) => index % 5 === 0);
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 380"
+    role="img"
+    aria-label={`Loss after every update over 20 epochs, on a log scale. Batch makes 1 update per epoch and falls smoothly from 12.8 to ${batch.at(-1)!.loss.toFixed(2)}. Mini-batch of 32 falls fast and smooth to about 0.08. Stochastic drops to about 0.08 within the first epoch and then jumps up and down between about 0.08 and 0.2.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path
+      class="grid"
+      d={[0.1, 1, 10].map((loss) => `M${LEFT} ${toY(loss)} H${RIGHT}`).join(' ')}
+    ></path>
+    <path class="stochastic" d={line(stochastic)}></path>
+    <path class="mini-batch" d={line(miniBatch)}></path>
+    <path class="batch" d={line(batch)}></path>
+    {batch.map((step) => (
+      <rect
+        x={toX(step.epoch) - 5}
+        y={toY(step.loss) - 5}
+        width="10"
+        height="10"
+        fill="var(--colour-blue)"
+      />
+    ))}
+    <path class="axis" d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}></path>
+    {[0.1, 1, 10].map((loss) => (
+      <text x={LEFT - 10} y={toY(loss) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        {loss}
+      </text>
+    ))}
+    <text x={LEFT} y={BOTTOM + 28} text-anchor="middle" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={toX(10)} y={BOTTOM + 28} text-anchor="middle" fill="var(--colour-ink-soft)">
+      10
+    </text>
+    <text x={RIGHT} y={BOTTOM + 28} text-anchor="end" fill="var(--colour-ink-soft)">
+      20 epochs
+    </text>
+    <path class="batch" d="M20 330 H60"></path>
+    <rect x="35" y="325" width="10" height="10" fill="var(--colour-blue)"></rect>
+    <text x="70" y="338" fill="var(--colour-ink)">
+      batch
+    </text>
+    <path class="mini-batch" d="M170 330 H210"></path>
+    <text x="220" y="338" fill="var(--colour-ink)">
+      mini-batch
+    </text>
+    <path class="stochastic" d="M20 366 H60"></path>
+    <text x="70" y="374" fill="var(--colour-ink)">
+      stochastic
+    </text>
+    <text x="220" y="374" fill="var(--colour-ink-soft)">
+      log scale
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .grid {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+  }
+
+  .batch {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .mini-batch {
+    stroke: var(--colour-green);
+    stroke-width: 4;
+    stroke-dasharray: 12 7;
+  }
+
+  .stochastic {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 1.5;
+  }
+</style>

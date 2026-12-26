@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "gradient-descent-types",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Batch, stochastic and mini-batch",
+    "request": "Add it and make sure where every graph or diagram needed must add it",
+    "removed": [],
+    "added": [
+      "Part 1: the three types and how many rows each uses per update, with a drawing of the rows.",
+      "Part 2: batch gradient descent and vectorisation, with a drawing of all rows multiplied in one step.",
+      "Part 3: stochastic gradient descent, with the zig-zag path to the minimum drawn from sample data.",
+      "Part 4: batch vs stochastic, with loss curves, a local minimum drawing, update counts and a comparison.",
+      "Part 5: mini-batch, with a batch size slider that shows the batches and the number of updates."
+    ]
+  },
+  {
     "topicId": "backpropagation",
     "version": 3,
     "date": "2026-12-26",

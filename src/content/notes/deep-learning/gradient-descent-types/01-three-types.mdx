@@ -1,0 +1,41 @@
+---
+title: Three types of gradient descent
+shortTitle: Three types
+intro: Batch, stochastic and mini-batch gradient descent are the same algorithm. They differ only in how many rows make each weight update.
+---
+
+<RowsPerUpdateDiagram />
+
+## Gradient descent, again
+
+- It finds the weights and biases that make the **loss** as small as possible
+- It steps **against the slope** of the loss: w<sub>new</sub> = w<sub>old</sub> − η · ∂L/∂w
+- The learning rate η decides how big each step is
+- Backpropagation uses it to update every weight and bias in a neural network
+
+## The one difference
+
+To work out the slope, you need some rows of data. How many rows you use before each update gives the three types:
+
+| Type | Rows per update | Updates per epoch |
+| --- | --- | --- |
+| Batch | All rows | 1 |
+| Stochastic (SGD) | 1 random row | Number of rows |
+| Mini-batch | A small batch, such as 32 | Rows ÷ batch size, rounded up |
+
+## Example
+
+10 epochs, 50 rows:
+
+<NumberTiles
+  tiles={[
+    { value: '10', label: 'updates with batch' },
+    { value: '500', label: 'updates with stochastic' },
+  ]}
+/>
+
+Batch updates once per epoch, so 10 times. Stochastic updates once per row, so 10 × 50 = 500 times.
+
+<Callout title="In Keras">
+  The `batch_size` setting picks the type. The number of rows gives batch, 1 gives stochastic, and anything in between gives mini-batch.
+</Callout>

@@ -1,0 +1,46 @@
+---
+title: Mini-batch gradient descent
+shortTitle: Mini-batch
+intro: Split the rows into small batches and update after each batch. The middle ground, and what most deep learning uses.
+---
+
+<BatchSizeExplorer />
+
+## How it works
+
+For every epoch:
+
+1. Shuffle the rows and split them into batches, such as 32 rows each
+2. For each batch: predict with vectorised maths, work out the loss, and update
+
+```python
+for epoch in range(epochs):
+    np.random.shuffle(rows)
+    for batch in split(rows, batch_size):
+        y_hat = np.dot(batch_X, w) + b    # one batch at once
+        # work out the loss and update w and b
+```
+
+Updates per epoch = rows ÷ batch size, rounded up.
+
+## The best of both
+
+- It uses **vectorisation**, like batch, so each update is fast
+- It never needs all the data in memory at once
+- It updates often, like stochastic, but each step is less noisy
+- Speed per epoch, fastest first: **batch, mini-batch, stochastic**
+- Epochs to reach a good answer, fewest first: **stochastic, mini-batch, batch**
+
+## When the batches don't divide evenly
+
+400 rows with a batch size of 150 gives batches of **150, 150 and 100**. The last batch just has fewer rows, so there are 3 updates per epoch. Try 150 on the slider above.
+
+## Good to know
+
+- **Keras's default `batch_size` is 32**
+- Batch sizes are often a power of 2: 32, 64, 128. Computer memory and GPUs are built around powers of 2, so these sizes can run a little faster. Any number still works
+- In deep learning, people often say "SGD" and mean mini-batch. In Keras, the `SGD` optimizer with `fit` trains on mini-batches of 32 unless you change `batch_size`
+
+<Callout title="Exam tip">
+  Batch = all rows per update. Stochastic = 1 row. Mini-batch = a small batch. Batch is fastest per epoch, stochastic needs the fewest epochs, and mini-batch is the usual choice.
+</Callout>

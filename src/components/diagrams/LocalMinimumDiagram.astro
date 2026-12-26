@@ -1,0 +1,89 @@
+---
+/** A loss curve with a shallow local minimum and a deeper global one. Batch rolls into the first and stays; stochastic's jumps carry it over the hump. */
+const LEFT = 15;
+const RIGHT = 465;
+const TOP = 40;
+const BOTTOM = 270;
+const loss = (x: number) => 0.05 * x ** 4 - 0.5 * x ** 2 + 0.3 * x + 2;
+const toX = (x: number) => LEFT + ((x + 3.3) / 6.6) * (RIGHT - LEFT);
+const toY = (value: number) => BOTTOM - (value / 3.6) * (BOTTOM - TOP);
+const curve = Array.from({ length: 67 }, (_, index) => -3.3 + index * 0.1)
+  .map((x, index) => `${index === 0 ? 'M' : 'L'}${toX(x).toFixed(1)} ${toY(loss(x)).toFixed(1)}`)
+  .join(' ');
+const batchSteps = [3, 2.6, 2.3, 2.12];
+const stochasticSteps = [3, 1.7, 0.1, -1.6, -2.35];
+const hop = (from: number, to: number) => {
+  const x1 = toX(from);
+  const x2 = toX(to);
+  const y1 = toY(loss(from)) - 12;
+  const y2 = toY(loss(to)) - 12;
+  const peak = Math.min(y1, y2) - 34;
+  return `M${x1} ${y1} Q${(x1 + x2) / 2} ${peak} ${x2} ${y2}`;
+};
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 340"
+    role="img"
+    aria-label="A loss curve with two valleys. The right valley is a shallow local minimum, the left valley is the deeper global minimum. Batch gradient descent starts on the right and rolls smoothly into the local minimum, where it stays. Stochastic gradient descent jumps around, hops over the hump in the middle and reaches the global minimum."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="curve" d={curve}></path>
+    {stochasticSteps.slice(1).map((to, index) => (
+      <path class="hop" d={hop(stochasticSteps[index]!, to)} />
+    ))}
+    {stochasticSteps.map((x) => (
+      <path class="cross" d={`M${toX(x) - 8} ${toY(loss(x)) - 20} l16 16 m0 -16 l-16 16`} />
+    ))}
+    {batchSteps.map((x) => (
+      <rect x={toX(x) - 7} y={toY(loss(x)) + 6} width="14" height="14" fill="var(--colour-blue)" />
+    ))}
+    <text x={toX(2.07)} y={toY(loss(2.07)) + 50} text-anchor="middle" fill="var(--colour-ink)">
+      local minimum
+    </text>
+    <text x="20" y={toY(loss(-2.38)) + 36} fill="var(--colour-ink)">
+      global minimum
+    </text>
+    <rect x="15" y="12" width="14" height="14" fill="var(--colour-blue)"></rect>
+    <text x="38" y="27" fill="var(--colour-ink)">
+      batch: stuck
+    </text>
+    <path class="cross" d="M250 11 l16 16 m0 -16 l-16 16"></path>
+    <text x="276" y="27" fill="var(--colour-ink)">
+      stochastic
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .curve {
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  .hop {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 2.5;
+    stroke-dasharray: 6 5;
+  }
+
+  .cross {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+title: Stochastic gradient descent
+shortTitle: Stochastic
+intro: Pick one random row, update, and repeat for every row. Many small, noisy steps.
+---
+
+<DescentPathDiagram />
+
+## How it works
+
+For every epoch:
+
+1. **Shuffle** the rows
+2. Take **one row**, predict ŷ for it, and work out its loss
+3. Update every weight and bias using that one row
+4. Repeat for every row
+
+```python
+for epoch in range(epochs):
+    np.random.shuffle(rows)
+    for x, y in rows:                # one row at a time
+        y_hat = np.dot(x, w) + b
+        loss = (y - y_hat) ** 2
+        w = w - lr * dL_dw           # one update per row
+        b = b - lr * dL_db
+```
+
+So the number of updates is **epochs × rows**. 10 epochs of 50 rows gives 500 updates.
+
+- "Stochastic" means random: each step uses one randomly chosen row
+- Shuffling every epoch stops the order of the rows from biasing the steps
+
+## Why the path zig-zags
+
+- Batch decides its direction from **all** the rows, so it walks smoothly down the valley
+- Stochastic decides from **one random row**. That row may point a little the wrong way
+- So it zig-zags, like a walk with lots of wrong turns, but it still heads to the bottom
+
+The drawing uses 400 sample rows from y = 3x + 2 plus noise, with η = 0.1. Batch is still on its way after 20 epochs. Stochastic reaches the bottom within 1 epoch and then keeps wobbling around it.

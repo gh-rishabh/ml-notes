@@ -1,0 +1,135 @@
+---
+/**
+ * The loss as rings around its minimum, seen from above, with the path each method takes from
+ * w = 0, b = 0. Batch walks smoothly down the valley; stochastic zig-zags to the bottom and wobbles there.
+ */
+import { bestFit, lossContour, makeSampleRows, train } from '@/lib/gradient-descent-variants';
+
+const rows = makeSampleRows();
+const best = bestFit(rows);
+const LEFT = 60;
+const RIGHT = 465;
+const TOP = 15;
+const BOTTOM = 290;
+const MAX_W = 3.6;
+const MAX_B = 3.2;
+const toX = (w: number) => LEFT + (w / MAX_W) * (RIGHT - LEFT);
+const toY = (b: number) => BOTTOM - (b / MAX_B) * (BOTTOM - TOP);
+const line = (points: { w: number; b: number }[]) =>
+  points
+    .map(
+      (point, index) =>
+        `${index === 0 ? 'M' : 'L'}${toX(point.w).toFixed(1)} ${toY(point.b).toFixed(1)}`,
+    )
+    .join(' ');
+const rings = [0.02, 0.1, 0.4, 1.5, 5].map((extra) => line(lossContour(rows, extra)));
+const batch = train(rows, 400, 20, 0.1);
+const stochastic = train(rows, 1, 1, 0.1).filter((_, index) => index < 12 || index % 4 === 0);
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 390"
+    role="img"
+    aria-label="Rings of equal loss around the minimum near w = 3, b = 2, seen from above. Batch gradient descent moves in smooth square steps from w = 0, b = 0 and after 20 epochs is still on its way, near w = 1.8. Stochastic gradient descent zig-zags quickly to the minimum within one epoch and then keeps wobbling around it."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <clipPath id="descent-path-area">
+        <rect x={LEFT} y={TOP} width={RIGHT - LEFT} height={BOTTOM - TOP}></rect>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#descent-path-area)">
+      {rings.map((ring) => (
+        <path class="ring" d={ring} />
+      ))}
+      <path class="stochastic" d={line(stochastic)}></path>
+      <path class="batch" d={line(batch)}></path>
+      {batch.map((step) => (
+        <rect
+          x={toX(step.w) - 5}
+          y={toY(step.b) - 5}
+          width="10"
+          height="10"
+          fill="var(--colour-blue)"
+        />
+      ))}
+    </g>
+    <path class="axis" d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}></path>
+    <path
+      fill="var(--colour-green)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+      d={`M${toX(best.w)} ${toY(best.b) - 13} l13 13 l-13 13 l-13 -13Z`}
+    ></path>
+    <text x={LEFT - 10} y={BOTTOM + 6} text-anchor="end" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={LEFT - 10} y={toY(3) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      3
+    </text>
+    <text x={toX(3)} y={BOTTOM + 28} text-anchor="middle" fill="var(--colour-ink-soft)">
+      3
+    </text>
+    <text x={RIGHT} y={BOTTOM + 28} text-anchor="end" fill="var(--colour-ink-soft)">
+      w
+    </text>
+    <text x={LEFT - 10} y={toY(1.6) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      b
+    </text>
+    <path class="batch" d="M20 342 H60"></path>
+    <rect x="35" y="337" width="10" height="10" fill="var(--colour-blue)"></rect>
+    <text x="70" y="350" fill="var(--colour-ink)">
+      batch
+    </text>
+    <path class="stochastic" d="M170 342 H210"></path>
+    <text x="220" y="350" fill="var(--colour-ink)">
+      stochastic
+    </text>
+    <path
+      fill="var(--colour-green)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+      d="M40 366 l10 10 l-10 10 l-10 -10Z"
+    ></path>
+    <text x="70" y="384" fill="var(--colour-ink)">
+      lowest loss
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .ring {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .batch {
+    stroke: var(--colour-blue);
+    stroke-width: 3.5;
+  }
+
+  .stochastic {
+    stroke: var(--colour-pink-deep);
+    stroke-width: 2;
+  }
+</style>

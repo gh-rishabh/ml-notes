@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "vanishing-gradient",
+  "featuredTopicId": "gradient-descent-types",
   "subjects": [
     {
       "id": "machine-learning",
@@ -97,6 +97,10 @@
         {
           "id": "vanishing-gradient",
           "name": "Vanishing gradient"
+        },
+        {
+          "id": "gradient-descent-types",
+          "name": "Batch, stochastic and mini-batch"
         },
         {
           "id": "cnn",

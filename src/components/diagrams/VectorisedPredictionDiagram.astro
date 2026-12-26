@@ -1,0 +1,93 @@
+---
+/** Predictions for every row in one step: the data X times the weights w, plus b, gives all of ŷ. */
+const CELL = 38;
+const ROWS = 4;
+const matrix = { x: 20, y: 40 };
+const weights = { x: 150, y: 40 + CELL };
+const output = { x: 390, y: 40 };
+const middle = 40 + (ROWS * CELL) / 2;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 300"
+    role="img"
+    aria-label="Vectorisation. The data X, a block of 4 rows and 2 columns, is multiplied by the weights w, 2 numbers, and b is added. The result is all 4 predictions ŷ at once, in one step with no loop. The whole of X must be in memory."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x={matrix.x + CELL} y="28" text-anchor="middle" fill="var(--colour-ink)">
+      X
+    </text>
+    {Array.from({ length: ROWS }, (_, row) =>
+      [0, 1].map((column) => (
+        <rect
+          x={matrix.x + column * CELL}
+          y={matrix.y + row * CELL}
+          width={CELL - 4}
+          height={CELL - 4}
+          fill="var(--colour-yellow)"
+        />
+      )),
+    )}
+    <text x="112" y={middle + 8} text-anchor="middle" fill="var(--colour-ink)">
+      ·
+    </text>
+    <text
+      x={weights.x + CELL / 2 - 2}
+      y={weights.y - 12}
+      text-anchor="middle"
+      fill="var(--colour-ink)"
+    >
+      w
+    </text>
+    {[0, 1].map((row) => (
+      <rect
+        x={weights.x}
+        y={weights.y + row * CELL}
+        width={CELL - 4}
+        height={CELL - 4}
+        fill="var(--colour-sky)"
+      />
+    ))}
+    <text x="250" y={middle + 8} text-anchor="middle" fill="var(--colour-ink)">
+      + b
+    </text>
+    <text x="330" y={middle + 8} text-anchor="middle" fill="var(--colour-ink)">
+      =
+    </text>
+    <text x={output.x + CELL / 2 - 2} y="28" text-anchor="middle" fill="var(--colour-ink)">
+      ŷ
+    </text>
+    {Array.from({ length: ROWS }, (_, row) => (
+      <rect
+        x={output.x}
+        y={output.y + row * CELL}
+        width={CELL - 4}
+        height={CELL - 4}
+        fill="var(--colour-green)"
+      />
+    ))}
+    <text x="20" y="240" fill="var(--colour-yes-text)">
+      All rows in one step, no loop
+    </text>
+    <text x="20" y="280" fill="var(--colour-no-text)">
+      But all of X must fit in RAM
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

@@ -18,6 +18,7 @@ import CostShapesDiagram from './diagrams/CostShapesDiagram.astro';
 import DataSplitDiagram from './diagrams/DataSplitDiagram.astro';
 import DegreeShapesDiagram from './diagrams/DegreeShapesDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
+import DescentPathDiagram from './diagrams/DescentPathDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
 import FitComparisonDiagram from './diagrams/FitComparisonDiagram.astro';
 import ForestRangeDiagram from './diagrams/ForestRangeDiagram.astro';
@@ -30,7 +31,9 @@ import LayerShapesDiagram from './diagrams/LayerShapesDiagram.astro';
 import LineOrSigmoidDiagram from './diagrams/LineOrSigmoidDiagram.astro';
 import LineScoreDiagram from './diagrams/LineScoreDiagram.astro';
 import LinearLimitDiagram from './diagrams/LinearLimitDiagram.astro';
+import LocalMinimumDiagram from './diagrams/LocalMinimumDiagram.astro';
 import LogicGatesDiagram from './diagrams/LogicGatesDiagram.astro';
+import LossCurveGraph from './diagrams/LossCurveGraph.astro';
 import LossFamiliesDiagram from './diagrams/LossFamiliesDiagram.astro';
 import MistakeDistanceDiagram from './diagrams/MistakeDistanceDiagram.astro';
 import ModelRecipesDiagram from './diagrams/ModelRecipesDiagram.astro';
@@ -48,6 +51,7 @@ import PolynomialFitDiagram from './diagrams/PolynomialFitDiagram.astro';
 import ProbabilityBandsDiagram from './diagrams/ProbabilityBandsDiagram.astro';
 import RSquaredDiagram from './diagrams/RSquaredDiagram.astro';
 import RocCurveDiagram from './diagrams/RocCurveDiagram.astro';
+import RowsPerUpdateDiagram from './diagrams/RowsPerUpdateDiagram.astro';
 import SequentialTrainingDiagram from './diagrams/SequentialTrainingDiagram.astro';
 import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
@@ -56,12 +60,14 @@ import StumpsOrDeepTreesDiagram from './diagrams/StumpsOrDeepTreesDiagram.astro'
 import SvmMarginDiagram from './diagrams/SvmMarginDiagram.astro';
 import TimeSeriesSplitDiagram from './diagrams/TimeSeriesSplitDiagram.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
+import VectorisedPredictionDiagram from './diagrams/VectorisedPredictionDiagram.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
 import BackpropTrainingExplorer from './interactive/BackpropTrainingExplorer.astro';
 import BaggingBoostingExplorer from './interactive/BaggingBoostingExplorer.astro';
 import BallTreeExplorer from './interactive/BallTreeExplorer.astro';
+import BatchSizeExplorer from './interactive/BatchSizeExplorer.astro';
 import BestFitLineExplorer from './interactive/BestFitLineExplorer.astro';
 import BestQuestionExplorer from './interactive/BestQuestionExplorer.astro';
 import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
@@ -124,6 +130,7 @@ export const noteComponents = {
   BaggingBoostingExplorer,
   BallTreeExplorer,
   BarComparison,
+  BatchSizeExplorer,
   BestFitLineDiagram,
   BestFitLineExplorer,
   BestQuestionExplorer,
@@ -140,6 +147,7 @@ export const noteComponents = {
   DecisionBoundaryExplorer,
   DegreeShapesDiagram,
   DependencyChainDiagram,
+  DescentPathDiagram,
   DescentStepExplorer,
   DimensionsDiagram,
   DistanceExplorer,
@@ -166,8 +174,10 @@ export const noteComponents = {
   LineOrSigmoidDiagram,
   LineScoreDiagram,
   LinearLimitDiagram,
+  LocalMinimumDiagram,
   LogLossExplorer,
   LogicGatesDiagram,
+  LossCurveGraph,
   LossFamiliesDiagram,
   LossTermExplorer,
   MarginExplorer,
@@ -202,6 +212,7 @@ export const noteComponents = {
   RidgeLassoExplorer,
   RocCurveDiagram,
   RocThresholdExplorer,
+  RowsPerUpdateDiagram,
   SalarySplitExplorer,
   SequentialTrainingDiagram,
   SideBySide,
@@ -220,6 +231,7 @@ export const noteComponents = {
   TrainingLoopDiagram,
   TreeDepthExplorer,
   VanishingGradientExplorer,
+  VectorisedPredictionDiagram,
   WeightMatrixDiagram,
   XBar,
 };

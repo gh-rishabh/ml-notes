@@ -1,0 +1,40 @@
+---
+title: Batch gradient descent
+shortTitle: Batch
+intro: Use every row, then make one update. It is also called vanilla gradient descent, because it is the plain, normal kind.
+---
+
+<VectorisedPredictionDiagram />
+
+## How it works
+
+For every epoch:
+
+1. Predict ŷ for **all rows at once**, with the current weights
+2. Work out the loss over all rows, such as the average of (y − ŷ)²
+3. Update every weight and bias **once**
+
+```python
+for epoch in range(epochs):
+    y_hat = np.dot(X, w) + b         # all rows at once
+    loss = np.mean((y - y_hat) ** 2)
+    w = w - lr * dL_dw               # one update
+    b = b - lr * dL_db
+```
+
+So the number of updates equals the number of epochs.
+
+## Vectorisation
+
+- There is no loop over the rows. `np.dot` multiplies all the rows by the weights in one step
+- Replacing a loop with one matrix step is called **vectorisation**. It is much faster than a loop
+- That makes each epoch of batch gradient descent fast
+
+## The catch
+
+- For one `np.dot`, the whole dataset must be in **memory (RAM)** at once
+- With millions of rows, it may not fit, and then batch gradient descent can't run
+
+**Good:** each epoch is fast, and the steps are smooth and steady.
+
+**Bad:** only 1 update per epoch, so it needs many epochs. And all the data must fit in memory.

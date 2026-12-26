@@ -1,0 +1,168 @@
+---
+/** Pick a batch size for 400 rows and see the batches, the type of gradient descent and the number of updates. */
+import RangeSlider from './RangeSlider.astro';
+---
+
+<batch-size-explorer>
+  <form autocomplete="off">
+    <div class="sliders">
+      <RangeSlider id="batch-size" name="Batch size, for 400 rows" min={1} max={400} value={150} />
+    </div>
+    <svg
+      viewBox="0 0 480 110"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <text x="20" y="28" fill="var(--colour-ink-soft)">
+        One epoch, split into batches
+      </text>
+      <g data-batches></g>
+    </svg>
+    <dl class="numbers">
+      <div>
+        <dt>Type</dt>
+        <dd data-type></dd>
+      </div>
+      <div>
+        <dt>Updates per epoch</dt>
+        <dd data-per-epoch></dd>
+      </div>
+      <div>
+        <dt>Updates in 10 epochs</dt>
+        <dd data-total></dd>
+      </div>
+    </dl>
+    <p class="result" aria-live="polite"></p>
+  </form>
+</batch-size-explorer>
+
+<script>
+  import {
+    batchSizes,
+    gradientDescentType,
+    updatesPerEpoch,
+  } from '@/lib/gradient-descent-variants';
+
+  const ROWS = 400;
+  const NS = 'http://www.w3.org/2000/svg';
+  const LEFT = 20;
+  const WIDTH = 440;
+  const NAMES = { batch: 'Batch', stochastic: 'Stochastic', 'mini-batch': 'Mini-batch' };
+
+  class BatchSizeExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const slider = this.querySelector<HTMLInputElement>('#batch-size')!;
+      const size = Number(slider.value);
+      this.querySelector(`output[for="${slider.id}"]`)!.textContent = String(size);
+      const sizes = batchSizes(ROWS, size);
+      const uneven = sizes.at(-1)! !== size;
+
+      let start = 0;
+      const blocks = sizes.map((rows, index) => {
+        const block = document.createElementNS(NS, 'rect');
+        const width = (rows / ROWS) * WIDTH;
+        block.setAttribute('x', (LEFT + start).toFixed(2));
+        block.setAttribute('y', '44');
+        block.setAttribute('width', width.toFixed(2));
+        block.setAttribute('height', '50');
+        const isLast = uneven && index === sizes.length - 1;
+        block.setAttribute(
+          'fill',
+          isLast
+            ? 'var(--colour-pink-pale)'
+            : index % 2 === 0
+              ? 'var(--colour-sky)'
+              : 'var(--colour-yellow)',
+        );
+        if (width > 6) {
+          block.setAttribute('stroke', 'var(--colour-ink)');
+          block.setAttribute('stroke-width', '1.5');
+        }
+        start += width;
+        return block;
+      });
+      this.querySelector('[data-batches]')!.replaceChildren(...blocks);
+
+      const perEpoch = updatesPerEpoch(ROWS, size);
+      const type = gradientDescentType(ROWS, size);
+      this.querySelector('[data-type]')!.textContent = NAMES[type];
+      this.querySelector('[data-per-epoch]')!.textContent = String(perEpoch);
+      this.querySelector('[data-total]')!.textContent = (perEpoch * 10).toLocaleString('en-GB');
+      const split = uneven
+        ? `${perEpoch - 1} batches of ${size} rows, and a last, smaller batch of ${sizes.at(-1)} rows`
+        : `${perEpoch} ${perEpoch === 1 ? 'batch' : 'batches'} of ${size} ${size === 1 ? 'row' : 'rows'}`;
+      this.querySelector('.result')!.textContent = split;
+      this.querySelector('svg')!.setAttribute('aria-label', `400 rows split into ${split}.`);
+    }
+  }
+
+  customElements.define('batch-size-explorer', BatchSizeExplorer);
+</script>
+
+<style>
+  batch-size-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .sliders {
+    padding: 14px 20px 8px;
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 8px 0 0;
+    border-top: var(--line);
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    border-top: var(--line);
+  }
+
+  .numbers div {
+    padding: 12px 14px;
+  }
+
+  .numbers div + div {
+    border-left: var(--line);
+  }
+
+  dt {
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-size: 20px;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+</style>
