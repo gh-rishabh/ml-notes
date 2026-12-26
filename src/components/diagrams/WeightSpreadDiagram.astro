@@ -1,0 +1,70 @@
+---
+/** One neuron and its four inputs. Without dropout it can lean on one input; with dropout it spreads its weight across all of them. */
+const halves = [
+  { name: 'Without dropout', left: 0, widths: [9, 2, 2, 2], note: 'leans on one' },
+  { name: 'With dropout', left: 245, widths: [4.5, 4.5, 4.5, 4.5], note: 'uses them all' },
+];
+const inputs = [70, 130, 190, 250];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label="One neuron with four inputs, drawn twice. Without dropout, one connection is very thick and the other three are thin: the neuron leans on one input. With dropout, all four connections are the same medium thickness: the neuron uses all its inputs, because any one of them might be switched off."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {halves.map((half) => (
+      <g>
+        <text x={half.left + 117} y="28" text-anchor="middle" fill="var(--colour-ink)">
+          {half.name}
+        </text>
+        {inputs.map((y, index) => (
+          <path
+            class="weight"
+            stroke-width={half.widths[index]}
+            d={`M${half.left + 60} ${y} L${half.left + 175} 160`}
+          />
+        ))}
+        {inputs.map((y) => (
+          <rect x={half.left + 22} y={y - 18} width="36" height="36" fill="var(--colour-sky)" />
+        ))}
+        <rect x={half.left + 172} y="138" width="44" height="44" fill="var(--colour-green)" />
+        <text
+          x={half.left + 117}
+          y="310"
+          text-anchor="middle"
+          fill={half.left === 0 ? 'var(--colour-no-text)' : 'var(--colour-yes-text)'}
+        >
+          {half.note}
+        </text>
+      </g>
+    ))}
+    <path class="divider" d="M240 10 V320"></path>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .weight {
+    stroke: var(--colour-ink);
+  }
+
+  .divider {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+</style>

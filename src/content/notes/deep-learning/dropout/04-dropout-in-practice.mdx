@@ -1,0 +1,46 @@
+---
+title: Dropout in practice
+shortTitle: In practice
+intro: One line of Keras per layer. The dropout rate decides the balance between overfitting and underfitting.
+---
+
+<DropoutRateExplorer />
+
+## The code
+
+```python
+from tensorflow.keras.layers import Dense, Dropout
+
+model.add(Dense(128, activation='relu', input_dim=1))
+model.add(Dropout(0.2))   # switch off 20% of this layer's outputs
+model.add(Dense(128, activation='relu'))
+model.add(Dropout(0.2))
+model.add(Dense(1))       # no dropout on the output layer
+```
+
+A `Dropout` layer switches off a share of the outputs of the layer before it.
+
+## The effect of p
+
+Try the rates above. This is a real experiment, the same network trained four times:
+
+- **p = 0:** the curve bends to chase the training points. Low training loss, higher test loss: **overfitting**
+- **p = 0.2 or 0.5:** the curve is smoother, and the test loss is lower
+- **p = 0.8:** the curve goes flat, and the training loss jumps up: **underfitting**
+
+## Tips
+
+- **Overfitting? Raise p. Underfitting? Lower p.** Start between 0.2 and 0.5
+- Try dropout after the **last hidden layer** first, then add more layers if needed
+- Inputs usually get a lower rate, about 0.2, than hidden layers
+- Typical rates: CNNs about 0.4 to 0.5, RNNs about 0.2 to 0.3, plain networks about 0.1 to 0.5
+- In Keras, `Dropout(0.2)` means 20% are **switched off**. The original paper used p for the share **kept**, so read carefully
+
+## The downsides
+
+- Training takes **more epochs** to converge
+- The network is different at every step, so the loss jumps around more. That makes problems harder to debug
+
+<Callout title="Exam tip">
+  Dropout switches off random neurons at every training step, never at test time. It reduces overfitting by making neurons share the work and by mixing many smaller networks.
+</Callout>

@@ -1,0 +1,29 @@
+---
+title: Dropout in training and testing
+shortTitle: Training vs testing
+intro: Dropout only happens during training. At test time every neuron is on, so the weights are scaled to keep the outputs the same size.
+---
+
+<DropoutTestTimeDiagram />
+
+## At test time, every neuron is on
+
+- When the model makes predictions, no neurons are switched off
+- But during training, each neuron was only on for a share **1 − p** of the steps
+- If all neurons suddenly send their full output, the next layer gets more than it ever saw in training
+
+## The fix: scale the weights
+
+<Formula>weight at test time = w × (1 − p)</Formula>
+
+For example, with p = 0.25 each neuron was on in 75% of the steps, so every weight is multiplied by 0.75.
+
+## What Keras does
+
+- Keras uses **inverted dropout**: during training it scales the kept outputs **up** by 1 ÷ (1 − p)
+- Then nothing needs to change at test time
+- Both ways keep the outputs the same size on average. Keras handles it for you
+
+<Callout title="Training loss above validation loss?">
+  Dropout is on when Keras measures the training loss and off for the validation loss. So the training loss can be higher than the validation loss. That is normal.
+</Callout>

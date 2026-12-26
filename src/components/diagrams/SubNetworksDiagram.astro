@@ -1,0 +1,111 @@
+---
+/** Three training steps, each with different neurons switched off: three different, smaller networks that share the same weights. */
+import { subNetworkCount } from '@/lib/dropout';
+
+const masks = [
+  [[0, 2], [1, 3, 4], [0]],
+  [
+    [1, 4],
+    [0, 2],
+    [2, 3, 4],
+  ],
+  [[3], [1, 4], [0, 1]],
+];
+const COLUMN_GAP = 38;
+const NODE = 16;
+const rowY = (index: number) => 30 + index * 26;
+const networks = masks.map((offs, step) => {
+  const left = 12 + step * 160;
+  const layers = [5, 5, 5, 1].map((count, layer) =>
+    Array.from({ length: count }, (_, index) => ({
+      x: left + layer * COLUMN_GAP,
+      y: count === 1 ? rowY(2) : rowY(index),
+      off: layer < 3 && offs[layer]!.includes(index),
+    })),
+  );
+  const edges = layers
+    .slice(0, -1)
+    .flatMap((layer, layerIndex) =>
+      layer.flatMap((from) =>
+        layers[layerIndex + 1]!.filter((to) => !from.off && !to.off).map((to) => ({ from, to })),
+      ),
+    );
+  return { step: step + 1, left, layers, edges };
+});
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 270"
+    role="img"
+    aria-label={`Three training steps of the same 5-5-5-1 network. In each step a different set of neurons is switched off, so each step trains a different, smaller network. With 15 neurons that can switch off there are ${subNetworkCount(15).toLocaleString('en-GB')} possible networks.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {networks.map((network) => (
+      <g>
+        {network.edges.map(({ from, to }) => (
+          <path class="edge" d={`M${from.x} ${from.y} L${to.x} ${to.y}`} />
+        ))}
+        {network.layers
+          .flat()
+          .map((node) =>
+            node.off ? (
+              <rect
+                class="off"
+                x={node.x - NODE / 2}
+                y={node.y - NODE / 2}
+                width={NODE}
+                height={NODE}
+              />
+            ) : (
+              <rect
+                x={node.x - NODE / 2}
+                y={node.y - NODE / 2}
+                width={NODE}
+                height={NODE}
+                fill="var(--colour-sky)"
+                stroke="var(--colour-blue)"
+                stroke-width="2"
+              />
+            ),
+          )}
+        <text x={network.left + 57} y="185" text-anchor="middle" fill="var(--colour-ink)">
+          Step {network.step}
+        </text>
+      </g>
+    ))}
+    <text x="12" y="230" fill="var(--colour-ink-soft)">
+      … and so on. 15 neurons can switch off,
+    </text>
+    <text x="12" y="262" fill="var(--colour-ink-soft)">
+      so there are {subNetworkCount(15).toLocaleString('en-GB')} possible networks
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .edge {
+    stroke: var(--colour-line-strong);
+    stroke-width: 1.2;
+  }
+
+  .off {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+    stroke-dasharray: 3 3;
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+title: Why dropout works
+shortTitle: Why it works
+intro: Breaking the network on purpose makes it better. Each neuron must work with all its inputs, and training mixes thousands of smaller networks.
+---
+
+<WeightSpreadDiagram />
+
+## Reason 1: fewer neurons at a time
+
+A smaller network can't memorise every tiny wiggle in the data. At every step, dropout makes the network smaller.
+
+## Reason 2: no neuron can lean on one input
+
+- Without dropout, a neuron can come to rely on one input, giving it a big weight and the others small ones
+- With dropout, that input might be switched off at the next step
+- So the neuron has to spread its weight across **all** its inputs
+- The network then ignores small, random patterns and learns the big ones
+
+<Callout title="A company with random days off">
+  Imagine a company where a random half of the staff stay home each day. No one can rely on one colleague, so everyone learns to work with everyone. The team becomes more robust.
+</Callout>
+
+## Reason 3: many networks in one
+
+<SubNetworksDiagram />
+
+- Each neuron that can be switched off is either on or off. With 15 of them there are 2<sup>15</sup> = **32,768** possible smaller networks
+- Every training step trains one of them, so training mixes many different networks
+- This is like a **random forest**, which combines many different decision trees
+
+The comparison has limits:
+
+- The smaller networks **share the same weights**, while a forest's trees are separate
+- Each one trains for only a step or so
+- At test time there is no vote. Scaling the weights, shown in part 3, gives roughly the average of them all

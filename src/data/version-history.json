@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "dropout",
+    "version": 1,
+    "date": "2026-12-26",
+    "author": "Claude",
+    "title": "Dropout",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: what dropout is, with a network where a new random set of neurons switches off at every step.",
+      "Part 2: why it works, with drawings of a neuron spreading its weight and of different smaller networks.",
+      "Part 3: dropout in training and testing, with a drawing of how weights are scaled.",
+      "Part 4: dropout in Keras, tips and downsides, with a real experiment that trains the same network with four dropout rates.",
+      "Corrected: neurons are switched off at every training step, not once per epoch."
+    ]
+  },
+  {
     "topicId": "early-stopping-and-scaling",
     "version": 1,
     "date": "2026-12-26",

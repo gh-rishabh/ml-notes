@@ -20,6 +20,7 @@ import DegreeShapesDiagram from './diagrams/DegreeShapesDiagram.astro';
 import DependencyChainDiagram from './diagrams/DependencyChainDiagram.astro';
 import DescentPathDiagram from './diagrams/DescentPathDiagram.astro';
 import DimensionsDiagram from './diagrams/DimensionsDiagram.astro';
+import DropoutTestTimeDiagram from './diagrams/DropoutTestTimeDiagram.astro';
 import EarlyStoppingGraph from './diagrams/EarlyStoppingGraph.astro';
 import FeatureHierarchyDiagram from './diagrams/FeatureHierarchyDiagram.astro';
 import FeatureRangeDiagram from './diagrams/FeatureRangeDiagram.astro';
@@ -64,12 +65,14 @@ import SlopeDirectionDiagram from './diagrams/SlopeDirectionDiagram.astro';
 import StepFunctionGraph from './diagrams/StepFunctionGraph.astro';
 import StratifiedFoldsDiagram from './diagrams/StratifiedFoldsDiagram.astro';
 import StumpsOrDeepTreesDiagram from './diagrams/StumpsOrDeepTreesDiagram.astro';
+import SubNetworksDiagram from './diagrams/SubNetworksDiagram.astro';
 import SvmMarginDiagram from './diagrams/SvmMarginDiagram.astro';
 import TimeSeriesSplitDiagram from './diagrams/TimeSeriesSplitDiagram.astro';
 import TrainingLoopDiagram from './diagrams/TrainingLoopDiagram.astro';
 import VectorisedPredictionDiagram from './diagrams/VectorisedPredictionDiagram.astro';
 import WarmupScheduleGraph from './diagrams/WarmupScheduleGraph.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
+import WeightSpreadDiagram from './diagrams/WeightSpreadDiagram.astro';
 import WeightSymmetryDiagram from './diagrams/WeightSymmetryDiagram.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -83,6 +86,8 @@ import CostCurveExplorer from './interactive/CostCurveExplorer.astro';
 import DecisionBoundaryExplorer from './interactive/DecisionBoundaryExplorer.astro';
 import DescentStepExplorer from './interactive/DescentStepExplorer.astro';
 import DistanceExplorer from './interactive/DistanceExplorer.astro';
+import DropoutNetworkExplorer from './interactive/DropoutNetworkExplorer.astro';
+import DropoutRateExplorer from './interactive/DropoutRateExplorer.astro';
 import EarlyStoppingExplorer from './interactive/EarlyStoppingExplorer.astro';
 import ErrorMetricsExplorer from './interactive/ErrorMetricsExplorer.astro';
 import FibonacciCallTreeExplorer from './interactive/FibonacciCallTreeExplorer.astro';
@@ -162,6 +167,9 @@ export const noteComponents = {
   DescentStepExplorer,
   DimensionsDiagram,
   DistanceExplorer,
+  DropoutNetworkExplorer,
+  DropoutRateExplorer,
+  DropoutTestTimeDiagram,
   EarlyStoppingExplorer,
   EarlyStoppingGraph,
   ErrorMetricsExplorer,
@@ -242,6 +250,7 @@ export const noteComponents = {
   StratifiedFoldsDiagram,
   StudentForestExplorer,
   StumpsOrDeepTreesDiagram,
+  SubNetworksDiagram,
   SvmMarginDiagram,
   SvrTubeExplorer,
   Term,
@@ -254,6 +263,7 @@ export const noteComponents = {
   VectorisedPredictionDiagram,
   WarmupScheduleGraph,
   WeightMatrixDiagram,
+  WeightSpreadDiagram,
   WeightSymmetryDiagram,
   XBar,
 };

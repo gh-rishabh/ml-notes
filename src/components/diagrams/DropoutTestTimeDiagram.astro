@@ -1,0 +1,95 @@
+---
+/** In training, neuron A is switched off on a share p of the steps. In testing it is always on, so its weight is multiplied by 1 − p. */
+import { testTimeWeight } from '@/lib/dropout';
+
+const RATE = 0.25;
+const kept = testTimeWeight(1, RATE);
+const halves = [
+  {
+    name: 'Training',
+    left: 0,
+    label: 'w',
+    lines: ['A is on in', `${kept * 100}% of steps`],
+    dashed: true,
+  },
+  { name: 'Testing', left: 245, label: `${kept} × w`, lines: ['A is always', 'on'], dashed: false },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 320"
+    role="img"
+    aria-label={`Dropout rate p = ${RATE}. Training: neuron A connects to neuron B with weight w, but A is switched off in ${RATE * 100}% of steps, so it is on in ${kept * 100}% of them. Testing: A is always on, so its weight becomes ${kept} times w.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="28" fill="var(--colour-ink-soft)">
+      p = {RATE}
+    </text>
+    {halves.map((half) => (
+      <g>
+        <text x={half.left + 117} y="72" text-anchor="middle" fill="var(--colour-ink)">
+          {half.name}
+        </text>
+        <path class="link" d={`M${half.left + 70} 150 H${half.left + 175}`} />
+        <rect
+          x={half.left + 22}
+          y="126"
+          width="48"
+          height="48"
+          fill="var(--colour-sky)"
+          stroke="var(--colour-blue)"
+          stroke-width="2.5"
+          stroke-dasharray={half.dashed ? '7 5' : undefined}
+        />
+        <text x={half.left + 46} y="158" text-anchor="middle" fill="var(--colour-ink)">
+          A
+        </text>
+        <rect x={half.left + 175} y="126" width="48" height="48" fill="var(--colour-green)" />
+        <text x={half.left + 199} y="158" text-anchor="middle" fill="var(--colour-ink)">
+          B
+        </text>
+        <text x={half.left + 122} y="118" text-anchor="middle" fill="var(--colour-no-text)">
+          {half.label}
+        </text>
+        {half.lines.map((line, index) => (
+          <text
+            x={half.left + 117}
+            y={240 + index * 32}
+            text-anchor="middle"
+            fill="var(--colour-ink-soft)"
+          >
+            {line}
+          </text>
+        ))}
+      </g>
+    ))}
+    <path class="divider" d="M240 50 V310"></path>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .link {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .divider {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+</style>

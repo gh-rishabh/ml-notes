@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "early-stopping-and-scaling",
+  "featuredTopicId": "dropout",
   "subjects": [
     {
       "id": "machine-learning",
@@ -109,6 +109,10 @@
         {
           "id": "early-stopping-and-scaling",
           "name": "Early stopping and feature scaling"
+        },
+        {
+          "id": "dropout",
+          "name": "Dropout"
         },
         {
           "id": "cnn",

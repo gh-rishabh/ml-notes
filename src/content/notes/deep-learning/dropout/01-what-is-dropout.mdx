@@ -1,0 +1,28 @@
+---
+title: What is dropout?
+shortTitle: What it is
+intro: During training, switch off a random set of neurons at every step. It is one of the most used ways to stop a neural network from overfitting.
+---
+
+<DropoutNetworkExplorer />
+
+## Why we need it
+
+- Neural networks have many layers and many neurons, so they can learn very complex patterns
+- That also makes them **overfit** easily: they learn the training data, noise and all, and do worse on new data
+- The usual fixes are more data, a smaller network, early stopping and regularisation
+- Dropout is another fix, and one of the most used. Nitish Srivastava, Geoffrey Hinton and others published it in 2014
+
+## How it works
+
+- Pick a **dropout rate p**, such as 0.5
+- At every training step, each neuron in the input and hidden layers is **switched off** with probability p
+- A switched-off neuron has no connections for that step. It sends nothing and learns nothing
+- At the next step a new random set is switched off
+- The **output layer** never uses dropout
+
+So every step trains a slightly different, smaller network. Press "Next training step" above to see a new one.
+
+<Callout title="Every step, not every epoch">
+  A new random set is picked at every training step, so for every batch of rows. With 400 rows in batches of 32, one epoch already trains 13 different networks.
+</Callout>
