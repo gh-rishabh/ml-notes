@@ -3,59 +3,24 @@
  * Plain gradient descent on three made-up loss surfaces seen from above, drawn one step at a time.
  * The reader picks the surface and learning rate, and can tap the map to move the start.
  */
-import { LOSS_SURFACES, type SurfaceName } from '@/lib/loss-surfaces';
+import { MAP_HEIGHT, MAP_WIDTH, shadingCells, type SurfaceName } from '@/lib/loss-surfaces';
+import { SURFACE_SHADES } from '@/lib/surface-shades';
 import RangeSlider from './RangeSlider.astro';
 
-const MAP_WIDTH = 480;
-const MAP_HEIGHT = 320;
 const CELL = 12;
-const toX = (x: number) => ((x + 3) / 6) * MAP_WIDTH;
-const toY = (y: number) => ((2 - y) / 4) * MAP_HEIGHT;
-const fromX = (px: number) => (px / MAP_WIDTH) * 6 - 3;
-const fromY = (py: number) => 2 - (py / MAP_HEIGHT) * 4;
 const SURFACES: { name: SurfaceName; label: string }[] = [
   { name: 'bowl', label: 'Stretched bowl' },
   { name: 'valleys', label: 'Two valleys' },
   { name: 'saddle', label: 'Saddle point' },
 ];
-/** Lighter is lower loss. Each band is a darker step of sky, then blue. */
-const BANDS = [
-  'var(--colour-surface)',
-  'color-mix(in srgb, var(--colour-sky) 30%, white)',
-  'color-mix(in srgb, var(--colour-sky) 55%, white)',
-  'color-mix(in srgb, var(--colour-sky) 80%, white)',
-  'var(--colour-sky)',
-  'color-mix(in srgb, var(--colour-blue) 30%, var(--colour-sky))',
-  'color-mix(in srgb, var(--colour-blue) 55%, var(--colour-sky))',
-];
 const shading = Object.fromEntries(
-  SURFACES.map(({ name }) => {
-    const surface = LOSS_SURFACES[name];
-    const cells: { x: number; y: number; loss: number }[] = [];
-    for (let py = 0; py < MAP_HEIGHT; py += CELL) {
-      for (let px = 0; px < MAP_WIDTH; px += CELL) {
-        cells.push({
-          x: px,
-          y: py,
-          loss: surface.loss(fromX(px + CELL / 2), fromY(py + CELL / 2)),
-        });
-      }
-    }
-    const low = Math.min(...cells.map((cell) => cell.loss));
-    const high = Math.max(...cells.map((cell) => cell.loss));
-    return [
-      name,
-      cells.map((cell) => ({
-        ...cell,
-        fill: BANDS[
-          Math.min(
-            BANDS.length - 1,
-            Math.floor(Math.sqrt((cell.loss - low) / (high - low)) * BANDS.length),
-          )
-        ]!,
-      })),
-    ];
-  }),
+  SURFACES.map(({ name }) => [
+    name,
+    shadingCells(name, CELL, SURFACE_SHADES.length).map((cell) => ({
+      ...cell,
+      fill: SURFACE_SHADES[cell.shade]!,
+    })),
+  ]),
 );
 ---
 

@@ -1,5 +1,17 @@
 [
   {
+    "topicId": "website",
+    "version": 16,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Loss maps can use momentum",
+    "request": "",
+    "removed": [],
+    "added": [
+      "The shared gradient descent code for loss maps can now add momentum, and the map shading is shared between drawings. The Optimizers explorer looks and works the same."
+    ]
+  },
+  {
     "topicId": "optimizers",
     "version": 1,
     "date": "2026-12-27",

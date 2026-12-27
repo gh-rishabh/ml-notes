@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   LOSS_SURFACES,
   distanceFromCentre,
+  firstStepNearCentre,
   runGradientDescent,
   stepsNearSaddle,
   zigZagCount,
@@ -46,5 +47,34 @@ describe('the saddle point', () => {
   it('is still stuck after 100 steps with a small rate', () => {
     const run = runGradientDescent(saddle, saddle.start, 0.01);
     expect(run.losses.at(-1)!).toBeGreaterThan(1);
+  });
+});
+
+describe('momentum', () => {
+  it('is plain gradient descent when β = 0', () => {
+    const plain = runGradientDescent(bowl, bowl.start, 0.05, 50);
+    const zero = runGradientDescent(bowl, bowl.start, 0.05, 50, 0);
+    expect(zero.points).toEqual(plain.points);
+  });
+
+  it('reaches the bottom of the stretched bowl far sooner', () => {
+    const plain = runGradientDescent(bowl, bowl.start, 0.05, 150);
+    const fast = runGradientDescent(bowl, bowl.start, 0.05, 150, 0.9);
+    expect(firstStepNearCentre(plain.points)).toBe(0);
+    expect(distanceFromCentre(plain.points.at(-1)!)).toBeGreaterThan(1.2);
+    expect(firstStepNearCentre(fast.points)).toBe(44);
+  });
+
+  it('overshoots and keeps swinging when β is close to 1', () => {
+    const run = runGradientDescent(bowl, bowl.start, 0.05, 150, 0.99);
+    expect(distanceFromCentre(run.points.at(-1)!)).toBeGreaterThan(0.5);
+  });
+
+  it('can roll over the hump into the deeper valley, but only with enough speed', () => {
+    const fast = runGradientDescent(valleys, valleys.start, 0.1, 150, 0.9);
+    const slower = runGradientDescent(valleys, valleys.start, 0.1, 150, 0.8);
+    expect(fast.points.at(-1)![0]).toBeLessThan(0);
+    expect(fast.losses.at(-1)!).toBeCloseTo(0.04, 2);
+    expect(slower.points.at(-1)![0]).toBeGreaterThan(0);
   });
 });

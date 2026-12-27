@@ -35,26 +35,69 @@ export interface DescentRun {
   blewUp: boolean;
 }
 
-/** w_new = w_old − learning rate × gradient, for both weights, a fixed number of times. */
+/**
+ * w_new = w_old − v, where v = momentum × v_old + learning rate × gradient, for both weights.
+ * With momentum 0 this is plain gradient descent: w_new = w_old − learning rate × gradient.
+ */
 export function runGradientDescent(
   surface: LossSurface,
   start: [number, number],
   learningRate: number,
   steps = 100,
+  momentum = 0,
 ): DescentRun {
   let [x, y] = start;
+  let velocityX = 0;
+  let velocityY = 0;
   const points: [number, number][] = [[x, y]];
   const losses = [surface.loss(x, y)];
   for (let step = 0; step < steps; step += 1) {
     const [slopeX, slopeY] = surface.gradient(x, y);
-    x -= learningRate * slopeX;
-    y -= learningRate * slopeY;
+    velocityX = momentum * velocityX + learningRate * slopeX;
+    velocityY = momentum * velocityY + learningRate * slopeY;
+    x -= velocityX;
+    y -= velocityY;
     if (!Number.isFinite(x) || Math.abs(x) > 20 || Math.abs(y) > 20)
       return { points, losses, blewUp: true };
     points.push([x, y]);
     losses.push(surface.loss(x, y));
   }
   return { points, losses, blewUp: false };
+}
+
+/** The first step at which the path comes within `distance` of (0, 0), or 0 if it never does. */
+export function firstStepNearCentre(points: [number, number][], distance = 0.1): number {
+  const index = points.findIndex(([x, y]) => Math.hypot(x, y) < distance);
+  return index === -1 ? 0 : index;
+}
+
+/** The map is x from −3 to 3 and y from −2 to 2, drawn in a 480 × 320 box. */
+export const MAP_WIDTH = 480;
+export const MAP_HEIGHT = 320;
+export const mapX = (x: number) => ((x + 3) / 6) * MAP_WIDTH;
+export const mapY = (y: number) => ((2 - y) / 4) * MAP_HEIGHT;
+
+/**
+ * Squares covering the map, each with a shade number from 0 (lowest loss) to `shades − 1`.
+ * The square root spreads the shades out near the bottom, where the paths end.
+ */
+export function shadingCells(name: SurfaceName, cell = 12, shades = 7) {
+  const surface = LOSS_SURFACES[name];
+  const cells: { x: number; y: number; loss: number }[] = [];
+  for (let py = 0; py < MAP_HEIGHT; py += cell) {
+    for (let px = 0; px < MAP_WIDTH; px += cell) {
+      const x = ((px + cell / 2) / MAP_WIDTH) * 6 - 3;
+      const y = 2 - ((py + cell / 2) / MAP_HEIGHT) * 4;
+      cells.push({ x: px, y: py, loss: surface.loss(x, y) });
+    }
+  }
+  const low = Math.min(...cells.map((item) => item.loss));
+  const high = Math.max(...cells.map((item) => item.loss));
+  return cells.map(({ x, y, loss }) => ({
+    x,
+    y,
+    shade: Math.min(shades - 1, Math.floor(Math.sqrt((loss - low) / (high - low)) * shades)),
+  }));
 }
 
 /** How many times the path crosses y = 0: a sign of zig-zagging across the steep direction. */
