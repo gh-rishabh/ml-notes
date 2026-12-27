@@ -1,0 +1,40 @@
+---
+title: Why not just use an ANN?
+shortTitle: Why not an ANN
+intro: An ANN can classify images, but it needs a huge number of weights, overfits, and does not know which pixels are neighbours. Local filters with shared weights fix all three.
+---
+
+An ANN **can** work on images: on the MNIST handwritten digits it gets about **98%** right. But a CNN does better (99% and more), and an ANN has three problems with images.
+
+## First, an image is a grid of numbers
+
+Each pixel is a number, such as 0 for black and 255 for white in a grey image. To feed an image to an ANN, you **flatten** it: put row 1, then row 2, then row 3, and so on, into one long list. A 40 × 40 image becomes a list of 1,600 numbers.
+
+## Problem 1: too many weights
+
+Every one of those 1,600 numbers is joined to every neuron in the first layer.
+
+<WeightCountExplorer />
+
+- 40 × 40 pixels into 100 neurons is already **160,000** weights in the first layer alone
+- A 1000 × 1000 image would need **100 million**
+- More weights means more calculation, so training takes far longer
+
+## Problem 2: overfitting
+
+With that many weights, the network can memorise tiny details of the training images. It does well on them, and worse on new images.
+
+## Problem 3: neighbours are forgotten
+
+Where a pixel sits matters. In a picture of a monkey's face, the distance between the eyes and the nose is itself a useful feature.
+
+Flattening keeps every pixel value, but the ANN no longer knows which pixels were **next to each other**. It has to learn that from scratch, separately for every position in the image.
+
+## What a CNN does instead
+
+<TermList>
+  <Term name="Local connections">Each filter looks at only a small patch at a time, such as 3 × 3 pixels, so it works with neighbours directly.</Term>
+  <Term name="Shared weights">The same filter, with the same 9 weights, slides over every position. So a convolution layer's weights do not grow with the image, and a pattern learned in one corner is found anywhere.</Term>
+</TermList>
+
+In the counter above, 100 filters of 3 × 3 need only **900** weights, whatever the image size.

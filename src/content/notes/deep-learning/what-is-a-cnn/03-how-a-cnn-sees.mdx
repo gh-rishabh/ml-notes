@@ -1,0 +1,36 @@
+---
+title: How a CNN sees
+shortTitle: How it sees
+intro: A CNN finds simple patterns like edges first, then combines them into curves and shapes, and finally into whole objects. Filters do the finding.
+---
+
+## How you recognise a 9
+
+Close your eyes and picture a 9. You probably look for a few parts: a **circle** at the top, and a **line** going down on the right. Even if the circle is a bit squashed or the line is slanted, you still see a 9.
+
+You break the digit into **features**, and a CNN does the same.
+
+## Filters find features
+
+A **filter** is a small grid of weights. It slides over the image, and at each position it multiplies the pixels under it by its weights and adds them up. Where the image has the filter's pattern, the sum is big.
+
+<FilterSlideDemo />
+
+What to notice: the vertical edge filter lights up along the right-hand stroke of the 9, and the horizontal edge filter lights up along the bottom of the loop and the bottom bar. Each filter finds one kind of edge. This is a tiny made-up picture: real images have many more pixels, and the filters' weights are learned during training rather than chosen by hand.
+
+## From edges to objects
+
+The first layer's maps go into the next convolution layer, which combines them into bigger patterns. Each layer deeper finds more complex features.
+
+<EdgeToDigitDiagram />
+
+- **Early layers:** simple, primitive features, such as edges in different directions
+- **Middle layers:** curves, corners and lines, made from those edges
+- **Deep layers:** whole shapes, like the loop and stem of a 9
+
+For a picture of a cat, the early layers find edges, the next ones find eyes, ears and a nose, then a face and a body, and finally the whole cat.
+
+<Callout>
+  How the filter's sum is worked out exactly, and what padding, stride and pooling do, come later. For now, the idea is: filters find
+  small patterns, and deeper layers build them into bigger ones.
+</Callout>

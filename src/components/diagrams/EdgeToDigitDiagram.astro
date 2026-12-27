@@ -1,0 +1,133 @@
+---
+/**
+ * How a CNN builds up a 9 from small pieces: edges in the first layer, curves and lines in the next,
+ * the whole digit at the end. Drawn with pixels, like the picture in the filter demo.
+ */
+import { DIGIT_NINE } from '@/lib/convolution';
+
+const PIECE = 12;
+const pieces = {
+  edges: [
+    ['010', '010', '010'],
+    ['000', '111', '000'],
+    ['001', '010', '100'],
+    ['100', '010', '001'],
+  ],
+  parts: [
+    ['0111100', '1000010', '1000010'],
+    ['1000010', '1000010', '0111100'],
+    ['0000010', '0000010', '0000010'],
+  ],
+};
+const toCells = (rows: string[]) =>
+  rows.flatMap((row, r) => [...row].map((value, c) => ({ r, c, on: value === '1' })));
+const rowsY = { edges: 40, parts: 150, digit: 260 };
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 400"
+    role="img"
+    aria-label="Three rows. Layer 1 finds edges: a vertical line, a horizontal line and two diagonals, each 3 by 3 pixels. Layer 2 combines edges into parts: the top of a loop, the bottom of a loop and a straight stroke. Layer 3 combines parts into the whole 9."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="20" y="28" fill="var(--colour-ink)">
+      Layer 1: edges
+    </text>
+    {pieces.edges.map((piece, index) => (
+      <g transform={`translate(${30 + index * 70} ${rowsY.edges})`}>
+        {toCells(piece).map((cell) => (
+          <rect
+            x={cell.c * PIECE}
+            y={cell.r * PIECE}
+            width={PIECE}
+            height={PIECE}
+            fill={cell.on ? 'var(--colour-ink)' : 'var(--colour-paper)'}
+            stroke="var(--colour-line-strong)"
+            stroke-width="0.5"
+          />
+        ))}
+      </g>
+    ))}
+    <path
+      d="M420 84 V124"
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+      marker-end="url(#edge-to-digit-arrow)"
+    ></path>
+    <text x="20" y="138" fill="var(--colour-ink)">
+      Layer 2: curves and lines
+    </text>
+    {pieces.parts.map((piece, index) => (
+      <g transform={`translate(${30 + index * 120} ${rowsY.parts})`}>
+        {toCells(piece).map((cell) => (
+          <rect
+            x={cell.c * PIECE}
+            y={cell.r * PIECE}
+            width={PIECE}
+            height={PIECE}
+            fill={cell.on ? 'var(--colour-ink)' : 'var(--colour-paper)'}
+            stroke="var(--colour-line-strong)"
+            stroke-width="0.5"
+          />
+        ))}
+      </g>
+    ))}
+    <path
+      d="M420 194 V234"
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+      marker-end="url(#edge-to-digit-arrow)"
+    ></path>
+    <text x="20" y="250" fill="var(--colour-ink)">
+      Layer 3: the digit
+    </text>
+    <g transform={`translate(30 ${rowsY.digit})`}>
+      {DIGIT_NINE.flatMap((row, r) =>
+        row.map((value, c) => (
+          <rect
+            x={c * PIECE}
+            y={r * PIECE}
+            width={PIECE}
+            height={PIECE}
+            fill={value ? 'var(--colour-ink)' : 'var(--colour-paper)'}
+            stroke="var(--colour-line-strong)"
+            stroke-width="0.5"
+          />
+        )),
+      )}
+    </g>
+    <text x="180" y="330" fill="var(--colour-ink)">
+      → "this is a 9"
+    </text>
+    <defs>
+      <marker
+        id="edge-to-digit-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+</style>

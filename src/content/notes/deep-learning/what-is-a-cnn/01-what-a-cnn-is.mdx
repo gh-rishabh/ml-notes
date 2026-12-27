@@ -1,0 +1,46 @@
+---
+title: What a CNN is
+shortTitle: What it is
+intro: A convolutional neural network is a neural network built for data shaped like a grid, such as images. It finds small patterns first and builds them up into whole objects.
+---
+
+A **convolutional neural network (CNN, or ConvNet)** is a special kind of neural network for data that is shaped like a **grid**:
+
+- **1D grid:** a time series, where one value comes after another
+- **2D grid:** an image, where pixels sit in rows and columns
+
+## Its layers
+
+<CnnLayersDiagram />
+
+A CNN has three kinds of layer:
+
+<TermList>
+  <Term name="Convolution layer">Slides small filters over the image to find patterns. It uses the convolution operation instead of the matrix multiplication of an ANN.</Term>
+  <Term name="Pooling layer">Shrinks the map of patterns, keeping the important parts.</Term>
+  <Term name="Fully connected layer">The same as the layers in an ANN: every neuron is joined to every neuron in the next layer. It makes the final decision.</Term>
+</TermList>
+
+If a network has even **one** convolution layer, it is a CNN.
+
+## Where the idea came from
+
+CNNs were inspired by the **visual cortex**, the part of the brain we see with. Scientists studied how it handles what the eyes see, and computer scientists copied the idea.
+
+## A short history
+
+- **1989:** Yann LeCun's first CNNs read handwritten zip codes
+- **1998:** his **LeNet-5**, built at AT&T Bell Labs, read handwritten bank cheques. Banks really used it
+- Then came tools for reading printed text (OCR) and handwriting, and much more research
+- **Today:** CNNs run face unlock, self-driving cars and many other systems. Vision transformers now compete with them on some image tasks, but CNNs are still used very widely, especially on phones
+
+## Where CNNs are used
+
+- **Image classification:** is this a cat or a dog?
+- **Object localisation:** where is the object? Draw a box around it
+- **Object detection:** find and box every object in the picture, with how sure it is
+- **Face detection and recognition**, as in phone cameras
+- **Image segmentation:** split an image into regions, such as tiger, grass and sky
+- **Super-resolution:** make a blurry, low-resolution photo sharper
+- **Colourisation:** turn black-and-white photos into colour
+- **Pose estimation:** find the position of a person's body, as in fitness apps and motion games

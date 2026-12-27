@@ -1,0 +1,436 @@
+---
+/**
+ * A 3 × 3 filter slides over a 10 × 10 picture of a 9, one position at a time, and fills in the feature
+ * map. The reader sees the map light up where the filter's pattern is in the picture.
+ */
+import { DIGIT_NINE, EDGE_FILTERS, convolve } from '@/lib/convolution';
+
+const CELL = 20;
+const maps = Object.fromEntries(
+  Object.entries(EDGE_FILTERS).map(([key, filter]) => [key, convolve(DIGIT_NINE, filter.weights)]),
+);
+const filters = Object.fromEntries(
+  Object.entries(EDGE_FILTERS).map(([key, filter]) => [key, filter.weights]),
+);
+const looksFor = Object.fromEntries(
+  Object.entries(EDGE_FILTERS).map(([key, filter]) => [key, filter.looksFor]),
+);
+const foundAt = Object.fromEntries(
+  Object.entries(EDGE_FILTERS).map(([key, filter]) => [key, filter.foundAt]),
+);
+---
+
+<filter-slide-demo
+  data-image={JSON.stringify(DIGIT_NINE)}
+  data-maps={JSON.stringify(maps)}
+  data-filters={JSON.stringify(filters)}
+  data-looks-for={JSON.stringify(looksFor)}
+  data-found-at={JSON.stringify(foundAt)}
+>
+  <fieldset>
+    <legend>Filter</legend>
+    {Object.entries(EDGE_FILTERS).map(([key, filter], index) => (
+      <label class="choice">
+        <input type="radio" name="slide-filter" value={key} checked={index === 0} />
+        <span>{filter.name}</span>
+      </label>
+    ))}
+  </fieldset>
+  <svg
+    viewBox="0 0 480 250"
+    role="img"
+    aria-label="A 10 by 10 picture of the digit 9, a 3 by 3 filter, and the 8 by 8 feature map it makes."
+    font-size="23"
+    font-weight="600"
+  >
+    <g transform="translate(4 36)">
+      {DIGIT_NINE.map((row, r) =>
+        row.map((value, c) => (
+          <rect
+            class={value ? 'ink' : 'blank'}
+            x={c * CELL}
+            y={r * CELL}
+            width={CELL}
+            height={CELL}
+          />
+        )),
+      )}
+      <rect class="window" data-window x="0" y="0" width={CELL * 3} height={CELL * 3}></rect>
+    </g>
+    <text x="104" y="24" text-anchor="middle">
+      picture
+    </text>
+    <g transform="translate(218 36)" data-filter></g>
+    <text x="260" y="24" text-anchor="middle">
+      filter
+    </text>
+    <g transform="translate(320 36)" data-map></g>
+    <text x="392" y="24" text-anchor="middle">
+      map
+    </text>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    Dark squares are ink. In the filter, green (+) is +1, pink (−) is −1 and white is 0. Each map
+    cell is the sum of picture × filter under the orange window; negative sums are shown as 0, like
+    ReLU. Darker green means a stronger match, and the numbers are in the box above the buttons.
+  </small>
+</filter-slide-demo>
+
+<script>
+  type Grid = number[][];
+  const CELL = 20;
+  const FILTER_CELL = 28;
+  const MAP_CELL = 18;
+  const NS = 'http://www.w3.org/2000/svg';
+  const SLOW_STEPS = 3;
+
+  function square(x: number, y: number, size: number, className: string) {
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', String(x));
+    rect.setAttribute('y', String(y));
+    rect.setAttribute('width', String(size));
+    rect.setAttribute('height', String(size));
+    rect.setAttribute('class', className);
+    return rect;
+  }
+
+  function label(x: number, y: number, content: string, className: string) {
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', String(x));
+    text.setAttribute('y', String(y));
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('class', className);
+    text.textContent = content;
+    return text;
+  }
+
+  class FilterSlideDemo extends HTMLElement {
+    private image = JSON.parse(this.dataset.image!) as Grid;
+    private maps = JSON.parse(this.dataset.maps!) as Record<string, Grid>;
+    private filters = JSON.parse(this.dataset.filters!) as Record<string, Grid>;
+    private looksFor = JSON.parse(this.dataset.looksFor!) as Record<string, string>;
+    private foundAt = JSON.parse(this.dataset.foundAt!) as Record<string, string>;
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.addEventListener('input', () => {
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(this.total, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.total) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private get key() {
+      return this.querySelector<HTMLInputElement>('input[name="slide-filter"]:checked')!.value;
+    }
+
+    /** Number of window positions: 8 × 8. The last position, `total`, means finished. */
+    private get total() {
+      return this.maps[this.key]!.length * this.maps[this.key]![0]!.length;
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.total : 0;
+      this.isPlaying = !reduceMotion;
+      this.drawFilter();
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.total;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 2600 : 230,
+      );
+    }
+
+    private drawFilter() {
+      const group = this.querySelector('[data-filter]')!;
+      group.replaceChildren(
+        ...this.filters[this.key]!.flatMap((row, r) =>
+          row.flatMap((weight, c) => [
+            square(
+              c * FILTER_CELL,
+              r * FILTER_CELL,
+              FILTER_CELL,
+              weight > 0 ? 'plus' : weight < 0 ? 'minus' : 'zero',
+            ),
+            label(
+              c * FILTER_CELL + FILTER_CELL / 2,
+              r * FILTER_CELL + 22,
+              weight > 0 ? '+' : weight < 0 ? '−' : '',
+              'weight',
+            ),
+          ]),
+        ),
+      );
+    }
+
+    private draw() {
+      const map = this.maps[this.key]!;
+      const size = map.length;
+      const strongest = Math.max(1, ...map.flat());
+      const shown = Math.min(this.position + 1, this.total);
+      const group = this.querySelector('[data-map]')!;
+      group.replaceChildren(
+        ...map.flatMap((row, r) =>
+          row.flatMap((value, c) => {
+            const index = r * size + c;
+            const kept = Math.max(0, value);
+            const level = Math.round((kept / strongest) * 3);
+            return [
+              square(
+                c * MAP_CELL,
+                r * MAP_CELL,
+                MAP_CELL,
+                index < shown ? `level-${level}` : 'empty',
+              ),
+            ];
+          }),
+        ),
+      );
+
+      const window = this.querySelector('[data-window]')!;
+      const isFinished = this.position >= this.total;
+      if (isFinished) {
+        window.setAttribute('visibility', 'hidden');
+        const strong = map.flat().filter((value) => value >= 2).length;
+        this.explanation.textContent = `Done. This filter looks for ${this.looksFor[this.key]}. Its ${strong} strongest cells, with value 2 or 3, are ${this.foundAt[this.key]} of the 9. Another filter finds other edges. A later layer combines them into curves and lines.`;
+        return;
+      }
+      const row = Math.floor(this.position / size);
+      const column = this.position % size;
+      window.setAttribute('visibility', 'visible');
+      window.setAttribute('x', String(column * CELL));
+      window.setAttribute('y', String(row * CELL));
+      const filter = this.filters[this.key]!;
+      const parts: string[] = [];
+      filter.forEach((filterRow, i) =>
+        filterRow.forEach((weight, j) => {
+          if (weight !== 0 && this.image[row + i]![column + j])
+            parts.push(weight > 0 ? '+1' : '−1');
+        }),
+      );
+      const value = map[row]![column]!;
+      this.explanation.textContent = `Window at row ${row + 1}, column ${column + 1}. Ink under the filter's non-zero weights: ${
+        parts.length ? parts.join(' ') : 'none'
+      }. Sum = ${String(value).replace('-', '−')}${value < 0 ? ', shown as 0' : ''}.`;
+    }
+  }
+
+  customElements.define('filter-slide-demo', FilterSlideDemo);
+</script>
+
+<style>
+  filter-slide-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+    padding: 12px 10px 6px;
+  }
+
+  text {
+    fill: var(--colour-ink-soft);
+  }
+
+  :global(filter-slide-demo .weight) {
+    fill: var(--colour-ink);
+    font-size: 26px;
+  }
+
+  .ink {
+    fill: var(--colour-ink);
+    stroke: var(--colour-line-strong);
+    stroke-width: 0.5;
+  }
+
+  .blank {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+    stroke-width: 0.5;
+  }
+
+  .window {
+    fill: none;
+    stroke: #d85a30;
+    stroke-width: 4;
+  }
+
+  .arrow {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+  }
+
+  :global(filter-slide-demo .plus) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 1;
+  }
+
+  :global(filter-slide-demo .minus) {
+    fill: var(--colour-pink);
+    stroke: var(--colour-ink);
+    stroke-width: 1;
+  }
+
+  :global(filter-slide-demo .zero) {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 1;
+  }
+
+  :global(filter-slide-demo .empty) {
+    fill: var(--colour-surface);
+    stroke: var(--colour-line);
+    stroke-width: 1;
+  }
+
+  :global(filter-slide-demo .level-0) {
+    fill: var(--colour-mint-pale);
+    stroke: var(--colour-line-strong);
+    stroke-width: 0.5;
+  }
+
+  :global(filter-slide-demo .level-1) {
+    fill: var(--colour-mint);
+    stroke: var(--colour-line-strong);
+    stroke-width: 0.5;
+  }
+
+  :global(filter-slide-demo .level-2) {
+    fill: var(--colour-green);
+    stroke: var(--colour-line-strong);
+    stroke-width: 0.5;
+  }
+
+  :global(filter-slide-demo .level-3) {
+    fill: var(--colour-yes-text);
+    stroke: var(--colour-line-strong);
+    stroke-width: 0.5;
+  }
+
+  .explanation {
+    min-height: 5.6em;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

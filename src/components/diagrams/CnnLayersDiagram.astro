@@ -1,0 +1,101 @@
+---
+/** The three kinds of layer in a CNN, in the order an image passes through them. */
+const boxes = [
+  { label: 'Image, such as a 9', note: 'a grid of pixels', kind: 'data' },
+  { label: 'Convolution layer', note: 'finds patterns', kind: 'convolution' },
+  { label: 'Pooling layer', note: 'shrinks the map', kind: 'pooling' },
+  { label: 'Convolution layer', note: 'bigger patterns', kind: 'convolution' },
+  { label: 'Pooling layer', note: 'shrinks again', kind: 'pooling' },
+  { label: 'Fully connected', note: 'like an ANN', kind: 'dense' },
+  { label: 'Output: "9"', note: 'the answer', kind: 'data' },
+];
+const TOP = 10;
+const HEIGHT = 50;
+const GAP = 22;
+const fills: Record<string, string> = {
+  data: 'var(--colour-surface)',
+  convolution: 'var(--colour-mint)',
+  pooling: 'var(--colour-sky)',
+  dense: 'var(--colour-pink-pale)',
+};
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox={`0 0 480 ${TOP + boxes.length * (HEIGHT + GAP) - GAP + 14}`}
+    role="img"
+    aria-label="From top to bottom: an image, a convolution layer that finds patterns, a pooling layer that shrinks the map, another convolution layer for bigger patterns, another pooling layer, fully connected layers like an ANN, and the output. Convolution layers have a thick border, pooling layers a dashed border, and fully connected layers a double border."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="cnn-layer-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    {boxes.map((box, index) => {
+      const y = TOP + index * (HEIGHT + GAP);
+      return (
+        <>
+          <rect
+            x="20"
+            y={y}
+            width="250"
+            height={HEIGHT}
+            fill={fills[box.kind]}
+            stroke="var(--colour-ink)"
+            stroke-width={box.kind === 'convolution' ? 4 : 2}
+            stroke-dasharray={box.kind === 'pooling' ? '8 5' : undefined}
+          />
+          {box.kind === 'dense' && (
+            <rect
+              x="26"
+              y={y + 6}
+              width="238"
+              height={HEIGHT - 12}
+              stroke="var(--colour-ink)"
+              stroke-width="1.5"
+            />
+          )}
+          <text x="145" y={y + 33} text-anchor="middle" fill="var(--colour-ink)">
+            {box.label}
+          </text>
+          <text x="290" y={y + 33} fill="var(--colour-ink-soft)" font-size="21" font-weight="500">
+            {box.note}
+          </text>
+          {index < boxes.length - 1 && (
+            <path
+              d={`M145 ${y + HEIGHT} V${y + HEIGHT + GAP - 3}`}
+              stroke="var(--colour-ink)"
+              stroke-width="2.5"
+              marker-end="url(#cnn-layer-arrow)"
+            />
+          )}
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+</style>

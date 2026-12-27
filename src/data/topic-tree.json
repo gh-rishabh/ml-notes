@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "adaptive-optimizers",
+  "featuredTopicId": "what-is-a-cnn",
   "subjects": [
     {
       "id": "machine-learning",
@@ -141,6 +141,10 @@
         {
           "id": "adaptive-optimizers",
           "name": "Adaptive optimizers"
+        },
+        {
+          "id": "what-is-a-cnn",
+          "name": "What is a CNN"
         },
         {
           "id": "cnn",

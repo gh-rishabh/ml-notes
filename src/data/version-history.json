@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "what-is-a-cnn",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "What is a CNN",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: what a CNN is, its three kinds of layer in a drawing, the visual cortex, a short history from 1989 and LeNet-5 to today, and where CNNs are used.",
+      "Part 2: why an ANN struggles with images, with a weight counter comparing a fully connected layer and a convolution layer, and the two ideas that fix it: local connections and shared weights.",
+      "Part 3: how a CNN sees, with a moving demo of a filter sliding over a picture of a 9 and filling a feature map, and a drawing of edges building up into the digit.",
+      "Added: local connections and shared weights; flattening keeps the pixels but loses which ones are neighbours; LeNet's history and vision transformers."
+    ]
+  },
+  {
     "topicId": "adaptive-optimizers",
     "version": 3,
     "date": "2026-12-27",
