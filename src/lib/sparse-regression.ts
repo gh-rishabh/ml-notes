@@ -1,6 +1,7 @@
 /**
  * A line y = w × x + b fitted to data where x is a sparse feature (1 in 10 rows of 100, 0 elsewhere),
- * by plain gradient descent, momentum or AdaGrad. It shows why one learning rate for every weight fails.
+ * by plain gradient descent, momentum, AdaGrad or RMSProp. It shows why one learning rate for every
+ * weight fails, and how the adaptive optimizers fix it.
  */
 import { createRandom } from './ensembles';
 
@@ -46,11 +47,11 @@ export function sparseBestFit({ x, y }: SparseSample): [number, number] {
   return [w, (sumY - w * sumX) / rows];
 }
 
-export type SparseOptimizer = 'descent' | 'momentum' | 'adagrad';
+export type SparseOptimizer = 'descent' | 'momentum' | 'adagrad' | 'rmsprop';
 
 export interface SparseRun {
   points: [number, number][];
-  /** AdaGrad's learning rate for w and for b at each step: η ÷ (√v + ε). Empty for the others. */
+  /** The adaptive optimizers' learning rate for w and for b at each step: η ÷ (√v + ε). Empty for the others. */
   rates: [number, number][];
   /** The step from which it stays within 0.1 of the best fit, or 0 if it never does. */
   settledAt: number;
@@ -65,7 +66,8 @@ export function runSparseOptimizer(
   optimizer: SparseOptimizer,
   learningRate: number,
   steps = 100,
-  momentum = 0.9,
+  /** Momentum's β, or RMSProp's β for its average of squared gradients. */
+  beta = 0.9,
 ): SparseRun {
   let [w, b] = SPARSE_START;
   let velocityW = 0;
@@ -80,13 +82,20 @@ export function runSparseOptimizer(
       w -= learningRate * slopeW;
       b -= learningRate * slopeB;
     } else if (optimizer === 'momentum') {
-      velocityW = momentum * velocityW + learningRate * slopeW;
-      velocityB = momentum * velocityB + learningRate * slopeB;
+      velocityW = beta * velocityW + learningRate * slopeW;
+      velocityB = beta * velocityB + learningRate * slopeB;
       w -= velocityW;
       b -= velocityB;
     } else {
-      squaresW += slopeW ** 2;
-      squaresB += slopeB ** 2;
+      if (optimizer === 'adagrad') {
+        // AdaGrad adds up every squared gradient, so v only grows.
+        squaresW += slopeW ** 2;
+        squaresB += slopeB ** 2;
+      } else {
+        // RMSProp keeps a weighted average instead, so old gradients fade.
+        squaresW = beta * squaresW + (1 - beta) * slopeW ** 2;
+        squaresB = beta * squaresB + (1 - beta) * slopeB ** 2;
+      }
       const rateW = learningRate / (Math.sqrt(squaresW) + EPSILON);
       const rateB = learningRate / (Math.sqrt(squaresB) + EPSILON);
       rates.push([rateW, rateB]);

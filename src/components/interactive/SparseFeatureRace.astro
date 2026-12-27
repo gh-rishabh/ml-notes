@@ -145,8 +145,9 @@ const [bestW, bestB] = sparseBestFit(data);
   } from '@/lib/sparse-regression';
 
   const STEPS = 100;
-  const OPTIMIZERS: SparseOptimizer[] = ['descent', 'momentum', 'adagrad'];
-  const NAMES: Record<SparseOptimizer, string> = {
+  type Racer = Exclude<SparseOptimizer, 'rmsprop'>;
+  const OPTIMIZERS: Racer[] = ['descent', 'momentum', 'adagrad'];
+  const NAMES: Record<Racer, string> = {
     descent: 'Gradient descent',
     momentum: 'Momentum',
     adagrad: 'AdaGrad',
@@ -154,7 +155,7 @@ const [bestW, bestB] = sparseBestFit(data);
   const clamp = (value: number, high: number) => Math.max(-20, Math.min(high + 20, value));
   const data = makeSparseSample();
 
-  function verdict(runs: Record<SparseOptimizer, SparseRun>, adagradRate: number): string {
+  function verdict(runs: Record<Racer, SparseRun>, adagradRate: number): string {
     const settled = OPTIMIZERS.map((name) => {
       const run = runs[name];
       return run.settledAt
@@ -169,7 +170,7 @@ const [bestW, bestB] = sparseBestFit(data);
   }
 
   class SparseFeatureRace extends HTMLElement {
-    private runs!: Record<SparseOptimizer, SparseRun>;
+    private runs!: Record<Racer, SparseRun>;
     private step = 0;
     private timer = 0;
     private isPlaying = false;

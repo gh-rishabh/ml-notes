@@ -60,3 +60,27 @@ describe('optimizers on it', () => {
     expect(run.rates.at(-1)![0]).toBeLessThan(run.rates[0]![0] / 5);
   });
 });
+
+describe('RMSProp on it', () => {
+  it('reaches the best fit where AdaGrad, with the same η, slows to a crawl', () => {
+    const adagrad = runSparseOptimizer(data, 'adagrad', 0.1, 200);
+    const rmsprop = runSparseOptimizer(data, 'rmsprop', 0.1, 200, 0.9);
+    expect(adagrad.settledAt).toBe(0);
+    expect(adagrad.distance).toBeCloseTo(2.82, 2);
+    expect(rmsprop.settledAt).toBe(153);
+  });
+
+  it('keeps its learning rate useful, while AdaGrad’s only falls', () => {
+    const adagrad = runSparseOptimizer(data, 'adagrad', 0.1, 200);
+    const rmsprop = runSparseOptimizer(data, 'rmsprop', 0.1, 200, 0.9);
+    expect(adagrad.rates.at(-1)![0]).toBeLessThan(adagrad.rates[0]![0] / 5);
+    expect(rmsprop.rates.at(-1)![0]).toBeGreaterThan(rmsprop.rates[0]![0]);
+  });
+
+  it('jitters around the best fit when η is too big', () => {
+    const run = runSparseOptimizer(data, 'rmsprop', 0.3, 200, 0.9);
+    expect(run.settledAt).toBe(0);
+    expect(run.distance).toBeLessThan(0.3);
+    expect(run.distance).toBeGreaterThan(0.1);
+  });
+});
