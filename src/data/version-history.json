@@ -1,6 +1,32 @@
 [
   {
     "topicId": "adaptive-optimizers",
+    "version": 2,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "RMSProp",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 3: RMSProp, with a drawing of how AdaGrad and RMSProp remember past gradients, and a moving race of the two on the sparse sample that also draws each one's learning rate as it goes.",
+      "The formula, AdaGrad or RMSProp, its limits, and Keras.",
+      "Corrected: RMSProp does have limits: it still needs η tuned and can jitter near the minimum, and it has no momentum or bias correction. Keras's default β (rho) is 0.9."
+    ]
+  },
+  {
+    "topicId": "website",
+    "version": 18,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Sparse-data experiments can use RMSProp",
+    "request": "",
+    "removed": [],
+    "added": [
+      "The shared code for the sparse-feature experiments can now run RMSProp. The AdaGrad race works the same."
+    ]
+  },
+  {
+    "topicId": "adaptive-optimizers",
     "version": 1,
     "date": "2026-12-27",
     "author": "Claude",

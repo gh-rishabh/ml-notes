@@ -1,0 +1,63 @@
+---
+title: RMSProp
+shortTitle: RMSProp
+intro: RMSProp is AdaGrad with one fix. It averages recent squared gradients instead of adding up all of them, so the learning rate never shrinks to almost 0.
+---
+
+**RMSProp** (root mean square propagation) keeps AdaGrad's idea, a learning rate for each weight, and fixes its big problem.
+
+## AdaGrad's problem
+
+AdaGrad's v adds up **every** squared gradient since the first step. After many steps v is huge, so the learning rate η ÷ √v is tiny, and the updates almost stop before the minimum.
+
+## The fix
+
+RMSProp replaces the sum with an **exponentially weighted average**, so recent gradients count most and old ones fade.
+
+<GradientMemoryDiagram />
+
+Because old gradients fade, v stays about the size of the **recent** squared gradients. It cannot keep growing, so the learning rate stays useful.
+
+## Watch it
+
+<AdaptiveRateRace />
+
+What to notice:
+
+- With the same η = 0.1, AdaGrad's learning rate keeps falling, and after 200 steps it is still 2.82 away from the best fit. RMSProp settles at step 153
+- In the lower graph, AdaGrad's learning rate only goes down. RMSProp's goes **up** near the end: once the gradients are small, its v shrinks too
+- Set η to 0.3: RMSProp gets close, then keeps jittering around the best fit, never settling
+
+## The formula
+
+<Formula>v<sub>t</sub> = β × v<sub>t−1</sub> + (1 − β) × (∇w<sub>t</sub>)²</Formula>
+<Formula>w<sub>t+1</sub> = w<sub>t</sub> − η ÷ (√v<sub>t</sub> + ε) × ∇w<sub>t</sub></Formula>
+
+- Only the first line is different from AdaGrad. AdaGrad's is v<sub>t</sub> = v<sub>t−1</sub> + (∇w<sub>t</sub>)²
+- **β** is usually **0.9**, which means v reflects roughly the last 10 steps. Values like 0.95 are also used
+- The name comes from the square root of the mean of the squares, √v: a "root mean square" of recent gradients
+
+## AdaGrad or RMSProp?
+
+- On simple, convex problems like linear regression, the two take very similar paths
+- On real neural networks, training is long and the loss surface is complicated. AdaGrad's learning rates die early and RMSProp keeps going
+- Before Adam, RMSProp was the usual choice for neural networks, and it still sometimes does better than Adam
+
+## Its limits
+
+- **It still needs η tuned.** Near the bottom the gradients shrink, v shrinks with them, and the steps stay roughly η in size. Too big an η and it jitters around the minimum instead of settling
+- **No momentum.** It adapts the step size, but does not remember direction
+- **No bias correction.** v starts at 0, so the first few steps use a v that is too small
+
+**Adam** adds momentum and bias correction to RMSProp.
+
+## In Keras
+
+```python
+optimizer = keras.optimizers.RMSprop(
+    learning_rate=0.001,
+    rho=0.9,
+)
+```
+
+Keras calls β **rho**. There is also a `momentum=` setting that adds momentum on top. RMSProp was suggested by Geoffrey Hinton in a 2012 course, and never published as a paper.

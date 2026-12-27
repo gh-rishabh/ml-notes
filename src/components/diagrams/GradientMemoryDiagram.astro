@@ -1,0 +1,108 @@
+---
+/**
+ * How much each past squared gradient counts in v: all of them fully for AdaGrad, a fading share for
+ * RMSProp (β = 0.9). Bars run from this step back to 14 steps ago.
+ */
+import { averageWeights } from '@/lib/exponential-average';
+
+const STEPS = 15;
+const LEFT = 60;
+const GAP = 27;
+const WIDTH = 18;
+const HEIGHT = 110;
+const rmsprop = averageWeights(0.9, STEPS);
+const panels = [
+  {
+    title: 'AdaGrad: every past step counts fully',
+    top: 50,
+    weights: Array<number>(STEPS).fill(1),
+    scale: 1,
+    fill: 'var(--colour-mint)',
+    dashed: false,
+  },
+  {
+    title: 'RMSProp, β = 0.9: old steps fade',
+    top: 260,
+    weights: rmsprop,
+    scale: rmsprop[0]!,
+    fill: 'var(--colour-pink-pale)',
+    dashed: true,
+  },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 450"
+    role="img"
+    aria-label="Bars for this step and the 14 steps before it. For AdaGrad all bars are the same height: every past squared gradient is added in fully, so v keeps growing. For RMSProp with β = 0.9, this step counts 0.1, the one before 0.09, and each older step a little less, so old gradients fade and v stays about the size of recent gradients squared."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {panels.map((panel) => {
+      const base = panel.top + HEIGHT;
+      return (
+        <>
+          <text x="20" y={panel.top - 14} fill="var(--colour-ink)">
+            {panel.title}
+          </text>
+          <path
+            d={`M${LEFT} ${base} H${LEFT + STEPS * GAP}`}
+            stroke="var(--colour-ink)"
+            stroke-width="2.5"
+          />
+          {panel.weights.map((weight, stepsAgo) => {
+            const height = (weight / panel.scale) * HEIGHT;
+            return (
+              <rect
+                x={LEFT + stepsAgo * GAP + 4}
+                y={base - height}
+                width={WIDTH}
+                height={height}
+                fill={panel.fill}
+                stroke="var(--colour-ink)"
+                stroke-width="1.5"
+                stroke-dasharray={panel.dashed ? '4 3' : undefined}
+              />
+            );
+          })}
+          <text
+            x={LEFT + 13}
+            y={base + 26}
+            text-anchor="middle"
+            fill="var(--colour-ink-soft)"
+            font-size="20"
+            font-weight="500"
+          >
+            now
+          </text>
+          <text
+            x={LEFT + (STEPS - 1) * GAP + 13}
+            y={base + 26}
+            text-anchor="end"
+            fill="var(--colour-ink-soft)"
+            font-size="20"
+            font-weight="500"
+          >
+            14 steps ago
+          </text>
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+</style>
