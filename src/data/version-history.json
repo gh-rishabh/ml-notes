@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "optimizers",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Optimizers",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: what an optimizer does, the gradient descent update, and the three types with 10, 5,000 and 50 updates.",
+      "Part 2: the five problems of gradient descent, with a moving explorer that walks it across a stretched bowl, two valleys and a saddle point.",
+      "Part 3: Momentum, NAG, AdaGrad, RMSProp and Adam, with a drawing of how they grow from gradient descent.",
+      "Corrected: in large networks, saddle points matter more than bad local minima; steps shrink near the bottom because the gradient shrinks, not the learning rate."
+    ]
+  },
+  {
     "topicId": "batch-normalisation",
     "version": 1,
     "date": "2026-12-27",

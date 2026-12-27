@@ -1,0 +1,127 @@
+---
+/** How the better optimizers grow out of gradient descent: two ideas, then Adam joins them. */
+const HEIGHT = 56;
+const boxes = [
+  {
+    x: 110,
+    y: 10,
+    width: 260,
+    label: 'Gradient descent',
+    fill: 'var(--colour-surface)',
+    dashed: false,
+  },
+  { x: 50, y: 130, label: 'Momentum', fill: 'var(--colour-sky)', dashed: false },
+  { x: 50, y: 250, label: 'NAG', fill: 'var(--colour-sky)', dashed: false },
+  { x: 250, y: 130, label: 'AdaGrad', fill: 'var(--colour-mint-pale)', dashed: true },
+  { x: 250, y: 250, label: 'RMSProp', fill: 'var(--colour-mint-pale)', dashed: true },
+  { x: 150, y: 400, label: 'Adam', fill: 'var(--colour-green)', dashed: false },
+];
+const WIDTH = 180;
+const arrows = [
+  'M240 66 L144 126',
+  'M240 66 L336 126',
+  'M140 186 V246',
+  'M340 186 V246',
+  'M50 158 H24 V428 H146',
+  'M430 278 H456 V428 H334',
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 500"
+    role="img"
+    aria-label="Gradient descent at the top splits into two ideas. On the left, Momentum, then NAG, which speed up and smooth the path. On the right, with dashed borders, AdaGrad, then RMSProp, which give each weight its own learning rate. Adam, at the bottom, joins Momentum and RMSProp."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="family-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    {arrows.map((path) => (
+      <path
+        d={path}
+        stroke="var(--colour-ink)"
+        stroke-width="2.5"
+        marker-end="url(#family-arrow)"
+      />
+    ))}
+    {boxes.map((box) => (
+      <>
+        <rect
+          x={box.x}
+          y={box.y}
+          width={box.width ?? WIDTH}
+          height={HEIGHT}
+          fill={box.fill}
+          stroke="var(--colour-ink)"
+          stroke-width={box.label === 'Adam' ? 4 : 2}
+          stroke-dasharray={box.dashed ? '8 5' : undefined}
+        />
+        <text
+          x={box.x + (box.width ?? WIDTH) / 2}
+          y={box.y + 37}
+          text-anchor="middle"
+          fill="var(--colour-ink)"
+        >
+          {box.label}
+        </text>
+      </>
+    ))}
+    <text
+      x="140"
+      y="338"
+      text-anchor="middle"
+      fill="var(--colour-ink-soft)"
+      font-size="20"
+      font-weight="500"
+    >
+      speed and smooth
+    </text>
+    <text
+      x="340"
+      y="338"
+      text-anchor="middle"
+      fill="var(--colour-ink-soft)"
+      font-size="20"
+      font-weight="500"
+    >
+      a rate per weight
+    </text>
+    <text
+      x="240"
+      y="488"
+      text-anchor="middle"
+      fill="var(--colour-ink-soft)"
+      font-size="20"
+      font-weight="500"
+    >
+      Adam uses both ideas
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+</style>

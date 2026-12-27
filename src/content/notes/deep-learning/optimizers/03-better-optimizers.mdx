@@ -1,0 +1,27 @@
+---
+title: Better optimizers
+shortTitle: Better optimizers
+intro: Momentum, NAG, AdaGrad, RMSProp and Adam are small changes to gradient descent. Each one fixes some of its problems.
+---
+
+None of these is completely new. Each is a small change to the gradient descent update, and they build on each other.
+
+<OptimizerFamilyDiagram />
+
+<TermList>
+  <Term name="Momentum">Remembers the direction of past steps, so it speeds up on gentle slopes, zig-zags less, and can roll through flat areas and small dips.</Term>
+  <Term name="NAG (Nesterov)">Momentum that looks one step ahead before deciding, so it overshoots less.</Term>
+  <Term name="AdaGrad">Gives every weight its own learning rate, smaller for weights that have had big gradients.</Term>
+  <Term name="RMSProp">AdaGrad that looks mostly at recent gradients, so its learning rates do not shrink to almost 0.</Term>
+  <Term name="Adam">Momentum and RMSProp together. It is the one used most.</Term>
+</TermList>
+
+## Which problem each one helps with
+
+- **Picking the learning rate, and one rate for every weight:** AdaGrad, RMSProp and Adam adapt the rate for each weight by themselves
+- **Zig-zagging and slow progress on gentle slopes:** Momentum, NAG and Adam
+- **Saddle points and small local minima:** Momentum carries it through. Adam's per-weight rates also make the tiny gradients near a saddle count for more
+
+## What they all use
+
+All of them keep a running average of past gradients, called an **exponentially weighted moving average**. That idea comes first.

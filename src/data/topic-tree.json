@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "batch-normalisation",
+  "featuredTopicId": "optimizers",
   "subjects": [
     {
       "id": "machine-learning",
@@ -129,6 +129,10 @@
         {
           "id": "batch-normalisation",
           "name": "Batch normalisation"
+        },
+        {
+          "id": "optimizers",
+          "name": "Optimizers"
         },
         {
           "id": "cnn",

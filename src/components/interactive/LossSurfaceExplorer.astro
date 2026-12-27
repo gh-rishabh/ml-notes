@@ -1,0 +1,499 @@
+---
+/**
+ * Plain gradient descent on three made-up loss surfaces seen from above, drawn one step at a time.
+ * The reader picks the surface and learning rate, and can tap the map to move the start.
+ */
+import { LOSS_SURFACES, type SurfaceName } from '@/lib/loss-surfaces';
+import RangeSlider from './RangeSlider.astro';
+
+const MAP_WIDTH = 480;
+const MAP_HEIGHT = 320;
+const CELL = 12;
+const toX = (x: number) => ((x + 3) / 6) * MAP_WIDTH;
+const toY = (y: number) => ((2 - y) / 4) * MAP_HEIGHT;
+const fromX = (px: number) => (px / MAP_WIDTH) * 6 - 3;
+const fromY = (py: number) => 2 - (py / MAP_HEIGHT) * 4;
+const SURFACES: { name: SurfaceName; label: string }[] = [
+  { name: 'bowl', label: 'Stretched bowl' },
+  { name: 'valleys', label: 'Two valleys' },
+  { name: 'saddle', label: 'Saddle point' },
+];
+/** Lighter is lower loss. Each band is a darker step of sky, then blue. */
+const BANDS = [
+  'var(--colour-surface)',
+  'color-mix(in srgb, var(--colour-sky) 30%, white)',
+  'color-mix(in srgb, var(--colour-sky) 55%, white)',
+  'color-mix(in srgb, var(--colour-sky) 80%, white)',
+  'var(--colour-sky)',
+  'color-mix(in srgb, var(--colour-blue) 30%, var(--colour-sky))',
+  'color-mix(in srgb, var(--colour-blue) 55%, var(--colour-sky))',
+];
+const shading = Object.fromEntries(
+  SURFACES.map(({ name }) => {
+    const surface = LOSS_SURFACES[name];
+    const cells: { x: number; y: number; loss: number }[] = [];
+    for (let py = 0; py < MAP_HEIGHT; py += CELL) {
+      for (let px = 0; px < MAP_WIDTH; px += CELL) {
+        cells.push({
+          x: px,
+          y: py,
+          loss: surface.loss(fromX(px + CELL / 2), fromY(py + CELL / 2)),
+        });
+      }
+    }
+    const low = Math.min(...cells.map((cell) => cell.loss));
+    const high = Math.max(...cells.map((cell) => cell.loss));
+    return [
+      name,
+      cells.map((cell) => ({
+        ...cell,
+        fill: BANDS[
+          Math.min(
+            BANDS.length - 1,
+            Math.floor(Math.sqrt((cell.loss - low) / (high - low)) * BANDS.length),
+          )
+        ]!,
+      })),
+    ];
+  }),
+);
+---
+
+<loss-surface-explorer>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Loss surface</legend>
+      {SURFACES.map(({ name, label }, index) => (
+        <label class="choice">
+          <input type="radio" name="loss-surface" value={name} checked={index === 0} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="slider">
+      <RangeSlider
+        id="surface-learning-rate"
+        name="Learning rate"
+        min={0.01}
+        max={0.25}
+        step={0.01}
+        value={0.05}
+      />
+    </div>
+    <svg class="map" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label="">
+      {SURFACES.map(({ name }) => (
+        <g data-shading={name}>
+          {shading[name]!.map((cell) => (
+            <rect x={cell.x} y={cell.y} width={CELL + 0.5} height={CELL + 0.5} fill={cell.fill} />
+          ))}
+        </g>
+      ))}
+      <path class="path" data-path></path>
+      <rect class="start" data-start width="18" height="18"></rect>
+      <rect class="now" data-now width="20" height="20"></rect>
+    </svg>
+    <p class="hint">Tap the map to start from another point. Lighter means lower loss.</p>
+    <dl class="numbers">
+      <div>
+        <dt>Step</dt>
+        <dd data-step></dd>
+      </div>
+      <div>
+        <dt>Loss now</dt>
+        <dd data-loss></dd>
+      </div>
+    </dl>
+    <svg
+      class="curve"
+      viewBox="0 0 480 190"
+      role="img"
+      aria-label=""
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="axis" d="M60 10 V150 H465"></path>
+      <path class="loss-line" data-curve></path>
+      <text x="50" y="30" text-anchor="end" data-top-label></text>
+      <text x="50" y="158" text-anchor="end">
+        0
+      </text>
+      <text x="60" y="182">
+        step 0
+      </text>
+      <text x="465" y="182" text-anchor="end">
+        100
+      </text>
+    </svg>
+    <p class="result"></p>
+    <div class="controls">
+      <button type="button" data-action="next">
+        Next step
+      </button>
+      <button type="button" data-action="play">
+        Pause
+      </button>
+      <button type="button" data-action="restart">
+        Start again
+      </button>
+    </div>
+    <small>
+      The square marks the start and the yellow square is where it is now. These are made-up
+      surfaces with 2 weights, so they can be drawn. A real network has thousands or millions.
+    </small>
+  </form>
+</loss-surface-explorer>
+
+<script>
+  import {
+    LOSS_SURFACES,
+    distanceFromCentre,
+    runGradientDescent,
+    stepsNearSaddle,
+    zigZagCount,
+    type DescentRun,
+    type SurfaceName,
+  } from '@/lib/loss-surfaces';
+
+  const STEPS = 100;
+  const SECONDS_PER_STEP = 0.07;
+  const toX = (x: number) => ((x + 3) / 6) * 480;
+  const toY = (y: number) => ((2 - y) / 4) * 320;
+  const round = (value: number) =>
+    Math.abs(value) >= 1000 ? value.toExponential(1) : value.toFixed(2);
+
+  function verdict(surface: SurfaceName, run: DescentRun, learningRate: number): string {
+    const last = run.points.at(-1)!;
+    const end = run.losses.at(-1)!;
+    if (run.blewUp)
+      return 'Too large: each step overshoots further than the last, and the loss blows up.';
+    if (surface === 'bowl') {
+      const distance = distanceFromCentre(last);
+      if (zigZagCount(run.points) > 50 && Math.abs(last[1]) > 0.5)
+        return 'It bounces across the steep direction forever and never settles.';
+      if (zigZagCount(run.points) > 50)
+        return `It zig-zags across the steep direction, yet after 100 steps it is still ${distance.toFixed(2)} from the bottom along the flat one. No single learning rate suits both weights.`;
+      return `Too slow: after 100 steps it is still ${distance.toFixed(2)} from the bottom. Steps along the flat direction are tiny.`;
+    }
+    if (surface === 'valleys') {
+      return last[0] > 0
+        ? `Stuck in the shallow right valley, a local minimum, at loss ${round(end)}. The deeper left valley gets down to about 0.04.`
+        : `It reached the deeper left valley, at loss ${round(end)}.`;
+    }
+    const stalled = stepsNearSaddle(run.losses);
+    if (end > 0.9)
+      return `Still stuck near the saddle point after 100 steps. The slope there is almost 0, so the updates are tiny.`;
+    return `It spent about ${stalled} steps near the flat saddle point, the flat part of the loss line, before sliding into a valley.`;
+  }
+
+  class LossSurfaceExplorer extends HTMLElement {
+    private surface: SurfaceName = 'bowl';
+    private start: [number, number] = [...LOSS_SURFACES.bowl.start];
+    private run!: DescentRun;
+    private step = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private result = this.querySelector('.result')!;
+    private slider = this.querySelector<HTMLInputElement>('#surface-learning-rate')!;
+
+    connectedCallback() {
+      this.isPlaying = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.querySelector('form')!.addEventListener('input', () => {
+        const chosen = this.querySelector<HTMLInputElement>('input[name="loss-surface"]:checked')!
+          .value as SurfaceName;
+        if (chosen !== this.surface) {
+          this.surface = chosen;
+          this.start = [...LOSS_SURFACES[chosen].start];
+        }
+        this.result.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('.map')!.addEventListener('click', (event) => {
+        const map = event.currentTarget as SVGSVGElement;
+        const point = new DOMPoint(
+          (event as MouseEvent).clientX,
+          (event as MouseEvent).clientY,
+        ).matrixTransform(map.getScreenCTM()!.inverse());
+        // On the saddle, a start exactly on the ridge would never slide off it.
+        const y = 2 - (point.y / 320) * 4;
+        this.start = [
+          (point.x / 480) * 6 - 3,
+          this.surface === 'saddle' && Math.abs(y) < 0.01 ? 0.0001 : y,
+        ];
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.step = Math.min(this.run.points.length - 1, this.step + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.step >= this.run.points.length - 1) this.step = 0;
+        this.isPlaying = !this.isPlaying;
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () => {
+        this.start = [...LOSS_SURFACES[this.surface].start];
+        this.restart();
+      });
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const learningRate = Number(this.slider.value);
+      this.querySelector('output[for="surface-learning-rate"]')!.textContent =
+        learningRate.toFixed(2);
+      this.run = runGradientDescent(LOSS_SURFACES[this.surface], this.start, learningRate, STEPS);
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.step = reduceMotion ? this.run.points.length - 1 : 0;
+      if (!reduceMotion) this.isPlaying = true;
+      this.querySelectorAll<SVGGElement>('[data-shading]').forEach((group) => {
+        group.style.display = group.dataset.shading === this.surface ? '' : 'none';
+      });
+      this.result.textContent = verdict(this.surface, this.run, learningRate);
+      this.querySelector('.map')!.setAttribute(
+        'aria-label',
+        `Loss surface seen from above: ${this.surface}. Gradient descent from (${this.start.map((value) => value.toFixed(1)).join(', ')}) at learning rate ${learningRate}. ${this.result.textContent}`,
+      );
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.step >= this.run.points.length - 1;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(() => {
+        this.step += 1;
+        this.draw();
+        this.schedule();
+      }, SECONDS_PER_STEP * 1000);
+    }
+
+    private draw() {
+      const shown = this.run.points.slice(0, this.step + 1);
+      const clamp = (value: number) => Math.max(-40, Math.min(520, value));
+      this.querySelector('[data-path]')!.setAttribute(
+        'd',
+        shown
+          .map(
+            ([x, y], index) =>
+              `${index === 0 ? 'M' : 'L'}${clamp(toX(x)).toFixed(1)} ${clamp(toY(y)).toFixed(1)}`,
+          )
+          .join(' '),
+      );
+      const [startX, startY] = this.run.points[0]!;
+      const startMark = this.querySelector('[data-start]')!;
+      startMark.setAttribute('x', String(toX(startX) - 9));
+      startMark.setAttribute('y', String(toY(startY) - 9));
+      const [nowX, nowY] = shown.at(-1)!;
+      const nowMark = this.querySelector('[data-now]')!;
+      nowMark.setAttribute('x', String(clamp(toX(nowX)) - 10));
+      nowMark.setAttribute('y', String(clamp(toY(nowY)) - 10));
+
+      const isLast = this.step >= this.run.points.length - 1;
+      this.querySelector('[data-step]')!.textContent =
+        isLast && this.run.blewUp ? `${this.step} (blew up)` : String(this.step);
+      this.querySelector('[data-loss]')!.textContent = round(this.run.losses[this.step]!);
+
+      const top = this.run.losses[0]! * 1.2;
+      this.querySelector('[data-top-label]')!.textContent = round(top);
+      this.querySelector('[data-curve]')!.setAttribute(
+        'd',
+        this.run.losses
+          .slice(0, this.step + 1)
+          .map((loss, index) => {
+            const x = 60 + (index / STEPS) * 405;
+            const y = 150 - (Math.min(loss, top) / top) * 140;
+            return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+          })
+          .join(' '),
+      );
+      this.querySelector('.curve')!.setAttribute(
+        'aria-label',
+        `Loss at each step, from ${round(this.run.losses[0]!)} at the start to ${round(this.run.losses.at(-1)!)} at step ${this.run.points.length - 1}.`,
+      );
+    }
+  }
+
+  customElements.define('loss-surface-explorer', LossSurfaceExplorer);
+</script>
+
+<style>
+  loss-surface-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  .slider {
+    padding: 4px 20px 10px;
+    border-top: var(--line);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  .map {
+    border-block: var(--line);
+    cursor: crosshair;
+  }
+
+  .path {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .start {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .now {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .hint {
+    padding: 8px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    border-top: var(--line);
+  }
+
+  .numbers div {
+    padding: 10px 20px;
+  }
+
+  .numbers div + div {
+    border-left: var(--line);
+  }
+
+  dt {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .curve {
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 12px 14px 4px;
+    border-top: var(--line);
+  }
+
+  .curve text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .axis {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .loss-line {
+    fill: none;
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .result {
+    min-height: 4.2em;
+    padding: 14px 20px;
+    background: var(--colour-mint);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

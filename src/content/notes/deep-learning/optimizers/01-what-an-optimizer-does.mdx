@@ -1,0 +1,39 @@
+---
+title: What an optimizer does
+shortTitle: What it does
+intro: An optimizer changes the weights and biases, step by step, to make the loss as small as possible. Gradient descent is the basic one.
+---
+
+A network's loss depends on all its weights and biases. A small network with 2 inputs, a hidden layer of 2 neurons and 1 output has 4 + 2 + 2 + 1 = **9** of them, so its loss is a function of 9 numbers.
+
+Training means finding the values that make the loss **as low as possible**. The **optimizer** is the method that finds them.
+
+<CostBowlDiagram />
+
+With only 2 weights, the loss is a surface we can draw. Start anywhere (random weights), then keep walking downhill until you reach the lowest point.
+
+## Gradient descent
+
+<Formula>w<sub>new</sub> = w<sub>old</sub> − η × ∂L/∂w</Formula>
+
+- **η** is the learning rate: how big each step is
+- **∂L/∂w** is the gradient: which way is uphill, and how steep it is. Subtracting it moves downhill
+- Repeat this for every weight and bias, for many epochs
+
+## Three types
+
+The only difference is how many rows you look at before each update.
+
+<RowsPerUpdateDiagram />
+
+With 500 rows and 10 epochs:
+
+<NumberTiles
+  tiles={[
+    { value: '10', label: 'updates with batch (all 500 rows each time)' },
+    { value: '5,000', label: 'updates with stochastic (1 row each time)' },
+    { value: '50', label: 'updates with mini-batch of 100 (5 batches per epoch)' },
+  ]}
+/>
+
+All three share the same weaknesses, and those are why better optimizers were invented.

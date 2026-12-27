@@ -1,0 +1,47 @@
+---
+title: Five problems with gradient descent
+shortTitle: Five problems
+intro: Picking the learning rate, fixed schedules, one rate for every weight, local minima and saddle points all slow plain gradient descent down.
+---
+
+Watch plain gradient descent walk across three loss surfaces, step by step. Try different learning rates, and tap the map to start somewhere else.
+
+<LossSurfaceExplorer />
+
+What to notice: on the stretched bowl, no learning rate works well. On two valleys, it stops in whichever valley is nearest. On the saddle, the loss line goes flat for a while before it drops.
+
+## 1. Choosing the learning rate
+
+- **Too small:** every step is tiny, so it crawls. At 0.01 on the stretched bowl, it has barely moved after 100 steps
+- **Too large:** it overshoots the bottom, bounces, and can blow up. On the stretched bowl that happens above 0.2
+- The right value depends on the data, and it is hard to know in advance
+
+## 2. Learning rate schedules are fixed in advance
+
+A **schedule** lowers the learning rate during training, such as halving it every 10 epochs. It helps, but you choose the rule before training starts. The same rule does not suit every dataset.
+
+## 3. One learning rate for every weight
+
+The stretched bowl is 100 times steeper across than along. The steep direction needs small steps, and the flat direction needs big ones.
+
+- At 0.19, just under the limit, it zig-zags across the steep direction and is still 0.38 away from the bottom along the flat one after 100 steps
+- Gradient descent uses the **same** learning rate for every weight, so it cannot do both
+
+## 4. Local minima
+
+A **local minimum** is a valley that is not the lowest one. The slope there is 0, so gradient descent stops.
+
+<LocalMinimumDiagram />
+
+On "Two valleys", it settles at loss **2.83** in the right valley, though the left valley gets down to **0.04**. The randomness of stochastic and mini-batch updates can sometimes carry it over the hump.
+
+## 5. Saddle points
+
+A **saddle point** goes uphill in one direction and downhill in another, like a horse's saddle. Around it, the surface is almost flat, so the gradient is close to 0 and the updates almost stop.
+
+On "Saddle point" at 0.1, it spends about **32** of its 100 steps near the flat middle before sliding off. At 0.01 it is still stuck after 100 steps.
+
+<Callout>
+  In real networks with many weights, saddle points and flat regions are a bigger problem than bad local minima. Research (Dauphin et al.,
+  2014) found that most local minima there have a loss close to the best one.
+</Callout>
