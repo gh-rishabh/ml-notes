@@ -37,7 +37,8 @@ export interface DescentRun {
 
 /**
  * w_new = w_old − v, where v = momentum × v_old + learning rate × gradient, for both weights.
- * With momentum 0 this is plain gradient descent: w_new = w_old − learning rate × gradient.
+ * With momentum 0 this is plain gradient descent. With `nesterov`, the gradient is measured at the
+ * look-ahead point w − momentum × v_old instead of at w.
  */
 export function runGradientDescent(
   surface: LossSurface,
@@ -45,6 +46,7 @@ export function runGradientDescent(
   learningRate: number,
   steps = 100,
   momentum = 0,
+  nesterov = false,
 ): DescentRun {
   let [x, y] = start;
   let velocityX = 0;
@@ -52,7 +54,9 @@ export function runGradientDescent(
   const points: [number, number][] = [[x, y]];
   const losses = [surface.loss(x, y)];
   for (let step = 0; step < steps; step += 1) {
-    const [slopeX, slopeY] = surface.gradient(x, y);
+    const [slopeX, slopeY] = nesterov
+      ? surface.gradient(x - momentum * velocityX, y - momentum * velocityY)
+      : surface.gradient(x, y);
     velocityX = momentum * velocityX + learningRate * slopeX;
     velocityY = momentum * velocityY + learningRate * slopeY;
     x -= velocityX;
@@ -65,10 +69,17 @@ export function runGradientDescent(
   return { points, losses, blewUp: false };
 }
 
-/** The first step at which the path comes within `distance` of (0, 0), or 0 if it never does. */
-export function firstStepNearCentre(points: [number, number][], distance = 0.1): number {
-  const index = points.findIndex(([x, y]) => Math.hypot(x, y) < distance);
+/** The step from which the path stays within `distance` of the bottom at (0, 0), or 0 if it never settles. */
+export function settledNearCentre(points: [number, number][], distance = 0.1): number {
+  const index = points.findIndex((_, start) =>
+    points.slice(start).every(([x, y]) => Math.hypot(x, y) < distance),
+  );
   return index === -1 ? 0 : index;
+}
+
+/** The widest swing across the steep direction (y) after the first `from` steps: what is left of the zig-zag. */
+export function zigZagWidthAfter(points: [number, number][], from = 20): number {
+  return Math.max(0, ...points.slice(from).map(([, y]) => Math.abs(y)));
 }
 
 /** The map is x from −3 to 3 and y from −2 to 2, drawn in a 480 × 320 box. */

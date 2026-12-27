@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   LOSS_SURFACES,
   distanceFromCentre,
-  firstStepNearCentre,
+  settledNearCentre,
+  zigZagWidthAfter,
   runGradientDescent,
   stepsNearSaddle,
   zigZagCount,
@@ -57,12 +58,12 @@ describe('momentum', () => {
     expect(zero.points).toEqual(plain.points);
   });
 
-  it('reaches the bottom of the stretched bowl far sooner', () => {
+  it('settles at the bottom of the stretched bowl, where plain gradient descent never gets', () => {
     const plain = runGradientDescent(bowl, bowl.start, 0.05, 150);
     const fast = runGradientDescent(bowl, bowl.start, 0.05, 150, 0.9);
-    expect(firstStepNearCentre(plain.points)).toBe(0);
+    expect(settledNearCentre(plain.points)).toBe(0);
     expect(distanceFromCentre(plain.points.at(-1)!)).toBeGreaterThan(1.2);
-    expect(firstStepNearCentre(fast.points)).toBe(44);
+    expect(settledNearCentre(fast.points)).toBe(65);
   });
 
   it('overshoots and keeps swinging when β is close to 1', () => {
@@ -76,5 +77,33 @@ describe('momentum', () => {
     expect(fast.points.at(-1)![0]).toBeLessThan(0);
     expect(fast.losses.at(-1)!).toBeCloseTo(0.04, 2);
     expect(slower.points.at(-1)![0]).toBeGreaterThan(0);
+  });
+});
+
+describe('Nesterov momentum', () => {
+  it('settles sooner and without the zig-zag at β = 0.9', () => {
+    const momentum = runGradientDescent(bowl, bowl.start, 0.05, 150, 0.9);
+    const nag = runGradientDescent(bowl, bowl.start, 0.05, 150, 0.9, true);
+    expect(settledNearCentre(momentum.points)).toBe(65);
+    expect(settledNearCentre(nag.points)).toBe(45);
+    expect(zigZagWidthAfter(momentum.points)).toBeGreaterThan(0.4);
+    expect(zigZagWidthAfter(nag.points)).toBeLessThan(0.01);
+  });
+
+  it('stops the zig-zag at β = 0.99, though neither settles in 150 steps', () => {
+    const momentum = runGradientDescent(bowl, bowl.start, 0.05, 150, 0.99);
+    const nag = runGradientDescent(bowl, bowl.start, 0.05, 150, 0.99, true);
+    expect(settledNearCentre(momentum.points)).toBe(0);
+    expect(settledNearCentre(nag.points)).toBe(0);
+    expect(zigZagWidthAfter(momentum.points)).toBeGreaterThan(1);
+    expect(zigZagWidthAfter(nag.points)).toBeLessThan(0.01);
+  });
+
+  it('brakes too much to climb out of the shallow valley', () => {
+    const momentum = runGradientDescent(valleys, valleys.start, 0.1, 150, 0.9);
+    const nag = runGradientDescent(valleys, valleys.start, 0.1, 150, 0.9, true);
+    expect(momentum.points.at(-1)![0]).toBeLessThan(0);
+    expect(nag.points.at(-1)![0]).toBeGreaterThan(0);
+    expect(nag.losses.at(-1)!).toBeCloseTo(2.83, 2);
   });
 });

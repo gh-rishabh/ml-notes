@@ -1,11 +1,20 @@
 ---
 /**
- * Plain gradient descent and momentum start from the same point and are drawn step by step, so the
- * reader sees momentum gather speed, cut through the zig-zag and sometimes overshoot.
+ * Momentum races a rival from the same point, drawn step by step: plain gradient descent (to see
+ * momentum gather speed and cut through the zig-zag) or Nesterov momentum (to see it brake before
+ * overshooting).
  */
 import { MAP_HEIGHT, MAP_WIDTH, shadingCells, type SurfaceName } from '@/lib/loss-surfaces';
 import { SURFACE_SHADES } from '@/lib/surface-shades';
 import RangeSlider from './RangeSlider.astro';
+
+interface Props {
+  rival?: 'plain' | 'nesterov';
+  initialBeta?: number;
+}
+
+const { rival = 'plain', initialBeta = 0.9 } = Astro.props;
+const rivalName = rival === 'plain' ? 'plain' : 'NAG';
 
 const CELL = 12;
 const SURFACES: { name: SurfaceName; label: string; learningRate: number }[] = [
@@ -24,6 +33,7 @@ const shading = Object.fromEntries(
 ---
 
 <momentum-race-explorer
+  data-rival={rival}
   data-rates={JSON.stringify(
     Object.fromEntries(SURFACES.map((item) => [item.name, item.learningRate])),
   )}
@@ -53,7 +63,7 @@ const shading = Object.fromEntries(
         min={0}
         max={0.99}
         step={0.01}
-        value={0.9}
+        value={initialBeta}
       />
     </div>
     <svg class="map" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label="">
@@ -64,18 +74,18 @@ const shading = Object.fromEntries(
           ))}
         </g>
       ))}
-      <path class="plain" data-path="plain"></path>
+      <path class={rival} data-path="rival"></path>
       <path class="momentum" data-path="momentum"></path>
       <rect class="start" data-start width="18" height="18"></rect>
-      <rect class="plain-now" data-now="plain" width="18" height="18"></rect>
+      <rect class={`${rival}-now`} data-now="rival" width="18" height="18"></rect>
       <rect class="momentum-now" data-now="momentum" width="20" height="20"></rect>
     </svg>
     <div class="key">
       <span>
         <svg viewBox="0 0 44 14" aria-hidden="true">
-          <path class="plain" d="M2 7 H42"></path>
+          <path class={rival} d="M2 7 H42"></path>
         </svg>
-        plain
+        {rivalName}
       </span>
       <span>
         <svg viewBox="0 0 44 14" aria-hidden="true">
@@ -91,8 +101,8 @@ const shading = Object.fromEntries(
         <dd data-step></dd>
       </div>
       <div>
-        <dt>Loss: plain</dt>
-        <dd data-loss="plain"></dd>
+        <dt>Loss: {rivalName}</dt>
+        <dd data-loss="rival"></dd>
       </div>
       <div>
         <dt>Loss: momentum</dt>
@@ -112,8 +122,8 @@ const shading = Object.fromEntries(
       </button>
     </div>
     <small>
-      Both start at the hollow square and take 150 steps with the same learning rate. Made-up
-      surfaces with 2 weights, so they can be drawn.
+      Both start at the hollow square and take 150 steps with the same learning rate
+      {rival === 'nesterov' && ' and β'}. Made-up surfaces with 2 weights, so they can be drawn.
     </small>
   </form>
 </momentum-race-explorer>
@@ -122,7 +132,8 @@ const shading = Object.fromEntries(
   import {
     LOSS_SURFACES,
     distanceFromCentre,
-    firstStepNearCentre,
+    settledNearCentre,
+    zigZagWidthAfter,
     mapX,
     mapY,
     runGradientDescent,
@@ -134,7 +145,7 @@ const shading = Object.fromEntries(
   const clamp = (value: number) => Math.max(-40, Math.min(520, value));
   const round = (value: number) => value.toFixed(3);
 
-  function verdict(
+  function plainVerdict(
     surface: SurfaceName,
     plain: DescentRun,
     momentum: DescentRun,
@@ -143,28 +154,54 @@ const shading = Object.fromEntries(
     if (momentum.blewUp)
       return 'Momentum blew up: with this learning rate and β, its steps keep growing.';
     if (surface === 'bowl') {
-      const fast = firstStepNearCentre(momentum.points);
-      const slow = firstStepNearCentre(plain.points);
+      const fast = settledNearCentre(momentum.points);
+      const slow = settledNearCentre(plain.points);
       let text = fast
-        ? `Momentum reaches the bottom (within 0.1) at step ${fast}.`
+        ? `Momentum stays within 0.1 of the bottom from step ${fast}.`
         : `Momentum does not settle at the bottom in ${STEPS} steps.`;
       text += slow
-        ? ` Plain gradient descent takes ${slow} steps.`
+        ? ` Plain gradient descent does from step ${slow}.`
         : ` Plain gradient descent never gets there: it is still ${distanceFromCentre(plain.points.at(-1)!).toFixed(2)} away.`;
       if (beta >= 0.97)
         text +=
           ' With β this close to 1, old steps barely fade, so it overshoots and swings back and forth.';
       return text;
     }
-    const escaped = momentum.points.at(-1)![0] < 0;
-    return escaped
+    return momentum.points.at(-1)![0] < 0
       ? `Momentum carries it over the hump into the deeper left valley (loss ${round(momentum.losses.at(-1)!)}). Plain gradient descent stops in the shallow right one (loss ${round(plain.losses.at(-1)!)}).`
       : 'This time momentum also stops in the shallow right valley: not enough speed to climb the hump. Try β = 0.9 with learning rate 0.1.';
   }
 
+  function nesterovVerdict(surface: SurfaceName, nag: DescentRun, momentum: DescentRun): string {
+    if (momentum.blewUp || nag.blewUp)
+      return 'A run blew up: with this learning rate and β, the steps keep growing.';
+    if (surface === 'bowl') {
+      const settle = (run: DescentRun) => {
+        const step = settledNearCentre(run.points);
+        return step
+          ? `stays within 0.1 of the bottom from step ${step}`
+          : `does not settle in ${STEPS} steps`;
+      };
+      let text = `Momentum ${settle(momentum)}. NAG ${settle(nag)}.`;
+      const momentumZigZag = zigZagWidthAfter(momentum.points);
+      const nagZigZag = zigZagWidthAfter(nag.points);
+      if (momentumZigZag > 0.05 && nagZigZag < momentumZigZag / 10)
+        text += ` After step 20, momentum still zig-zags up to ${momentumZigZag.toFixed(2)} across the steep direction, while NAG's zig-zag is gone: its look-ahead brakes each swing.`;
+      return text;
+    }
+    const isLeft = (run: DescentRun) => run.points.at(-1)![0] < 0;
+    const where = (run: DescentRun) =>
+      isLeft(run) ? 'the deeper left valley' : 'the shallow right valley';
+    const text = `Momentum ends in ${where(momentum)} (loss ${round(momentum.losses.at(-1)!)}). NAG ends in ${where(nag)} (loss ${round(nag.losses.at(-1)!)}).`;
+    return isLeft(momentum) && !isLeft(nag)
+      ? `${text} NAG's braking costs it the speed to climb the hump.`
+      : text;
+  }
+
   class MomentumRaceExplorer extends HTMLElement {
     private surface: SurfaceName = 'bowl';
-    private plain!: DescentRun;
+    private rival!: DescentRun;
+    private rivalKind = this.dataset.rival as 'plain' | 'nesterov';
     private momentum!: DescentRun;
     private step = 0;
     private timer = 0;
@@ -214,7 +251,7 @@ const shading = Object.fromEntries(
 
     /** The longer of the two runs: a run that blew up stops early. */
     private get length() {
-      return Math.max(this.plain.points.length, this.momentum.points.length);
+      return Math.max(this.rival.points.length, this.momentum.points.length);
     }
 
     private restart() {
@@ -223,7 +260,10 @@ const shading = Object.fromEntries(
       this.querySelector('output[for="race-learning-rate"]')!.textContent = learningRate.toFixed(2);
       this.querySelector('output[for="race-momentum"]')!.textContent = beta.toFixed(2);
       const surface = LOSS_SURFACES[this.surface];
-      this.plain = runGradientDescent(surface, surface.start, learningRate, STEPS);
+      this.rival =
+        this.rivalKind === 'nesterov'
+          ? runGradientDescent(surface, surface.start, learningRate, STEPS, beta, true)
+          : runGradientDescent(surface, surface.start, learningRate, STEPS);
       this.momentum = runGradientDescent(surface, surface.start, learningRate, STEPS, beta);
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.step = reduceMotion ? this.length - 1 : 0;
@@ -231,10 +271,13 @@ const shading = Object.fromEntries(
       this.querySelectorAll<SVGGElement>('[data-shading]').forEach((group) => {
         group.style.display = group.dataset.shading === this.surface ? '' : 'none';
       });
-      this.result.textContent = verdict(this.surface, this.plain, this.momentum, beta);
+      this.result.textContent =
+        this.rivalKind === 'nesterov'
+          ? nesterovVerdict(this.surface, this.rival, this.momentum)
+          : plainVerdict(this.surface, this.rival, this.momentum, beta);
       this.querySelector('.map')!.setAttribute(
         'aria-label',
-        `Loss surface seen from above: ${this.surface}. Plain gradient descent and momentum β = ${beta} at learning rate ${learningRate}. ${this.result.textContent}`,
+        `Loss surface seen from above: ${this.surface}. ${this.rivalKind === 'nesterov' ? 'NAG' : 'Plain gradient descent'} and momentum β = ${beta} at learning rate ${learningRate}. ${this.result.textContent}`,
       );
       this.draw();
       this.schedule();
@@ -254,7 +297,7 @@ const shading = Object.fromEntries(
     }
 
     private draw() {
-      (['plain', 'momentum'] as const).forEach((name) => {
+      (['rival', 'momentum'] as const).forEach((name) => {
         const run = this[name];
         const shown = run.points.slice(0, this.step + 1);
         this.querySelector(`[data-path="${name}"]`)!.setAttribute(
@@ -277,7 +320,7 @@ const shading = Object.fromEntries(
             ? 'blew up'
             : round(run.losses[Math.min(this.step, run.losses.length - 1)]!);
       });
-      const [startX, startY] = this.plain.points[0]!;
+      const [startX, startY] = this.rival.points[0]!;
       const start = this.querySelector('[data-start]')!;
       start.setAttribute('x', String(mapX(startX) - 9));
       start.setAttribute('y', String(mapY(startY) - 9));
@@ -346,6 +389,20 @@ const shading = Object.fromEntries(
     stroke-width: 3;
     stroke-dasharray: 9 6;
     stroke-linejoin: round;
+  }
+
+  .nesterov {
+    fill: none;
+    stroke: var(--colour-blue);
+    stroke-width: 3.5;
+    stroke-dasharray: 10 6;
+    stroke-linejoin: round;
+  }
+
+  .nesterov-now {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+    stroke-width: 3;
   }
 
   .momentum {
