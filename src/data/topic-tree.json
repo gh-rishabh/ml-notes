@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "momentum-optimizers",
+  "featuredTopicId": "adaptive-optimizers",
   "subjects": [
     {
       "id": "machine-learning",
@@ -137,6 +137,10 @@
         {
           "id": "momentum-optimizers",
           "name": "EWMA and momentum"
+        },
+        {
+          "id": "adaptive-optimizers",
+          "name": "Adaptive optimizers"
         },
         {
           "id": "cnn",

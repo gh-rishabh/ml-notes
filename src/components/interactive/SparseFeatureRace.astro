@@ -1,0 +1,453 @@
+---
+/**
+ * Gradient descent, momentum and AdaGrad fit y = w × x + b to the sparse sample, drawn step by step
+ * on the loss map over w and b, so the reader sees the first two take the long way and AdaGrad head
+ * more directly for the best fit.
+ */
+import { SURFACE_SHADES } from '@/lib/surface-shades';
+import {
+  SPARSE_MAP,
+  makeSparseSample,
+  sparseBestFit,
+  sparseMapX,
+  sparseMapY,
+  sparseShadingCells,
+} from '@/lib/sparse-regression';
+import RangeSlider from './RangeSlider.astro';
+
+const CELL = 12;
+const data = makeSparseSample();
+const cells = sparseShadingCells(data, CELL, SURFACE_SHADES.length);
+const [bestW, bestB] = sparseBestFit(data);
+---
+
+<sparse-feature-race>
+  <form autocomplete="off">
+    <div class="slider">
+      <RangeSlider
+        id="sparse-descent-rate"
+        name="η for gradient descent and momentum"
+        min={0.1}
+        max={0.9}
+        step={0.1}
+        value={0.5}
+      />
+      <RangeSlider
+        id="sparse-adagrad-rate"
+        name="η for AdaGrad"
+        min={0.1}
+        max={3}
+        step={0.1}
+        value={1}
+      />
+    </div>
+    <svg
+      class="map"
+      viewBox={`0 0 ${SPARSE_MAP.width} ${SPARSE_MAP.height}`}
+      role="img"
+      aria-label=""
+    >
+      {cells.map((cell) => (
+        <rect
+          x={cell.x}
+          y={cell.y}
+          width={CELL + 0.5}
+          height={CELL + 0.5}
+          fill={SURFACE_SHADES[cell.shade]}
+        />
+      ))}
+      <path class="descent" data-path="descent"></path>
+      <path class="momentum" data-path="momentum"></path>
+      <path class="adagrad" data-path="adagrad"></path>
+      <rect
+        class="start"
+        x={sparseMapX(-2) - 9}
+        y={sparseMapY(-2) - 9}
+        width="18"
+        height="18"
+      ></rect>
+      <rect class="descent-now" data-now="descent" width="16" height="16"></rect>
+      <circle class="momentum-now" data-now="momentum" r="9"></circle>
+      <rect class="adagrad-now" data-now="adagrad" width="18" height="18"></rect>
+      <circle class="best" cx={sparseMapX(bestW)} cy={sparseMapY(bestB)} r="7"></circle>
+    </svg>
+    <div class="key">
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="descent" d="M2 7 H42"></path>
+        </svg>
+        gradient descent
+      </span>
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="momentum" d="M2 7 H42"></path>
+        </svg>
+        momentum (β 0.9)
+      </span>
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="adagrad" d="M2 7 H42"></path>
+        </svg>
+        AdaGrad
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="best" cx="12" cy="12" r="9"></circle>
+        </svg>
+        best fit
+      </span>
+    </div>
+    <p class="axes">
+      Across: w, the sparse feature's weight, from −3 to 5. Up: b, the bias, from −3 to 3. Lighter
+      is lower loss.
+    </p>
+    <dl class="numbers">
+      <div>
+        <dt>Step</dt>
+        <dd data-step></dd>
+      </div>
+      <div>
+        <dt>AdaGrad's rate for w</dt>
+        <dd data-rate="w"></dd>
+      </div>
+      <div>
+        <dt>for b</dt>
+        <dd data-rate="b"></dd>
+      </div>
+    </dl>
+    <p class="result"></p>
+    <div class="controls">
+      <button type="button" data-action="next">
+        Next step
+      </button>
+      <button type="button" data-action="play">
+        Pause
+      </button>
+      <button type="button" data-action="restart">
+        Start again
+      </button>
+    </div>
+    <small>
+      Sample data: 100 rows, x = 1 in 10 of them and 0 in the rest, y = 3x + 1 plus a little noise.
+      All three start at w = −2, b = −2 and take 100 steps.
+    </small>
+  </form>
+</sparse-feature-race>
+
+<script>
+  import {
+    makeSparseSample,
+    runSparseOptimizer,
+    sparseMapX,
+    sparseMapY,
+    type SparseOptimizer,
+    type SparseRun,
+  } from '@/lib/sparse-regression';
+
+  const STEPS = 100;
+  const OPTIMIZERS: SparseOptimizer[] = ['descent', 'momentum', 'adagrad'];
+  const NAMES: Record<SparseOptimizer, string> = {
+    descent: 'Gradient descent',
+    momentum: 'Momentum',
+    adagrad: 'AdaGrad',
+  };
+  const clamp = (value: number, high: number) => Math.max(-20, Math.min(high + 20, value));
+  const data = makeSparseSample();
+
+  function verdict(runs: Record<SparseOptimizer, SparseRun>, adagradRate: number): string {
+    const settled = OPTIMIZERS.map((name) => {
+      const run = runs[name];
+      return run.settledAt
+        ? `${NAMES[name]} settles at step ${run.settledAt}.`
+        : `${NAMES[name]} is still ${run.distance.toFixed(2)} away after ${STEPS} steps.`;
+    }).join(' ');
+    const { rates } = runs.adagrad;
+    let text = `${settled} AdaGrad gives w a learning rate ${(rates[0]![0] / rates[0]![1]).toFixed(1)} times bigger than b's, so it heads more directly for the best fit.`;
+    if (!runs.adagrad.settledAt)
+      text += ` But with η = ${adagradRate}, its rates keep shrinking (w's from ${rates[0]![0].toFixed(2)} to ${rates.at(-1)![0].toFixed(3)}), so it stops short.`;
+    return text;
+  }
+
+  class SparseFeatureRace extends HTMLElement {
+    private runs!: Record<SparseOptimizer, SparseRun>;
+    private step = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private result = this.querySelector('.result')!;
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => {
+        this.result.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.step = Math.min(STEPS, this.step + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.step >= STEPS) this.step = 0;
+        this.isPlaying = !this.isPlaying;
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private rate(id: string) {
+      const value = Number(this.querySelector<HTMLInputElement>(`#${id}`)!.value);
+      this.querySelector(`output[for="${id}"]`)!.textContent = value.toFixed(1);
+      return value;
+    }
+
+    private restart() {
+      const descentRate = this.rate('sparse-descent-rate');
+      const adagradRate = this.rate('sparse-adagrad-rate');
+      this.runs = {
+        descent: runSparseOptimizer(data, 'descent', descentRate, STEPS),
+        momentum: runSparseOptimizer(data, 'momentum', descentRate, STEPS),
+        adagrad: runSparseOptimizer(data, 'adagrad', adagradRate, STEPS),
+      };
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.step = reduceMotion ? STEPS : 0;
+      this.isPlaying = !reduceMotion;
+      this.result.textContent = verdict(this.runs, adagradRate);
+      this.querySelector('.map')!.setAttribute(
+        'aria-label',
+        `Loss map over w and b for the sparse sample, with the paths of gradient descent and momentum at η = ${descentRate} and AdaGrad at η = ${adagradRate}. ${this.result.textContent}`,
+      );
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.step >= STEPS;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(() => {
+        this.step += 1;
+        this.draw();
+        this.schedule();
+      }, 80);
+    }
+
+    private draw() {
+      OPTIMIZERS.forEach((name) => {
+        const shown = this.runs[name].points.slice(0, this.step + 1);
+        this.querySelector(`[data-path="${name}"]`)!.setAttribute(
+          'd',
+          shown
+            .map(
+              ([w, b], index) =>
+                `${index === 0 ? 'M' : 'L'}${clamp(sparseMapX(w), 480).toFixed(1)} ${clamp(sparseMapY(b), 360).toFixed(1)}`,
+            )
+            .join(' '),
+        );
+        const [w, b] = shown.at(-1)!;
+        const marker = this.querySelector(`[data-now="${name}"]`)!;
+        const x = clamp(sparseMapX(w), 480);
+        const y = clamp(sparseMapY(b), 360);
+        if (marker.tagName === 'circle') {
+          marker.setAttribute('cx', String(x));
+          marker.setAttribute('cy', String(y));
+        } else {
+          const half = Number(marker.getAttribute('width')) / 2;
+          marker.setAttribute('x', String(x - half));
+          marker.setAttribute('y', String(y - half));
+        }
+      });
+      this.querySelector('[data-step]')!.textContent = String(this.step);
+      const rate = this.runs.adagrad.rates[Math.max(0, this.step - 1)]!;
+      this.querySelector('[data-rate="w"]')!.textContent = rate[0].toFixed(3);
+      this.querySelector('[data-rate="b"]')!.textContent = rate[1].toFixed(3);
+    }
+  }
+
+  customElements.define('sparse-feature-race', SparseFeatureRace);
+</script>
+
+<style>
+  sparse-feature-race {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .slider {
+    padding: 10px 20px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  .map {
+    border-block: var(--line);
+  }
+
+  .descent {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+    stroke-dasharray: 9 6;
+    stroke-linejoin: round;
+  }
+
+  .momentum {
+    fill: none;
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3.5;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+
+  .adagrad {
+    fill: none;
+    stroke: var(--colour-green);
+    stroke-width: 4.5;
+    stroke-linejoin: round;
+  }
+
+  .best {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .start {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .descent-now {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .momentum-now {
+    fill: var(--colour-pink);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3;
+  }
+
+  .adagrad-now {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 8px 20px 0;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .key span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .key svg {
+    width: 40px;
+  }
+
+  .key span:last-child svg {
+    width: 22px;
+  }
+
+  .axes {
+    padding: 6px 20px 10px;
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    border-top: var(--line);
+  }
+
+  .numbers div {
+    padding: 10px 12px;
+  }
+
+  .numbers div + div {
+    border-left: var(--line);
+  }
+
+  dt {
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .result {
+    min-height: 4.2em;
+    padding: 14px 20px;
+    background: var(--colour-mint);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

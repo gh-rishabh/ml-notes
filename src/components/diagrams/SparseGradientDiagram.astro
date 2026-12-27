@@ -1,0 +1,118 @@
+---
+/**
+ * The first 10 rows of the sparse sample at w = −2, b = −2: each row's error, and what it adds to
+ * w's gradient (error × x) and to b's (error × 1). Rows with x = 0 add nothing to w's.
+ */
+import { SPARSE_START, makeSparseSample, sparseGradient } from '@/lib/sparse-regression';
+
+const data = makeSparseSample();
+const [startW, startB] = SPARSE_START;
+const rows = data.x.slice(0, 10).map((x, row) => {
+  const error = startW * x + startB - data.y[row]!;
+  return { x, error, forW: error * x, forB: error };
+});
+const [slopeW, slopeB] = sparseGradient(data, startW, startB);
+const columns = [
+  { label: 'x', centre: 50 },
+  { label: 'error', centre: 160 },
+  { label: '× x (w)', centre: 290 },
+  { label: '× 1 (b)', centre: 410 },
+];
+const TOP = 56;
+const ROW = 30;
+const number = (value: number) => value.toFixed(1).replace('-', '−');
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 470"
+    role="img"
+    aria-label={`The first 10 of 100 rows at w = −2 and b = −2. Only the first row has x = 1, so only it adds to w's gradient: ${number(rows[0]!.forW)}. Every row adds its error, about −3, to b's gradient. Over all 100 rows, w's gradient is ${slopeW.toFixed(2)} and b's is ${slopeB.toFixed(2)}, about ${Math.round(slopeB / slopeW)} times bigger.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {columns.map((column) => (
+      <text x={column.centre} y="34" text-anchor="middle" fill="var(--colour-ink)">
+        {column.label}
+      </text>
+    ))}
+    <path d="M10 44 H470" stroke="var(--colour-ink)" stroke-width="2.5"></path>
+    {rows.map((row, index) => {
+      const y = TOP + index * ROW;
+      return (
+        <>
+          <rect
+            x="225"
+            y={y}
+            width="130"
+            height={ROW - 4}
+            fill={row.x ? 'var(--colour-yellow)' : 'var(--colour-paper)'}
+            stroke="var(--colour-line-strong)"
+            stroke-dasharray={row.x ? undefined : '4 3'}
+          />
+          <rect
+            x="350"
+            y={y}
+            width="120"
+            height={ROW - 4}
+            fill="var(--colour-sky)"
+            stroke="var(--colour-line-strong)"
+          />
+          <text x="50" y={y + 21} text-anchor="middle" fill="var(--colour-ink)">
+            {row.x}
+          </text>
+          <text x="160" y={y + 21} text-anchor="middle" fill="var(--colour-ink)">
+            {number(row.error)}
+          </text>
+          <text
+            x="290"
+            y={y + 21}
+            text-anchor="middle"
+            fill={row.x ? 'var(--colour-ink)' : 'var(--colour-ink-soft)'}
+          >
+            {row.x ? number(row.forW) : '0'}
+          </text>
+          <text x="410" y={y + 21} text-anchor="middle" fill="var(--colour-ink)">
+            {number(row.forB)}
+          </text>
+        </>
+      );
+    })}
+    <text
+      x="240"
+      y={TOP + 10 * ROW + 24}
+      text-anchor="middle"
+      fill="var(--colour-ink-soft)"
+      font-size="20"
+      font-weight="500"
+    >
+      … and 90 more rows like these
+    </text>
+    <path
+      d={`M10 ${TOP + 10 * ROW + 40} H470`}
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+    ></path>
+    <text x="20" y={TOP + 10 * ROW + 76} fill="var(--colour-ink)">
+      w's gradient: {slopeW.toFixed(2).replace('-', '−')}
+    </text>
+    <text x="20" y={TOP + 10 * ROW + 108} fill="var(--colour-ink)">
+      b's gradient: {slopeB.toFixed(2).replace('-', '−')}
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+</style>

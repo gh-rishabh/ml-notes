@@ -82,6 +82,8 @@ import CovariateShiftDiagram from './diagrams/CovariateShiftDiagram.astro';
 import RunningMeanGraph from './diagrams/RunningMeanGraph.astro';
 import OptimizerFamilyDiagram from './diagrams/OptimizerFamilyDiagram.astro';
 import AverageWeightsGraph from './diagrams/AverageWeightsGraph.astro';
+import SparseGradientDiagram from './diagrams/SparseGradientDiagram.astro';
+import AdaGradRateGraph from './diagrams/AdaGradRateGraph.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -149,6 +151,7 @@ import LossSurfaceExplorer from './interactive/LossSurfaceExplorer.astro';
 import AverageStepsDemo from './interactive/AverageStepsDemo.astro';
 import MomentumRaceExplorer from './interactive/MomentumRaceExplorer.astro';
 import NesterovLookAheadDemo from './interactive/NesterovLookAheadDemo.astro';
+import SparseFeatureRace from './interactive/SparseFeatureRace.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -159,6 +162,9 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  SparseFeatureRace,
+  AdaGradRateGraph,
+  SparseGradientDiagram,
   NesterovLookAheadDemo,
   MomentumRaceExplorer,
   AverageStepsDemo,

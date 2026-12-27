@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "adaptive-optimizers",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "AdaGrad",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why one learning rate fails with sparse features, with a table showing how rows with x = 0 add nothing to the weight's gradient.",
+      "Part 2: AdaGrad, with a moving race of gradient descent, momentum and AdaGrad on real sample data with a sparse feature, the formula, a graph of AdaGrad's shrinking learning rates, where it is still used, and Keras.",
+      "Corrected: AdaGrad does converge on simple problems with a good η; its real problem is long deep learning training. Keras puts ε outside the square root and starts v at 0.1.",
+      "A new topic, so RMSProp and Adam can join it."
+    ]
+  },
+  {
     "topicId": "momentum-optimizers",
     "version": 2,
     "date": "2026-12-27",

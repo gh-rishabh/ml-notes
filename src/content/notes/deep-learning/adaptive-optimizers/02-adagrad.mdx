@@ -1,0 +1,55 @@
+---
+title: AdaGrad
+shortTitle: AdaGrad
+intro: AdaGrad gives every weight its own learning rate. Weights whose gradients have been small get bigger steps, and weights whose gradients have been big get smaller ones.
+---
+
+**AdaGrad** (adaptive gradient) divides the learning rate of each weight by the size of all the gradients that weight has seen so far.
+
+- A weight with **small** gradients, like the sparse feature's, is divided by a small number, so its learning rate stays **big**
+- A weight with **big** gradients, like the bias, is divided by a big number, so its learning rate becomes **small**
+
+Both end up moving at a similar speed.
+
+## Watch it
+
+<SparseFeatureRace />
+
+What to notice:
+
+- On its first step, AdaGrad moves w and b by exactly the same amount, η, so it heads more directly for the best fit, while gradient descent first drops down the b side
+- At η = 1 it gives w a learning rate over 4 times bigger than b's
+- At η = 2, AdaGrad settles in 17 steps. Gradient descent needs η = 0.9 to settle in 23, and η = 0.9 is close to the most it can take before it blows up
+- Set AdaGrad's η to 0.1: it stops far from the best fit
+
+## The formula
+
+<Formula>v<sub>t</sub> = v<sub>t−1</sub> + (∇w<sub>t</sub>)²</Formula>
+<Formula>w<sub>t+1</sub> = w<sub>t</sub> − η ÷ (√v<sub>t</sub> + ε) × ∇w<sub>t</sub></Formula>
+
+- **v** adds up the **squares** of all past gradients. Squaring makes each one count positively, whether it pointed up or down
+- **η ÷ (√v + ε)** is this weight's own learning rate. Each weight keeps its own v
+- **ε** is a tiny number that stops a division by 0
+
+## The big drawback
+
+v only ever **grows**, so every learning rate only ever **shrinks**. Here is AdaGrad on the same sample with a small η = 0.1, over 500 steps:
+
+<AdaGradRateGraph />
+
+- The rates keep falling while it is still far from the best fit. After 500 steps it is still 1.7 away
+- With a large enough η, as in the race above, it gets there before the rates become too small. Near the best fit the gradients are tiny, so v grows slowly and the rates level off
+- In deep learning, training is long and the loss surface is complicated. The rates shrink to almost 0 long before the network has finished learning, so it stops early
+
+That is why AdaGrad is rarely used to train deep networks. It is still used where features are very sparse: the GloVe word vectors, for example, were trained with it. **RMSProp** and **Adam** keep its idea but fix the shrinking.
+
+## In Keras
+
+```python
+optimizer = keras.optimizers.Adagrad(
+    learning_rate=0.001,
+    initial_accumulator_value=0.1,
+)
+```
+
+Keras starts v at 0.1 instead of 0, so the very first steps are not huge.

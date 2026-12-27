@@ -1,0 +1,35 @@
+---
+title: When one learning rate is not enough
+shortTitle: One rate is not enough
+intro: Gradient descent, momentum and NAG use the same learning rate for every weight. With sparse features, some weights get tiny gradients and crawl.
+---
+
+Every optimizer so far uses **one learning rate for all the weights**. That works when every weight gets gradients of a similar size. Two kinds of data break it:
+
+- **Features on very different scales**, such as CGPA (0 to 10) and salary (0 to 2 lakh). Usually you scale the inputs first, which fixes most of this
+- **Sparse features**: a column that is almost always **0**
+
+## A sparse feature
+
+Say you predict a student's package from their IQ, their CGPA, and whether they studied at **IIT** (1 or 0). Very few students go to IIT, so that column is mostly 0. But it matters a lot: when it is 1, the package is much higher.
+
+## Why its weight learns slowly
+
+Take a simple line, y = w × x + b, where x is that sparse column. The gradient of each weight adds up one piece from every row:
+
+- **w's** piece is error × x. In rows where x = 0, it adds **nothing**
+- **b's** piece is error × 1. **Every** row adds to it
+
+<SparseGradientDiagram />
+
+So w's gradient is small and b's is big, here about 4 times bigger. With one shared learning rate, b races ahead while w crawls.
+
+## What that does to the path
+
+The loss becomes a long, narrow valley: steep along b, gentle along w.
+
+- **Gradient descent** first slides down the steep b side, then creeps along the valley floor towards the right w
+- **Momentum** does the same, and also overshoots
+- Both take an L-shaped route instead of heading straight for the best fit
+
+The next part shows these paths, and the fix: give each weight its own learning rate.
