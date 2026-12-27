@@ -1,0 +1,92 @@
+---
+/** How much today and each earlier day count in an EWMA, for β = 0.9 and β = 0.5. */
+import { averageWeights } from '@/lib/exponential-average';
+
+const DAYS = 15;
+const LEFT = 60;
+const BAR_GAP = 27;
+const BAR_WIDTH = 18;
+const panels = [
+  { beta: 0.9, top: 50, fill: 'var(--colour-blue)', dashed: false },
+  { beta: 0.5, top: 290, fill: 'var(--colour-pink-pale)', dashed: true },
+];
+const PANEL_HEIGHT = 150;
+const MAX_WEIGHT = 0.5;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 480"
+    role="img"
+    aria-label={`Bars for today and the 14 days before. With β = 0.9, today counts 0.1, yesterday 0.09, then each day a little less, so many days still matter. With β = 0.5, today counts 0.5, yesterday 0.25, then 0.125, and after a few days the bars are almost gone.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {panels.map((panel) => {
+      const weights = averageWeights(panel.beta, DAYS);
+      const base = panel.top + PANEL_HEIGHT;
+      return (
+        <>
+          <text x={LEFT} y={panel.top - 12} fill="var(--colour-ink)">
+            β = {panel.beta}: today counts {Number(weights[0]!.toFixed(3))}
+          </text>
+          <path
+            d={`M${LEFT} ${base} H${LEFT + DAYS * BAR_GAP}`}
+            stroke="var(--colour-ink)"
+            stroke-width="2.5"
+          />
+          {weights.map((weight, daysAgo) => {
+            const height = (weight / MAX_WEIGHT) * PANEL_HEIGHT;
+            return (
+              <rect
+                x={LEFT + daysAgo * BAR_GAP + 4}
+                y={base - height}
+                width={BAR_WIDTH}
+                height={height}
+                fill={panel.fill}
+                stroke="var(--colour-ink)"
+                stroke-width="1.5"
+                stroke-dasharray={panel.dashed ? '4 3' : undefined}
+              />
+            );
+          })}
+          <text
+            x={LEFT + 13}
+            y={base + 26}
+            text-anchor="middle"
+            fill="var(--colour-ink-soft)"
+            font-size="20"
+            font-weight="500"
+          >
+            today
+          </text>
+          <text
+            x={LEFT + (DAYS - 1) * BAR_GAP + 13}
+            y={base + 26}
+            text-anchor="end"
+            fill="var(--colour-ink-soft)"
+            font-size="20"
+            font-weight="500"
+          >
+            14 days ago
+          </text>
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+</style>

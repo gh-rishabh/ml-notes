@@ -1,0 +1,65 @@
+---
+title: Exponentially weighted moving average
+shortTitle: Weighted average
+intro: An average that counts recent points more than old ones. It finds the trend in noisy data over time, and the better optimizers are built on it.
+---
+
+An **exponentially weighted moving average (EWMA)** finds the **trend** in data that arrives over time, such as a city's daily temperature or a company's share price.
+
+It is used in time-series forecasting, in signal processing, and in deep learning to build optimizers like Momentum and Adam.
+
+<AverageStepsDemo />
+
+What to notice: each day, the average moves only a little towards the new temperature. With a high β it moves slowly and stays smooth. With a low β it jumps around with the data.
+
+## The formula
+
+<Formula>V<sub>t</sub> = β × V<sub>t−1</sub> + (1 − β) × θ<sub>t</sub></Formula>
+
+- **θ<sub>t</sub>** is today's value, and **V<sub>t−1</sub>** is yesterday's average
+- **β** is a number between 0 and 1. In deep learning it is usually **0.9**
+- Start with V<sub>0</sub> = 0, then work out V<sub>1</sub>, V<sub>2</sub>, V<sub>3</sub>, … one day at a time
+
+## Two rules
+
+1. A **newer** point always counts **more** than an older one
+2. As time passes, every point counts **less and less**
+
+Write out the formula for day 4, and you can see why:
+
+<Formula>V<sub>4</sub> = (1 − β) × [θ<sub>4</sub> + β θ<sub>3</sub> + β² θ<sub>2</sub> + β³ θ<sub>1</sub>]</Formula>
+
+Each step back in time multiplies by β again. β is less than 1, so older points get smaller and smaller weights.
+
+<AverageWeightsGraph />
+
+## What β does
+
+The average behaves roughly like a plain average of the last **1 ÷ (1 − β)** points:
+
+- β = **0.9**: about the last **10** points
+- β = **0.5**: about the last **2** points
+
+<TermList>
+  <Term name="High β, such as 0.98">Smooth and steady, but slow to notice a change. Like a calm person who goes by their whole history.</Term>
+  <Term name="Low β, such as 0.1">Follows almost every wiggle. Like a moody person who reacts only to what happened today.</Term>
+</TermList>
+
+The 1 ÷ (1 − β) rule is only a guide. No point ever drops out completely: it is roughly where a point's weight has fallen to about a third of today's.
+
+## Starting at 0, and bias correction
+
+Starting from V<sub>0</sub> = 0 pulls the first few averages down. At β = 0.9, day 1's average is only a tenth of that day's temperature. Choose "bias corrected" above to fix it:
+
+<Formula>corrected V<sub>t</sub> = V<sub>t</sub> ÷ (1 − β<sup>t</sup>)</Formula>
+
+Early on, 1 − β<sup>t</sup> is small, so dividing by it scales the average back up. Later it is close to 1 and changes almost nothing. Adam uses this.
+
+## In pandas
+
+```python
+df['ewma'] = df['temperature'].ewm(alpha=0.1, adjust=False).mean()
+```
+
+- pandas uses **α = 1 − β**, so α = 0.1 means β = 0.9
+- `adjust=False` uses the formula above exactly. The default, `adjust=True`, works out a weighted average that behaves like the bias-corrected version

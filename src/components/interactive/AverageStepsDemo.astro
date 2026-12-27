@@ -1,0 +1,357 @@
+---
+/**
+ * The EWMA of 100 days of sample temperatures, worked out one day at a time. The reader picks β,
+ * and whether to correct the pull towards 0 at the start.
+ */
+import { makeTemperatureSample } from '@/lib/exponential-average';
+import RangeSlider from './RangeSlider.astro';
+
+const temperatures = makeTemperatureSample();
+const LEFT = 60;
+const RIGHT = 465;
+const TOP = 15;
+const BOTTOM = 250;
+const toX = (day: number) => LEFT + ((day - 1) / (temperatures.length - 1)) * (RIGHT - LEFT);
+const toY = (value: number) => BOTTOM - (value / 40) * (BOTTOM - TOP);
+---
+
+<average-steps-demo data-temperatures={JSON.stringify(temperatures)}>
+  <form autocomplete="off">
+    <div class="slider">
+      <RangeSlider id="average-beta" name="β" min={0.1} max={0.98} step={0.01} value={0.9} />
+    </div>
+    <fieldset>
+      <legend>Start</legend>
+      <label class="choice">
+        <input type="radio" name="average-start" value="zero" checked />
+        <span>V₀ = 0</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="average-start" value="corrected" />
+        <span>V₀ = 0, bias corrected</span>
+      </label>
+    </fieldset>
+    <svg
+      viewBox="0 0 480 350"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="grid" d={`M${LEFT} ${toY(20)} H${RIGHT}`}></path>
+      {temperatures.map((value, index) => (
+        <circle class="day" cx={toX(index + 1)} cy={toY(value)} r="3.5" />
+      ))}
+      <path class="average" data-average></path>
+      <circle class="today" data-today r="7"></circle>
+      <rect class="now" data-now width="16" height="16"></rect>
+      <path class="axis" d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}></path>
+      <text x={LEFT - 10} y={toY(40) + 8} text-anchor="end">
+        40
+      </text>
+      <text x={LEFT - 10} y={toY(20) + 8} text-anchor="end">
+        20
+      </text>
+      <text x={LEFT - 10} y={toY(0) + 8} text-anchor="end">
+        0
+      </text>
+      <text x={LEFT} y={BOTTOM + 30}>
+        day 1
+      </text>
+      <text x={RIGHT} y={BOTTOM + 30} text-anchor="end">
+        day 100
+      </text>
+      <circle class="day" cx="28" cy="312" r="5"></circle>
+      <text x="44" y="320" class="key">
+        temperature
+      </text>
+      <path class="average" d="M230 312 H270"></path>
+      <text x="280" y="320" class="key">
+        average
+      </text>
+    </svg>
+    <p class="explanation"></p>
+    <div class="controls">
+      <button type="button" data-action="next">
+        Next day
+      </button>
+      <button type="button" data-action="play">
+        Pause
+      </button>
+      <button type="button" data-action="restart">
+        Start again
+      </button>
+    </div>
+    <small>
+      Sample data: 100 days of made-up temperatures in °C. The yellow square is today's average, and
+      the dark dot is today's temperature. The first days go slowly so you can read the sums.
+    </small>
+  </form>
+</average-steps-demo>
+
+<script>
+  import { exponentialAverage, effectiveWindow, type AverageStep } from '@/lib/exponential-average';
+
+  const LEFT = 60;
+  const RIGHT = 465;
+  const TOP = 15;
+  const BOTTOM = 250;
+  const SLOW_DAYS = 4;
+
+  class AverageStepsDemo extends HTMLElement {
+    private temperatures = JSON.parse(this.dataset.temperatures!) as number[];
+    private steps: AverageStep[] = [];
+    private day = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+    private toX = (day: number) =>
+      LEFT + ((day - 1) / (this.temperatures.length - 1)) * (RIGHT - LEFT);
+    private toY = (value: number) => BOTTOM - (value / 40) * (BOTTOM - TOP);
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => {
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.day = Math.min(this.temperatures.length, this.day + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.day >= this.temperatures.length) this.day = 1;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private get beta() {
+      return Number(this.querySelector<HTMLInputElement>('#average-beta')!.value);
+    }
+
+    private get isCorrected() {
+      return (
+        this.querySelector<HTMLInputElement>('input[name="average-start"]:checked')!.value ===
+        'corrected'
+      );
+    }
+
+    private restart() {
+      this.querySelector('output[for="average-beta"]')!.textContent = this.beta.toFixed(2);
+      this.steps = exponentialAverage(this.temperatures, this.beta);
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.day = reduceMotion ? this.temperatures.length : 1;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.day >= this.temperatures.length;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.day += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.day <= SLOW_DAYS ? 2800 : 90,
+      );
+    }
+
+    private shown(step: AverageStep) {
+      return this.isCorrected ? step.corrected : step.average;
+    }
+
+    private draw() {
+      const visible = this.steps.slice(0, this.day);
+      this.querySelector('[data-average]')!.setAttribute(
+        'd',
+        visible
+          .map(
+            (step, index) =>
+              `${index === 0 ? 'M' : 'L'}${this.toX(index + 1).toFixed(1)} ${this.toY(this.shown(step)).toFixed(1)}`,
+          )
+          .join(' '),
+      );
+      const step = this.steps[this.day - 1]!;
+      const now = this.querySelector('[data-now]')!;
+      now.setAttribute('x', String(this.toX(this.day) - 8));
+      now.setAttribute('y', String(this.toY(this.shown(step)) - 8));
+      const today = this.querySelector('[data-today]')!;
+      today.setAttribute('cx', String(this.toX(this.day)));
+      today.setAttribute('cy', String(this.toY(step.value)));
+
+      const beta = this.beta;
+      const number = (value: number) => value.toFixed(1);
+      let text = `Day ${this.day}: V = ${beta.toFixed(2)} × ${number(step.previous)} + ${(1 - beta).toFixed(2)} × ${number(step.value)} = ${number(step.average)}.`;
+      if (this.isCorrected)
+        text += ` Divided by 1 − ${beta.toFixed(2)}^${this.day}: ${number(step.corrected)}.`;
+      if (this.day === 1 && !this.isCorrected)
+        text += ` Starting at 0 pulls it far below the real ${number(step.value)}°C.`;
+      if (this.day === this.temperatures.length) {
+        const window = effectiveWindow(beta);
+        text = `Done. At β = ${beta.toFixed(2)} the average behaves like the last ${window < 10 ? window.toFixed(1) : Math.round(window)} days. ${beta >= 0.8 ? 'High β: smooth, but slow to follow changes.' : beta <= 0.3 ? 'Low β: it follows almost every wiggle.' : 'Try a higher β for a smoother line.'}`;
+      }
+      this.explanation.textContent = text.replaceAll(' × ', '\u00a0×\u00a0');
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Sample daily temperatures with their exponentially weighted moving average at β = ${beta.toFixed(2)}${this.isCorrected ? ', bias corrected' : ''}, drawn up to day ${this.day}. ${this.explanation.textContent}`,
+      );
+    }
+  }
+
+  customElements.define('average-steps-demo', AverageStepsDemo);
+</script>
+
+<style>
+  average-steps-demo {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .slider {
+    padding: 10px 20px;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 10px 20px 14px;
+    border: 0;
+    border-top: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 4px;
+    border-top: var(--line);
+  }
+
+  text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .key {
+    fill: var(--colour-ink);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .grid {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .day {
+    fill: var(--colour-line-strong);
+  }
+
+  .today {
+    fill: var(--colour-ink);
+  }
+
+  .average {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+
+  .now {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+
+  .explanation {
+    min-height: 5.6em;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

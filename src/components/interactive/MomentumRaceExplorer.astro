@@ -1,0 +1,459 @@
+---
+/**
+ * Plain gradient descent and momentum start from the same point and are drawn step by step, so the
+ * reader sees momentum gather speed, cut through the zig-zag and sometimes overshoot.
+ */
+import { MAP_HEIGHT, MAP_WIDTH, shadingCells, type SurfaceName } from '@/lib/loss-surfaces';
+import { SURFACE_SHADES } from '@/lib/surface-shades';
+import RangeSlider from './RangeSlider.astro';
+
+const CELL = 12;
+const SURFACES: { name: SurfaceName; label: string; learningRate: number }[] = [
+  { name: 'bowl', label: 'Stretched bowl', learningRate: 0.05 },
+  { name: 'valleys', label: 'Two valleys', learningRate: 0.1 },
+];
+const shading = Object.fromEntries(
+  SURFACES.map(({ name }) => [
+    name,
+    shadingCells(name, CELL, SURFACE_SHADES.length).map((cell) => ({
+      ...cell,
+      fill: SURFACE_SHADES[cell.shade]!,
+    })),
+  ]),
+);
+---
+
+<momentum-race-explorer
+  data-rates={JSON.stringify(
+    Object.fromEntries(SURFACES.map((item) => [item.name, item.learningRate])),
+  )}
+>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Loss surface</legend>
+      {SURFACES.map(({ name, label }, index) => (
+        <label class="choice">
+          <input type="radio" name="race-surface" value={name} checked={index === 0} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="slider">
+      <RangeSlider
+        id="race-learning-rate"
+        name="Learning rate"
+        min={0.01}
+        max={0.1}
+        step={0.01}
+        value={0.05}
+      />
+      <RangeSlider
+        id="race-momentum"
+        name="Momentum β"
+        min={0}
+        max={0.99}
+        step={0.01}
+        value={0.9}
+      />
+    </div>
+    <svg class="map" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-label="">
+      {SURFACES.map(({ name }) => (
+        <g data-shading={name}>
+          {shading[name]!.map((cell) => (
+            <rect x={cell.x} y={cell.y} width={CELL + 0.5} height={CELL + 0.5} fill={cell.fill} />
+          ))}
+        </g>
+      ))}
+      <path class="plain" data-path="plain"></path>
+      <path class="momentum" data-path="momentum"></path>
+      <rect class="start" data-start width="18" height="18"></rect>
+      <rect class="plain-now" data-now="plain" width="18" height="18"></rect>
+      <rect class="momentum-now" data-now="momentum" width="20" height="20"></rect>
+    </svg>
+    <div class="key">
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="plain" d="M2 7 H42"></path>
+        </svg>
+        plain
+      </span>
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="momentum" d="M2 7 H42"></path>
+        </svg>
+        momentum
+      </span>
+      <span>lighter = lower loss</span>
+    </div>
+    <dl class="numbers">
+      <div>
+        <dt>Step</dt>
+        <dd data-step></dd>
+      </div>
+      <div>
+        <dt>Loss: plain</dt>
+        <dd data-loss="plain"></dd>
+      </div>
+      <div>
+        <dt>Loss: momentum</dt>
+        <dd data-loss="momentum"></dd>
+      </div>
+    </dl>
+    <p class="result"></p>
+    <div class="controls">
+      <button type="button" data-action="next">
+        Next step
+      </button>
+      <button type="button" data-action="play">
+        Pause
+      </button>
+      <button type="button" data-action="restart">
+        Start again
+      </button>
+    </div>
+    <small>
+      Both start at the hollow square and take 150 steps with the same learning rate. Made-up
+      surfaces with 2 weights, so they can be drawn.
+    </small>
+  </form>
+</momentum-race-explorer>
+
+<script>
+  import {
+    LOSS_SURFACES,
+    distanceFromCentre,
+    firstStepNearCentre,
+    mapX,
+    mapY,
+    runGradientDescent,
+    type DescentRun,
+    type SurfaceName,
+  } from '@/lib/loss-surfaces';
+
+  const STEPS = 150;
+  const clamp = (value: number) => Math.max(-40, Math.min(520, value));
+  const round = (value: number) => value.toFixed(3);
+
+  function verdict(
+    surface: SurfaceName,
+    plain: DescentRun,
+    momentum: DescentRun,
+    beta: number,
+  ): string {
+    if (momentum.blewUp)
+      return 'Momentum blew up: with this learning rate and β, its steps keep growing.';
+    if (surface === 'bowl') {
+      const fast = firstStepNearCentre(momentum.points);
+      const slow = firstStepNearCentre(plain.points);
+      let text = fast
+        ? `Momentum reaches the bottom (within 0.1) at step ${fast}.`
+        : `Momentum does not settle at the bottom in ${STEPS} steps.`;
+      text += slow
+        ? ` Plain gradient descent takes ${slow} steps.`
+        : ` Plain gradient descent never gets there: it is still ${distanceFromCentre(plain.points.at(-1)!).toFixed(2)} away.`;
+      if (beta >= 0.97)
+        text +=
+          ' With β this close to 1, old steps barely fade, so it overshoots and swings back and forth.';
+      return text;
+    }
+    const escaped = momentum.points.at(-1)![0] < 0;
+    return escaped
+      ? `Momentum carries it over the hump into the deeper left valley (loss ${round(momentum.losses.at(-1)!)}). Plain gradient descent stops in the shallow right one (loss ${round(plain.losses.at(-1)!)}).`
+      : 'This time momentum also stops in the shallow right valley: not enough speed to climb the hump. Try β = 0.9 with learning rate 0.1.';
+  }
+
+  class MomentumRaceExplorer extends HTMLElement {
+    private surface: SurfaceName = 'bowl';
+    private plain!: DescentRun;
+    private momentum!: DescentRun;
+    private step = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private rates = JSON.parse(this.dataset.rates!) as Record<SurfaceName, number>;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private result = this.querySelector('.result')!;
+    private rateSlider = this.querySelector<HTMLInputElement>('#race-learning-rate')!;
+    private betaSlider = this.querySelector<HTMLInputElement>('#race-momentum')!;
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => {
+        const chosen = this.querySelector<HTMLInputElement>('input[name="race-surface"]:checked')!
+          .value as SurfaceName;
+        if (chosen !== this.surface) {
+          this.surface = chosen;
+          this.rateSlider.value = String(this.rates[chosen]);
+        }
+        this.result.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.step = Math.min(this.length - 1, this.step + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.step >= this.length - 1) this.step = 0;
+        this.isPlaying = !this.isPlaying;
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    /** The longer of the two runs: a run that blew up stops early. */
+    private get length() {
+      return Math.max(this.plain.points.length, this.momentum.points.length);
+    }
+
+    private restart() {
+      const learningRate = Number(this.rateSlider.value);
+      const beta = Number(this.betaSlider.value);
+      this.querySelector('output[for="race-learning-rate"]')!.textContent = learningRate.toFixed(2);
+      this.querySelector('output[for="race-momentum"]')!.textContent = beta.toFixed(2);
+      const surface = LOSS_SURFACES[this.surface];
+      this.plain = runGradientDescent(surface, surface.start, learningRate, STEPS);
+      this.momentum = runGradientDescent(surface, surface.start, learningRate, STEPS, beta);
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.step = reduceMotion ? this.length - 1 : 0;
+      this.isPlaying = !reduceMotion;
+      this.querySelectorAll<SVGGElement>('[data-shading]').forEach((group) => {
+        group.style.display = group.dataset.shading === this.surface ? '' : 'none';
+      });
+      this.result.textContent = verdict(this.surface, this.plain, this.momentum, beta);
+      this.querySelector('.map')!.setAttribute(
+        'aria-label',
+        `Loss surface seen from above: ${this.surface}. Plain gradient descent and momentum β = ${beta} at learning rate ${learningRate}. ${this.result.textContent}`,
+      );
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.step >= this.length - 1;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(() => {
+        this.step += 1;
+        this.draw();
+        this.schedule();
+      }, 55);
+    }
+
+    private draw() {
+      (['plain', 'momentum'] as const).forEach((name) => {
+        const run = this[name];
+        const shown = run.points.slice(0, this.step + 1);
+        this.querySelector(`[data-path="${name}"]`)!.setAttribute(
+          'd',
+          shown
+            .map(
+              ([x, y], index) =>
+                `${index === 0 ? 'M' : 'L'}${clamp(mapX(x)).toFixed(1)} ${clamp(mapY(y)).toFixed(1)}`,
+            )
+            .join(' '),
+        );
+        const [x, y] = shown.at(-1)!;
+        const marker = this.querySelector(`[data-now="${name}"]`)!;
+        const half = Number(marker.getAttribute('width')) / 2;
+        marker.setAttribute('x', String(clamp(mapX(x)) - half));
+        marker.setAttribute('y', String(clamp(mapY(y)) - half));
+        const isDone = this.step >= run.points.length - 1;
+        this.querySelector(`[data-loss="${name}"]`)!.textContent =
+          isDone && run.blewUp
+            ? 'blew up'
+            : round(run.losses[Math.min(this.step, run.losses.length - 1)]!);
+      });
+      const [startX, startY] = this.plain.points[0]!;
+      const start = this.querySelector('[data-start]')!;
+      start.setAttribute('x', String(mapX(startX) - 9));
+      start.setAttribute('y', String(mapY(startY) - 9));
+      this.querySelector('[data-step]')!.textContent = String(this.step);
+    }
+  }
+
+  customElements.define('momentum-race-explorer', MomentumRaceExplorer);
+</script>
+
+<style>
+  momentum-race-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  .slider {
+    padding: 4px 20px 10px;
+    border-top: var(--line);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  .map {
+    border-block: var(--line);
+  }
+
+  .plain {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+    stroke-dasharray: 9 6;
+    stroke-linejoin: round;
+  }
+
+  .momentum {
+    fill: none;
+    stroke: var(--colour-pink-deep);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+
+  .start {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .plain-now {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .momentum-now {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3.5;
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 8px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .key span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .key svg {
+    width: 40px;
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    border-top: var(--line);
+  }
+
+  .numbers div {
+    padding: 10px 12px;
+  }
+
+  .numbers div + div {
+    border-left: var(--line);
+  }
+
+  dt {
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .result {
+    min-height: 4.2em;
+    padding: 14px 20px;
+    background: var(--colour-mint);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

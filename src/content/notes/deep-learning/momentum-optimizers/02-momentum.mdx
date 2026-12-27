@@ -1,0 +1,73 @@
+---
+title: SGD with momentum
+shortTitle: Momentum
+intro: Momentum remembers the direction of past steps. When they agree, it speeds up, like a ball rolling downhill.
+---
+
+Plain gradient descent moves using only the current slope. **Momentum** also remembers its past steps. If they keep pointing the same way, it builds up speed.
+
+## The idea
+
+- **Asking directions:** you are driving to a place you do not know. If four people in a row point the same way, you drive faster. If they disagree, you slow down
+- **A ball rolling downhill:** it picks up speed as it goes, and can roll through small dips
+
+## Reading the pictures
+
+The loss is a function of the weights. With 2 weights, it is a surface:
+
+<CostBowlDiagram />
+
+A **contour plot** is that surface seen from above. Colour or rings show the height. Where the rings are far apart, the surface is flat. The maps below are drawn this way, with lighter meaning lower loss.
+
+## Watch it race
+
+<MomentumRaceExplorer />
+
+What to notice:
+
+- **Stretched bowl:** plain gradient descent creeps along the flat direction. Momentum gathers speed and reaches the bottom at step 44, while plain gradient descent is still 1.23 away after 150 steps
+- **Two valleys:** at learning rate 0.1 and β = 0.9, momentum rolls over the hump into the deeper valley (loss 0.04). At β = 0.8 it stays stuck in the shallow one (loss 2.83), like plain gradient descent
+- **β = 0.99 on the bowl:** old steps barely fade, so it overshoots and swings back and forth
+
+## The formula
+
+<Formula>v<sub>t</sub> = β × v<sub>t−1</sub> + η × ∇w<sub>t</sub></Formula>
+<Formula>w<sub>t+1</sub> = w<sub>t</sub> − v<sub>t</sub></Formula>
+
+- **v** is the **velocity**: a running sum of past steps, where older ones fade by β each time
+- **η × ∇w<sub>t</sub>** is today's plain gradient descent step
+- When the slope keeps pointing the same way, the steps grow to about **η ÷ (1 − β)**: 10 times bigger at β = 0.9. That is where the speed comes from
+- When the slope flips back and forth, as across a narrow valley, the steps cancel out and the zig-zag shrinks
+
+<Callout>
+  This is the same idea as the exponentially weighted average, but without the (1 − β) on today's term. Some courses write
+  v = βv + (1 − β)∇w and w = w − η v instead. That gives the same path with a learning rate 10 times bigger.
+</Callout>
+
+## What β does
+
+- **β = 0:** no memory, so it is plain gradient descent
+- **β = 1:** nothing ever fades, so it never settles
+- **β = 0.9:** the usual value. Old steps fade, but slowly
+
+## Good and bad
+
+**Good**
+
+- Faster than plain gradient descent in most cases
+- Less zig-zag in narrow valleys
+- Moves on through flat areas
+- Can escape small local minima, if it has enough speed
+
+**Bad**
+
+- It overshoots the minimum and swings back and forth before it settles
+- That wastes steps. NAG (Nesterov accelerated gradient) fixes this by looking ahead
+
+## In Keras
+
+```python
+optimizer = keras.optimizers.SGD(learning_rate=0.01, momentum=0.9)
+```
+
+Keras uses the first form of the formula above.

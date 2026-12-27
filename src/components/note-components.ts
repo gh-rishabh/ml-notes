@@ -81,6 +81,7 @@ import BatchNormPlacementDiagram from './diagrams/BatchNormPlacementDiagram.astr
 import CovariateShiftDiagram from './diagrams/CovariateShiftDiagram.astro';
 import RunningMeanGraph from './diagrams/RunningMeanGraph.astro';
 import OptimizerFamilyDiagram from './diagrams/OptimizerFamilyDiagram.astro';
+import AverageWeightsGraph from './diagrams/AverageWeightsGraph.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -145,6 +146,8 @@ import ZeroConstantExplorer from './interactive/ZeroConstantExplorer.astro';
 import BatchNormStepsDemo from './interactive/BatchNormStepsDemo.astro';
 import BatchNormComparisonExplorer from './interactive/BatchNormComparisonExplorer.astro';
 import LossSurfaceExplorer from './interactive/LossSurfaceExplorer.astro';
+import AverageStepsDemo from './interactive/AverageStepsDemo.astro';
+import MomentumRaceExplorer from './interactive/MomentumRaceExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -155,6 +158,9 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  MomentumRaceExplorer,
+  AverageStepsDemo,
+  AverageWeightsGraph,
   LossSurfaceExplorer,
   OptimizerFamilyDiagram,
   BatchNormComparisonExplorer,
