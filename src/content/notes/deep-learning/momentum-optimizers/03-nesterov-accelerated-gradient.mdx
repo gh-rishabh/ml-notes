@@ -1,0 +1,58 @@
+---
+title: Nesterov accelerated gradient (NAG)
+shortTitle: NAG
+intro: Momentum with one change. It jumps with momentum first, measures the slope where it lands, and corrects from there, so it overshoots less.
+---
+
+Momentum's big problem is **overshooting**: by the time it reaches the minimum it has built up speed, so it flies past and swings back and forth. **NAG** (Nesterov accelerated gradient) is momentum with one small change that **damps** these swings.
+
+## The one change
+
+- **Momentum** takes two pushes at the same time, both measured where it is now: the push from past velocity, and the push from the slope
+- **NAG** first takes only the momentum jump, to a **look-ahead point**. It measures the slope **there**, and then makes its correction from that slope
+
+If the look-ahead point is already past the minimum, the slope there points **back**, so NAG brakes before it overshoots.
+
+<NesterovLookAheadDemo />
+
+What to notice: in the first steps both move the same. Near the bottom, NAG's look-ahead square crosses the minimum first, and from then on its slope pulls it back. Momentum swings out to w = 2.41, while NAG only reaches 1.42 and settles by step 42.
+
+## The formula
+
+<Formula>w<sub>look</sub> = w<sub>t</sub> − β × v<sub>t−1</sub></Formula>
+<Formula>v<sub>t</sub> = β × v<sub>t−1</sub> + η × ∇L(w<sub>look</sub>)</Formula>
+<Formula>w<sub>t+1</sub> = w<sub>t</sub> − v<sub>t</sub></Formula>
+
+The only difference from momentum is in the middle line: the slope is measured at **w<sub>look</sub>** instead of at **w<sub>t</sub>**.
+
+## On the loss maps
+
+<MomentumRaceExplorer rival="nesterov" initialBeta={0.99} />
+
+- **Stretched bowl, β = 0.99:** neither settles in 150 steps, as both still swing slowly along the flat direction. But momentum also keeps zig-zagging across the steep direction, while NAG's zig-zag is gone after a few steps
+- **Stretched bowl, β = 0.9:** momentum keeps zig-zagging across the valley and stays near the bottom only from step 65. NAG goes straight down the valley and stays there from step 45
+- **Two valleys, β = 0.9, learning rate 0.1:** momentum rolls over the hump into the deeper valley. NAG brakes, loses the speed it needs, and stays in the shallow one (loss 2.83)
+
+## Good and bad
+
+**Good**
+
+- Smaller swings around the minimum, so it settles sooner when momentum overshoots a lot
+
+**Bad**
+
+- The same braking can leave it stuck in a local minimum that momentum would have rolled out of
+- When momentum barely overshoots, NAG gives about the same result
+
+## In Keras
+
+One class does all three:
+
+```python
+SGD(learning_rate=0.01)                  # plain
+SGD(learning_rate=0.01, momentum=0.9)    # momentum
+SGD(learning_rate=0.01, momentum=0.9,
+    nesterov=True)                       # NAG
+```
+
+Keras does not measure the slope at a second point. It uses a rewritten form of the same update that needs only one slope per step, so NAG costs no extra time.

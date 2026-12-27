@@ -25,7 +25,7 @@ A **contour plot** is that surface seen from above. Colour or rings show the hei
 
 What to notice:
 
-- **Stretched bowl:** plain gradient descent creeps along the flat direction. Momentum gathers speed and reaches the bottom at step 44, while plain gradient descent is still 1.23 away after 150 steps
+- **Stretched bowl:** plain gradient descent creeps along the flat direction. Momentum gathers speed and stays within 0.1 of the bottom from step 65, while plain gradient descent is still 1.23 away after 150 steps
 - **Two valleys:** at learning rate 0.1 and β = 0.9, momentum rolls over the hump into the deeper valley (loss 0.04). At β = 0.8 it stays stuck in the shallow one (loss 2.83), like plain gradient descent
 - **β = 0.99 on the bowl:** old steps barely fade, so it overshoots and swings back and forth
 

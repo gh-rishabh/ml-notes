@@ -1,6 +1,33 @@
 [
   {
     "topicId": "momentum-optimizers",
+    "version": 2,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Nesterov accelerated gradient",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 3: Nesterov accelerated gradient, with a moving demo of momentum and NAG rolling down a U-shaped loss side by side, showing NAG's look-ahead point and the numbers of each step.",
+      "The momentum race again, now between momentum and NAG on the stretched bowl and two valleys, plus the formula, good and bad, and Keras.",
+      "Corrected: NAG is not always better; it helps most when momentum overshoots a lot, and its braking can trap it in a local minimum. Keras uses a rewritten form that needs one slope per step.",
+      "Fixed in part 2: momentum stays within 0.1 of the bottom from step 65. It first passes near it at step 44 but keeps zig-zagging, so the old number was misleading."
+    ]
+  },
+  {
+    "topicId": "website",
+    "version": 17,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Loss maps can use Nesterov momentum",
+    "request": "",
+    "removed": [],
+    "added": [
+      "The shared gradient descent code can now measure the slope at the look-ahead point (Nesterov momentum), and the momentum race can compare momentum with NAG. The race on the momentum page works the same."
+    ]
+  },
+  {
+    "topicId": "momentum-optimizers",
     "version": 1,
     "date": "2026-12-27",
     "author": "Claude",
