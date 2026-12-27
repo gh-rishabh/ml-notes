@@ -1,0 +1,68 @@
+---
+title: Adam
+shortTitle: Adam
+intro: Adam combines momentum's memory of direction with RMSProp's learning rate for each weight, and corrects both for starting at 0. It is the usual first choice.
+---
+
+**Adam** (adaptive moment estimation) puts together the two big ideas from the earlier optimizers:
+
+| Idea | Came from | What it fixes |
+| --- | --- | --- |
+| Remember past direction | Momentum, NAG | slow progress and zig-zags |
+| A learning rate for each weight | AdaGrad, RMSProp | sparse features, long narrow valleys |
+
+## How it works
+
+Tap a box to see what it does.
+
+<AdamFlow />
+
+## Watch it
+
+<AdamRace />
+
+What to notice:
+
+- **Adam vs RMSProp:** both head straight for the best fit, because both give each weight its own learning rate. At η = 0.3, RMSProp then keeps jittering around it. Adam's momentum averages the jitter out, and it settles at step 66
+- **Adam vs momentum:** momentum first shoots up the b side and swings about, settling at step 76. Adam does not take that detour
+- **Bias correction off:** Adam's first step becomes about 3.2 times η instead of exactly η. Watch the "Adam's last step" number in the first steps
+
+## The formula
+
+For each weight, at step t:
+
+<Formula>m<sub>t</sub> = β<sub>1</sub> × m<sub>t−1</sub> + (1 − β<sub>1</sub>) × ∇w<sub>t</sub></Formula>
+<Formula>v<sub>t</sub> = β<sub>2</sub> × v<sub>t−1</sub> + (1 − β<sub>2</sub>) × (∇w<sub>t</sub>)²</Formula>
+<Formula>m̂ = m<sub>t</sub> ÷ (1 − β<sub>1</sub><sup>t</sup>), v̂ = v<sub>t</sub> ÷ (1 − β<sub>2</sub><sup>t</sup>)</Formula>
+<Formula>w<sub>t+1</sub> = w<sub>t</sub> − η × m̂ ÷ (√v̂ + ε)</Formula>
+
+- **m** is the momentum part: an average of recent gradients. **β<sub>1</sub> = 0.9**
+- **v** is the RMSProp part: an average of recent squared gradients. **β<sub>2</sub> = 0.999**
+- **m̂ and v̂** are the bias-corrected versions
+
+## Why bias correction
+
+m and v both start at 0, so for the first steps they are far too small. With β<sub>2</sub> = 0.999, the first v is only 0.001 × (∇w)², and the first step comes out about 3.2 times η. Dividing by 1 − β<sup>t</sup> scales them back up. Early on that number is small, so the correction is big. After many steps it is close to 1, and the correction fades away.
+
+## Which optimizer to use
+
+- **Start with Adam.** It works well on most networks: ANNs, CNNs and RNNs
+- If the results are not good enough, try **RMSProp** or **SGD with momentum**, and tune
+- There is no single best optimizer for every problem
+
+## Good to know
+
+- **η still matters.** The default 0.001 works often, but the learning rate is still Adam's most important setting. Its steps are roughly η in size whatever the gradient, so people often lower η during training with a schedule
+- **Not always the best.** SGD with momentum often does better than Adam on new data when training image classifiers
+- **AdamW.** Adam with L2 regularisation does not work as intended. AdamW applies weight decay separately, and most large models today, such as transformers, use it
+- **No guarantee.** A 2018 paper found simple cases where Adam does not reach the minimum, and suggested a fix called AMSGrad. In practice Adam works very well
+
+## In Keras
+
+```python
+optimizer = keras.optimizers.Adam(
+    learning_rate=0.001,
+    beta_1=0.9,
+    beta_2=0.999,
+)
+```

@@ -1,0 +1,489 @@
+---
+/**
+ * Momentum, RMSProp and Adam fit the sparse sample step by step. Adam combines the other two: it heads
+ * straight for the best fit like RMSProp, and settles like momentum. Its bias correction can be
+ * switched off, to see its first steps grow too big.
+ */
+import { SURFACE_SHADES } from '@/lib/surface-shades';
+import {
+  SPARSE_MAP,
+  makeSparseSample,
+  sparseBestFit,
+  sparseMapX,
+  sparseMapY,
+  sparseShadingCells,
+} from '@/lib/sparse-regression';
+import RangeSlider from './RangeSlider.astro';
+
+const CELL = 12;
+const data = makeSparseSample();
+const cells = sparseShadingCells(data, CELL, SURFACE_SHADES.length);
+const [bestW, bestB] = sparseBestFit(data);
+---
+
+<adam-race>
+  <form autocomplete="off">
+    <div class="slider">
+      <RangeSlider
+        id="adam-rate"
+        name="η for RMSProp and Adam"
+        min={0.05}
+        max={0.5}
+        step={0.05}
+        value={0.3}
+      />
+    </div>
+    <fieldset>
+      <legend>Adam's bias correction</legend>
+      <label class="choice">
+        <input type="radio" name="adam-correction" value="on" checked />
+        <span>On</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="adam-correction" value="off" />
+        <span>Off</span>
+      </label>
+    </fieldset>
+    <svg
+      class="map"
+      viewBox={`0 0 ${SPARSE_MAP.width} ${SPARSE_MAP.height}`}
+      role="img"
+      aria-label=""
+    >
+      {cells.map((cell) => (
+        <rect
+          x={cell.x}
+          y={cell.y}
+          width={CELL + 0.5}
+          height={CELL + 0.5}
+          fill={SURFACE_SHADES[cell.shade]}
+        />
+      ))}
+      <path class="momentum" data-path="momentum"></path>
+      <path class="rmsprop" data-path="rmsprop"></path>
+      <path class="adam" data-path="adam"></path>
+      <rect
+        class="start"
+        x={sparseMapX(-2) - 9}
+        y={sparseMapY(-2) - 9}
+        width="18"
+        height="18"
+      ></rect>
+      <circle class="momentum-now" data-now="momentum" r="8"></circle>
+      <rect class="rmsprop-now" data-now="rmsprop" width="16" height="16"></rect>
+      <rect class="adam-now" data-now="adam" width="20" height="20"></rect>
+      <circle class="best" cx={sparseMapX(bestW)} cy={sparseMapY(bestB)} r="7"></circle>
+    </svg>
+    <div class="key">
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="momentum" d="M2 7 H42"></path>
+        </svg>
+        momentum (η 0.5)
+      </span>
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="rmsprop" d="M2 7 H42"></path>
+        </svg>
+        RMSProp
+      </span>
+      <span>
+        <svg viewBox="0 0 44 14" aria-hidden="true">
+          <path class="adam" d="M2 7 H42"></path>
+        </svg>
+        Adam
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="best" cx="12" cy="12" r="8"></circle>
+        </svg>
+        best fit
+      </span>
+    </div>
+    <p class="axes">
+      Across: w, the sparse feature's weight. Up: b, the bias. Lighter is lower loss.
+    </p>
+    <dl class="numbers">
+      <div>
+        <dt>Step</dt>
+        <dd data-step></dd>
+      </div>
+      <div>
+        <dt>Adam's last step</dt>
+        <dd data-step-size></dd>
+      </div>
+      <div>
+        <dt>η</dt>
+        <dd data-eta></dd>
+      </div>
+    </dl>
+    <p class="result"></p>
+    <div class="controls">
+      <button type="button" data-action="next">
+        Next step
+      </button>
+      <button type="button" data-action="play">
+        Pause
+      </button>
+      <button type="button" data-action="restart">
+        Start again
+      </button>
+    </div>
+    <small>
+      Sample data: 100 rows, x = 1 in 10 of them, y = 3x + 1 plus a little noise. All three start at
+      w = −2, b = −2 and take 200 steps. β = 0.9 for momentum and RMSProp; β₁ = 0.9 and β₂ = 0.999
+      for Adam. "Adam's last step" is how far w moved.
+    </small>
+  </form>
+</adam-race>
+
+<script>
+  import {
+    makeSparseSample,
+    runSparseOptimizer,
+    sparseMapX,
+    sparseMapY,
+    type SparseRun,
+  } from '@/lib/sparse-regression';
+
+  const STEPS = 200;
+  const SLOW_STEPS = 6;
+  const RACERS = ['momentum', 'rmsprop', 'adam'] as const;
+  type Racer = (typeof RACERS)[number];
+  const NAMES: Record<Racer, string> = { momentum: 'Momentum', rmsprop: 'RMSProp', adam: 'Adam' };
+  const data = makeSparseSample();
+  const clamp = (value: number, high: number) => Math.max(-20, Math.min(high + 20, value));
+
+  function verdict(runs: Record<Racer, SparseRun>, rate: number, corrected: boolean): string {
+    const settled = RACERS.map((name) =>
+      runs[name].settledAt
+        ? `${NAMES[name]} settles at step ${runs[name].settledAt}.`
+        : `${NAMES[name]} does not settle: it ends ${runs[name].distance.toFixed(2)} away.`,
+    ).join(' ');
+    const [start, first] = runs.adam.points;
+    const firstStep = Math.abs(first![0] - start![0]);
+    let text = corrected
+      ? `${settled} Adam's first step moves w by exactly η = ${rate}, the same as b, straight towards the best fit.`
+      : `${settled} Without bias correction, Adam's first step moves w by ${firstStep.toFixed(2)}, about ${(firstStep / rate).toFixed(1)} times η: m and v start at 0, and v is far too small at first.`;
+    if (!runs.rmsprop.settledAt && runs.adam.settledAt)
+      text +=
+        " RMSProp keeps jittering around the best fit; Adam's momentum averages the jitter out.";
+    return text;
+  }
+
+  class AdamRace extends HTMLElement {
+    private runs!: Record<Racer, SparseRun>;
+    private step = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private result = this.querySelector('.result')!;
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => {
+        this.result.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.step = Math.min(STEPS, this.step + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.step >= STEPS) this.step = 0;
+        this.isPlaying = !this.isPlaying;
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const rate = Number(this.querySelector<HTMLInputElement>('#adam-rate')!.value);
+      this.querySelector('output[for="adam-rate"]')!.textContent = rate.toFixed(2);
+      const corrected =
+        this.querySelector<HTMLInputElement>('input[name="adam-correction"]:checked')!.value ===
+        'on';
+      this.runs = {
+        momentum: runSparseOptimizer(data, 'momentum', 0.5, STEPS),
+        rmsprop: runSparseOptimizer(data, 'rmsprop', rate, STEPS, 0.9),
+        adam: runSparseOptimizer(data, 'adam', rate, STEPS, 0.9, { biasCorrection: corrected }),
+      };
+      this.querySelector('[data-eta]')!.textContent = rate.toFixed(2);
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.step = reduceMotion ? STEPS : 0;
+      this.isPlaying = !reduceMotion;
+      this.result.textContent = verdict(this.runs, rate, corrected);
+      this.querySelector('.map')!.setAttribute(
+        'aria-label',
+        `Loss map over w and b for the sparse sample, with momentum, RMSProp and Adam at η = ${rate}, Adam's bias correction ${corrected ? 'on' : 'off'}. ${this.result.textContent}`,
+      );
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.step >= STEPS;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      // The first steps go slowly, so the size of Adam's first step can be read.
+      this.timer = window.setTimeout(
+        () => {
+          this.step += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.step < SLOW_STEPS ? 900 : 45,
+      );
+    }
+
+    private draw() {
+      RACERS.forEach((name) => {
+        const shown = this.runs[name].points.slice(0, this.step + 1);
+        this.querySelector(`[data-path="${name}"]`)!.setAttribute(
+          'd',
+          shown
+            .map(
+              ([w, b], index) =>
+                `${index === 0 ? 'M' : 'L'}${clamp(sparseMapX(w), 480).toFixed(1)} ${clamp(sparseMapY(b), 360).toFixed(1)}`,
+            )
+            .join(' '),
+        );
+        const [w, b] = shown.at(-1)!;
+        const marker = this.querySelector(`[data-now="${name}"]`)!;
+        const x = clamp(sparseMapX(w), 480);
+        const y = clamp(sparseMapY(b), 360);
+        if (marker.tagName === 'circle') {
+          marker.setAttribute('cx', String(x));
+          marker.setAttribute('cy', String(y));
+        } else {
+          const half = Number(marker.getAttribute('width')) / 2;
+          marker.setAttribute('x', String(x - half));
+          marker.setAttribute('y', String(y - half));
+        }
+      });
+      this.querySelector('[data-step]')!.textContent = String(this.step);
+      const points = this.runs.adam.points;
+      this.querySelector('[data-step-size]')!.textContent =
+        this.step === 0
+          ? '–'
+          : Math.abs(points[this.step]![0] - points[this.step - 1]![0]).toFixed(3);
+    }
+  }
+
+  customElements.define('adam-race', AdamRace);
+</script>
+
+<style>
+  adam-race {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .slider {
+    padding: 10px 20px;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 10px 20px 14px;
+    border: 0;
+    border-top: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  .map {
+    border-block: var(--line);
+  }
+
+  .momentum {
+    fill: none;
+    stroke: var(--colour-blue);
+    stroke-width: 3.5;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+
+  .rmsprop {
+    fill: none;
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3.5;
+    stroke-dasharray: 10 6;
+    stroke-linejoin: round;
+  }
+
+  .adam {
+    fill: none;
+    stroke: var(--colour-green);
+    stroke-width: 4.5;
+    stroke-linejoin: round;
+  }
+
+  .start {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .momentum-now {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+    stroke-width: 3;
+  }
+
+  .rmsprop-now {
+    fill: var(--colour-pink);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 3;
+  }
+
+  .adam-now {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .best {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 8px 20px 0;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .key span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .key svg {
+    width: 40px;
+  }
+
+  .key span:last-child svg {
+    width: 22px;
+  }
+
+  .axes {
+    padding: 6px 20px 10px;
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    border-top: var(--line);
+  }
+
+  .numbers div {
+    padding: 10px 12px;
+  }
+
+  .numbers div + div {
+    border-left: var(--line);
+  }
+
+  dt {
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .result {
+    min-height: 4.2em;
+    padding: 14px 20px;
+    background: var(--colour-mint);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

@@ -1,6 +1,33 @@
 [
   {
     "topicId": "adaptive-optimizers",
+    "version": 3,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Adam",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 4: Adam, with a flowing diagram of how each gradient feeds its two averages, m and v, through the bias fix into the update.",
+      "A moving race of momentum, RMSProp and Adam on the sparse sample, with Adam's bias correction that can be switched off to see its first steps grow.",
+      "The formula, why bias correction is needed, which optimizer to use, and Keras.",
+      "Corrected: β₂'s default is 0.999, not 0.99. Added that η still matters, that SGD with momentum sometimes does better, AdamW, and that Adam is not guaranteed to reach the minimum."
+    ]
+  },
+  {
+    "topicId": "website",
+    "version": 19,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Sparse-data experiments can use Adam",
+    "request": "",
+    "removed": [],
+    "added": [
+      "The shared code for the sparse-feature experiments can now run Adam, with or without bias correction. The other races work the same."
+    ]
+  },
+  {
+    "topicId": "adaptive-optimizers",
     "version": 2,
     "date": "2026-12-27",
     "author": "Claude",

@@ -1,0 +1,64 @@
+---
+/** How Adam turns each new gradient into a step: two averages, a correction for their start at 0, then the update. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'gradient', color: 'var(--colour-yellow)' },
+  { name: 'direction (m)', color: 'var(--colour-blue)' },
+  { name: 'size (v)', color: 'var(--colour-green)' },
+  { name: 'corrected m and v', color: 'var(--colour-ink)' },
+];
+const boxes = [
+  {
+    name: 'Gradient ∇w',
+    x: 125,
+    y: 14,
+    color: 'var(--colour-yellow)',
+    says: 'Each step starts with the gradient of this weight, as in plain gradient descent.',
+  },
+  {
+    name: 'm (direction)',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-sky)',
+    says: 'An average of recent gradients, with β₁ = 0.9. This is the momentum part: it remembers which way to go.',
+  },
+  {
+    name: 'v (size)',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-mint)',
+    says: "An average of recent squared gradients, with β₂ = 0.999. This is the RMSProp part: it sets this weight's own learning rate.",
+  },
+  {
+    name: 'Bias fix',
+    x: 125,
+    y: 234,
+    color: 'var(--colour-pink-pale)',
+    says: 'm and v start at 0, so at first they are too small. Dividing by 1 − β₁ᵗ and 1 − β₂ᵗ scales them back up.',
+  },
+  {
+    name: 'Update w',
+    x: 125,
+    y: 344,
+    color: 'var(--colour-mint-pale)',
+    says: 'w moves by η × m̂ ÷ (√v̂ + ε): in the direction of m, with a size set by v. Then the next gradient comes in.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [160, 64], to: [100, 124], carries: 'gradient' },
+  { from: [220, 64], to: [280, 124], carries: 'gradient' },
+  { from: [100, 174], to: [160, 234], carries: 'direction (m)' },
+  { from: [280, 174], to: [220, 234], carries: 'size (v)' },
+  { from: [190, 284], to: [190, 344], carries: 'corrected m and v' },
+];
+---
+
+<FlowingDiagram
+  label="Adam, as boxes joined by lines. The gradient flows into two averages: m, which keeps the direction, and v, which keeps the size. Both go through a bias fix, then into the update of the weight."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="Every weight has its own m and v. Everything moves at once here so you can see the whole path; in training it happens once per step."
+/>

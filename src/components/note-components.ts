@@ -154,6 +154,8 @@ import MomentumRaceExplorer from './interactive/MomentumRaceExplorer.astro';
 import NesterovLookAheadDemo from './interactive/NesterovLookAheadDemo.astro';
 import SparseFeatureRace from './interactive/SparseFeatureRace.astro';
 import AdaptiveRateRace from './interactive/AdaptiveRateRace.astro';
+import AdamFlow from './interactive/AdamFlow.astro';
+import AdamRace from './interactive/AdamRace.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -164,6 +166,8 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  AdamRace,
+  AdamFlow,
   AdaptiveRateRace,
   GradientMemoryDiagram,
   SparseFeatureRace,
