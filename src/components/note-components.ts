@@ -89,6 +89,8 @@ import CnnLayersDiagram from './diagrams/CnnLayersDiagram.astro';
 import EdgeToDigitDiagram from './diagrams/EdgeToDigitDiagram.astro';
 import ImageChannelsDiagram from './diagrams/ImageChannelsDiagram.astro';
 import FilterVolumeDiagram from './diagrams/FilterVolumeDiagram.astro';
+import ShrinkingLayersDiagram from './diagrams/ShrinkingLayersDiagram.astro';
+import ZeroPaddingDiagram from './diagrams/ZeroPaddingDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -167,6 +169,8 @@ import OrientationCellsDemo from './interactive/OrientationCellsDemo.astro';
 import PoolingCellsExplorer from './interactive/PoolingCellsExplorer.astro';
 import ConvolutionStepDemo from './interactive/ConvolutionStepDemo.astro';
 import ConvolutionShapeExplorer from './interactive/ConvolutionShapeExplorer.astro';
+import PixelUseExplorer from './interactive/PixelUseExplorer.astro';
+import StrideSlideDemo from './interactive/StrideSlideDemo.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -177,6 +181,10 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  ShrinkingLayersDiagram,
+  ZeroPaddingDiagram,
+  PixelUseExplorer,
+  StrideSlideDemo,
   ImageChannelsDiagram,
   FilterVolumeDiagram,
   ConvolutionStepDemo,

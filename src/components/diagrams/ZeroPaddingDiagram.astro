@@ -1,0 +1,100 @@
+---
+/** A 5 × 5 image with one ring of zeros becomes 7 × 7, and a 3 × 3 filter on it gives a 5 × 5 map. */
+import { outputSize } from '@/lib/padding-and-strides';
+
+const IMAGE = 5;
+const PADDING = 1;
+const PADDED = IMAGE + 2 * PADDING;
+const CELL = 34;
+const MAP = outputSize(IMAGE, 3, PADDING);
+const isPadding = (row: number, column: number) =>
+  row < PADDING || column < PADDING || row >= PADDED - PADDING || column >= PADDED - PADDING;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 322"
+    role="img"
+    aria-label={`A ${IMAGE} by ${IMAGE} image with a ring of zeros around it becomes ${PADDED} by ${PADDED}. A 3 by 3 filter on it gives a ${MAP} by ${MAP} map, the same size as the image.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="129" y="26" text-anchor="middle" fill="var(--colour-ink)">
+      padded {PADDED} × {PADDED}
+    </text>
+    {Array.from({ length: PADDED }, (_, row) =>
+      Array.from({ length: PADDED }, (_, column) =>
+        isPadding(row, column) ? (
+          <>
+            <rect
+              x={10 + column * CELL}
+              y={40 + row * CELL}
+              width={CELL}
+              height={CELL}
+              fill="var(--colour-sky)"
+              stroke="var(--colour-blue)"
+              stroke-dasharray="4 3"
+            />
+            <text
+              x={10 + column * CELL + CELL / 2}
+              y={40 + row * CELL + 25}
+              text-anchor="middle"
+              fill="var(--colour-ink)"
+            >
+              0
+            </text>
+          </>
+        ) : (
+          <rect
+            x={10 + column * CELL}
+            y={40 + row * CELL}
+            width={CELL}
+            height={CELL}
+            fill="var(--colour-line)"
+            stroke="var(--colour-line-strong)"
+          />
+        ),
+      ),
+    )}
+    <rect x={10} y={40} width={CELL * 3} height={CELL * 3} stroke="#d85a30" stroke-width="4"></rect>
+    <path
+      d="M232 145 H290"
+      stroke="var(--colour-ink-soft)"
+      stroke-width="3"
+      marker-end="url(#padding-arrow)"
+    ></path>
+    <text x="391" y="26" text-anchor="middle" fill="var(--colour-ink)">
+      map {MAP} × {MAP}
+    </text>
+    {Array.from({ length: MAP }, (_, row) =>
+      Array.from({ length: MAP }, (_, column) => (
+        <rect
+          x={306 + column * CELL}
+          y={40 + CELL + row * CELL}
+          width={CELL}
+          height={CELL}
+          fill={row === 0 && column === 0 ? 'var(--colour-yellow)' : 'var(--colour-mint)'}
+          stroke="var(--colour-ink)"
+        />
+      )),
+    )}
+    <text x="240" y="312" text-anchor="middle" fill="var(--colour-ink-soft)">
+      image 5 × 5 inside, zeros all round
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

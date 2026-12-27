@@ -1,0 +1,44 @@
+---
+title: Strides
+shortTitle: Strides
+intro: The stride is how many pixels the filter jumps at each move. A bigger stride makes a smaller feature map and less work.
+---
+
+## What a stride is
+
+So far the filter has moved **one pixel** at a time, to the right and then down. That is a **stride** of 1.
+
+With a stride of 2, the filter jumps two pixels to the right each time, and two pixels down at the end of each row. It visits fewer places, so the feature map is smaller. A convolution with a stride bigger than 1 is called a **strided convolution**.
+
+<StrideSlideDemo />
+
+What to notice:
+
+- On the 7 × 7 image with stride 2, the window fits 3 times across, so the map is **3 × 3**. With stride 1 it would be 5 × 5.
+- On the 6 × 6 image with stride 2, after two jumps the next one would go past the edge. The last row and column are **left over**, and the map is 2 × 2.
+- Padding 1 with stride 2 on the 7 × 7 image gives a 4 × 4 map.
+
+## The full formula
+
+<Formula>output side = ⌊(n + 2p − f) / s⌋ + 1</Formula>
+
+The ⌊ ⌋ means **round down**. When the division gives a decimal, the last jump doesn't fit, so those pixels are not used.
+
+- 7 × 7, f = 3, s = 2: ⌊4 / 2⌋ + 1 = **3**
+- 7 × 7, f = 3, p = 1, s = 2: ⌊6 / 2⌋ + 1 = **4**
+- 6 × 6, f = 3, s = 2: ⌊1.5⌋ + 1 = 1 + 1 = **2**
+
+If the stride is no bigger than the filter, every pixel is still used by some window; the windows just overlap less. If the stride is bigger than the filter, some pixels are skipped completely.
+
+## Strides in Keras
+
+Set `strides=(2, 2)` in a `Conv2D` layer. The two numbers are the jump across and the jump down, and they can be different.
+
+With `padding='same'` and stride 2, Keras gives a side of n / s, rounded up. So three layers take a 28 × 28 image to **14, 7 and 4**. "Same" keeps the size only when the stride is 1.
+
+## Why use strides
+
+- **Only big features are needed.** A small stride captures fine detail. A bigger stride looks at the image more roughly, which is enough when the task only needs high-level features.
+- **Less computing.** A smaller map means fewer multiplications in this layer and the next ones, so training is faster.
+
+Strides are still widely used. Modern CNNs such as ResNet and MobileNet use stride-2 convolutions to shrink the image between stages, often instead of pooling.

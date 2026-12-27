@@ -1,0 +1,417 @@
+---
+/**
+ * A 3 × 3 window jumps over an image by the chosen stride, with or without padding, and fills the feature map.
+ * The reader sees the map get smaller as the stride grows, and the rows left over when the last jump does not fit.
+ */
+---
+
+<stride-slide-demo>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Image</legend>
+      {[6, 7].map((side) => (
+        <label class="choice">
+          <input type="radio" name="stride-image" value={side} checked={side === 7} />
+          <span>
+            {side} × {side}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Padding</legend>
+      {[0, 1].map((padding) => (
+        <label class="choice">
+          <input type="radio" name="stride-padding" value={padding} checked={padding === 0} />
+          <span>p = {padding}</span>
+        </label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Stride</legend>
+      {[1, 2, 3].map((stride) => (
+        <label class="choice">
+          <input type="radio" name="stride-stride" value={stride} checked={stride === 2} />
+          <span>s = {stride}</span>
+        </label>
+      ))}
+    </fieldset>
+  </form>
+  <svg viewBox="0 0 480 320" role="img" aria-label="" font-size="23" font-weight="600">
+    <text x="10" y="26" data-image-title></text>
+    <g transform="translate(10 40)" data-image></g>
+    <g transform="translate(10 40)">
+      <rect class="window" data-window x="0" y="0" width="90" height="90"></rect>
+    </g>
+    <text x="310" y="26" data-map-title></text>
+    <g transform="translate(310 40)" data-map></g>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    The orange square is the filter window. Blue dashed cells marked 0 are padding. Pink cells
+    marked × are left over: no window reaches them. In the map, green cells are done, the yellow one
+    was just filled and grey ones are waiting.
+  </small>
+</stride-slide-demo>
+
+<script>
+  import { leftOverEdge, outputSize } from '@/lib/padding-and-strides';
+
+  const FILTER = 3;
+  /** Cells grow to fill the drawing: the image gets up to 280 units, the map up to 160. */
+  const imageCell = (padded: number) => Math.min(44, Math.floor(280 / padded));
+  const mapCell = (side: number) => Math.min(44, Math.floor(160 / side));
+  const NS = 'http://www.w3.org/2000/svg';
+  const SLOW_STEPS = 3;
+
+  function square(x: number, y: number, size: number, className: string) {
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', String(x));
+    rect.setAttribute('y', String(y));
+    rect.setAttribute('width', String(size));
+    rect.setAttribute('height', String(size));
+    rect.setAttribute('class', className);
+    return rect;
+  }
+
+  function mark(x: number, y: number, content: string) {
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', String(x));
+    text.setAttribute('y', String(y));
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('class', 'mark');
+    text.textContent = content;
+    return text;
+  }
+
+  class StrideSlideDemo extends HTMLElement {
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => {
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(this.total, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.total) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private value(name: string) {
+      return Number(this.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value);
+    }
+
+    private get settings() {
+      const image = this.value('stride-image');
+      const padding = this.value('stride-padding');
+      const stride = this.value('stride-stride');
+      return {
+        image,
+        padding,
+        stride,
+        padded: image + 2 * padding,
+        side: outputSize(image, FILTER, padding, stride),
+        leftOver: leftOverEdge(image, FILTER, padding, stride),
+      };
+    }
+
+    /** Number of window positions. The last position, `total`, means finished. */
+    private get total() {
+      return this.settings.side ** 2;
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.total : 0;
+      this.isPlaying = !reduceMotion;
+      this.drawImage();
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.total;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 2600 : 900,
+      );
+    }
+
+    private drawImage() {
+      const { image, padding, padded, leftOver, side } = this.settings;
+      const reached = padded - leftOver;
+      const CELL = imageCell(padded);
+      const window = this.querySelector('[data-window]')!;
+      window.setAttribute('width', String(CELL * FILTER));
+      window.setAttribute('height', String(CELL * FILTER));
+      const cells: SVGElement[] = [];
+      for (let row = 0; row < padded; row++)
+        for (let column = 0; column < padded; column++) {
+          const isPadding =
+            row < padding ||
+            column < padding ||
+            row >= padded - padding ||
+            column >= padded - padding;
+          const isLeftOver = row >= reached || column >= reached;
+          cells.push(
+            square(
+              column * CELL,
+              row * CELL,
+              CELL,
+              isLeftOver ? 'left-over' : isPadding ? 'padding' : 'pixel',
+            ),
+          );
+          if (isLeftOver)
+            cells.push(mark(column * CELL + CELL / 2, row * CELL + CELL / 2 + 8, '×'));
+          else if (isPadding)
+            cells.push(mark(column * CELL + CELL / 2, row * CELL + CELL / 2 + 8, '0'));
+        }
+      this.querySelector('[data-image]')!.replaceChildren(...cells);
+      this.querySelector('[data-image-title]')!.textContent = padding
+        ? `padded ${padded} × ${padded}`
+        : `image ${image} × ${image}`;
+      this.querySelector('[data-map-title]')!.textContent = `map ${side} × ${side}`;
+      this.querySelector('svg')!.setAttribute(
+        'viewBox',
+        `0 0 480 ${Math.max(40 + padded * CELL, 40 + side * mapCell(side)) + 6}`,
+      );
+    }
+
+    private draw() {
+      const { image, padding, stride, padded, side, leftOver } = this.settings;
+      const isFinished = this.position >= this.total;
+      const CELL = imageCell(padded);
+      const MAP_CELL = mapCell(side);
+      const cells: SVGElement[] = [];
+      for (let row = 0; row < side; row++)
+        for (let column = 0; column < side; column++) {
+          const index = row * side + column;
+          const className =
+            isFinished || index < this.position
+              ? 'done'
+              : index === this.position
+                ? 'just-filled'
+                : 'waiting';
+          cells.push(square(column * MAP_CELL, row * MAP_CELL, MAP_CELL, className));
+        }
+      this.querySelector('[data-map]')!.replaceChildren(...cells);
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `${padding ? 'Padded image' : 'Image'} ${padded} by ${padded}, a 3 by 3 filter with stride ${stride}, and a ${side} by ${side} feature map.${
+          leftOver ? ` The last ${leftOver} row and column are left over.` : ''
+        }`,
+      );
+
+      const window = this.querySelector('[data-window]')!;
+      const top = image + 2 * padding - FILTER;
+      const sum = `⌊(${image} + ${2 * padding} − 3) / ${stride}⌋ + 1 = ⌊${Number.isInteger(top / stride) ? top / stride : Number((top / stride).toFixed(2))}⌋ + 1 = ${side}`;
+      if (isFinished) {
+        window.setAttribute('visibility', 'hidden');
+        const leftOverWords = leftOver
+          ? ` The last ${leftOver === 1 ? 'row and column are' : `${leftOver} rows and columns are`} left over: one more jump of ${stride} would go past the edge, so the formula rounds down.`
+          : '';
+        this.explanation.textContent = `Done: ${side} × ${side} windows. Output = ${sum}.${leftOverWords}${
+          stride === 1 && !leftOver && side === image
+            ? ' The map is the same size as the image.'
+            : ''
+        }`;
+        return;
+      }
+      const row = Math.floor(this.position / side);
+      const column = this.position % side;
+      window.setAttribute('visibility', 'visible');
+      window.setAttribute('x', String(column * stride * CELL));
+      window.setAttribute('y', String(row * stride * CELL));
+      const next =
+        column < side - 1
+          ? `Next it jumps ${stride} ${stride === 1 ? 'pixel' : 'pixels'} to the right.`
+          : row < side - 1
+            ? `The next jump to the right would not fit, so it goes back to the left and ${stride} ${stride === 1 ? 'pixel' : 'pixels'} down.`
+            : 'This is the last window that fits.';
+      this.explanation.textContent = `Window ${this.position + 1} of ${this.total}: its top-left corner is at row ${row * stride + 1}, column ${column * stride + 1}. It fills map cell row ${row + 1}, column ${column + 1}. ${next}`;
+    }
+  }
+
+  customElements.define('stride-slide-demo', StrideSlideDemo);
+</script>
+
+<style>
+  stride-slide-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    padding: 8px 20px 12px;
+    border-bottom: var(--line);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    padding: 4px 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 12px 10px 6px;
+  }
+
+  text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .window {
+    fill: none;
+    stroke: #d85a30;
+    stroke-width: 5;
+  }
+
+  :global(stride-slide-demo .mark) {
+    fill: var(--colour-ink);
+    font-size: 23px;
+  }
+
+  :global(stride-slide-demo .pixel) {
+    fill: var(--colour-line);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(stride-slide-demo .padding) {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+    stroke-dasharray: 4 3;
+  }
+
+  :global(stride-slide-demo .left-over) {
+    fill: var(--colour-pink);
+    stroke: var(--colour-ink);
+  }
+
+  :global(stride-slide-demo .done) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(stride-slide-demo .just-filled) {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+  }
+
+  :global(stride-slide-demo .waiting) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+  }
+
+  .explanation {
+    min-height: 7em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

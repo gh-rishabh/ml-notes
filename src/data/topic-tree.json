@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "convolution-operation",
+  "featuredTopicId": "padding-and-strides",
   "subjects": [
     {
       "id": "machine-learning",
@@ -149,6 +149,10 @@
         {
           "id": "convolution-operation",
           "name": "Convolution operation"
+        },
+        {
+          "id": "padding-and-strides",
+          "name": "Padding and strides"
         },
         {
           "id": "cnn",

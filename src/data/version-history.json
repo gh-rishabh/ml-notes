@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "padding-and-strides",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Padding and strides",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why padding is needed, with a drawing of maps shrinking from 28 to 22 without padding, and an explorer counting how many filter windows cover each pixel.",
+      "Part 2: padding, with a drawing of a 5 × 5 image padded with zeros to 7 × 7, the formula n + 2p − f + 1, p = (f − 1) / 2, and Keras's 'valid' and 'same'.",
+      "Part 3: strides, with a moving demo of a window jumping over a 6 × 6 or 7 × 7 image and the rows left over, the full formula with rounding down, Keras strides, and why strides are used.",
+      "Corrected: the centre pixel of a 5 × 5 image is covered by 9 windows, not 3 or 4; 'same' padding keeps the size only with stride 1 (28, 14, 7, 4 with stride 2); strided convolutions are still widely used, for example in ResNet and MobileNet."
+    ]
+  },
+  {
     "topicId": "convolution-operation",
     "version": 1,
     "date": "2026-12-27",

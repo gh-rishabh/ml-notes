@@ -1,0 +1,174 @@
+---
+/** How many 3 × 3 filter windows cover each pixel of a 5 × 5 image, with and without padding. */
+const CELL = 64;
+---
+
+<pixel-use-explorer>
+  <fieldset>
+    <legend>Padding</legend>
+    {[0, 1, 2].map((padding) => (
+      <label class="choice">
+        <input type="radio" name="pixel-use-padding" value={padding} checked={padding === 0} />
+        <span>p = {padding}</span>
+      </label>
+    ))}
+  </fieldset>
+  <svg viewBox="0 0 480 340" role="img" aria-label="" font-size="23" font-weight="600">
+    <g transform={`translate(${(480 - CELL * 5) / 2} 10)`} data-grid></g>
+  </svg>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    Each number is how many filter windows cover that pixel of the 5 × 5 image. Darker green means
+    more windows, so the pixel counts for more in the feature map.
+  </small>
+</pixel-use-explorer>
+
+<script>
+  import { outputSize, windowsPerPixel } from '@/lib/padding-and-strides';
+
+  const CELL = 64;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  class PixelUseExplorer extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const padding = Number(
+        this.querySelector<HTMLInputElement>('input[name="pixel-use-padding"]:checked')!.value,
+      );
+      const counts = windowsPerPixel(5, 3, padding);
+      const most = 9;
+      const group = this.querySelector('[data-grid]')!;
+      group.replaceChildren(
+        ...counts.flatMap((row, r) =>
+          row.flatMap((count, c) => {
+            const rect = document.createElementNS(NS, 'rect');
+            rect.setAttribute('x', String(c * CELL));
+            rect.setAttribute('y', String(r * CELL));
+            rect.setAttribute('width', String(CELL));
+            rect.setAttribute('height', String(CELL));
+            rect.setAttribute('class', `level-${Math.round((count / most) * 4)}`);
+            const text = document.createElementNS(NS, 'text');
+            text.setAttribute('x', String(c * CELL + CELL / 2));
+            text.setAttribute('y', String(r * CELL + 40));
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('class', count / most > 0.85 ? 'count light' : 'count');
+            text.textContent = String(count);
+            return [rect, text];
+          }),
+        ),
+      );
+      const corner = counts[0]![0]!;
+      const edge = counts[0]![2]!;
+      const centre = counts[2]![2]!;
+      const map = outputSize(5, 3, padding);
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Windows per pixel, row by row: ${counts.map((row) => row.join(' ')).join(', ')}.`,
+      );
+      const verdict =
+        corner === centre
+          ? 'Every pixel is now covered by 9 windows, but the map has grown bigger than the image, and its outer cells are made mostly from padding zeros.'
+          : padding === 0
+            ? 'Border pixels count for much less in the feature map, so information near the edges is nearly lost.'
+            : 'Border pixels now count for more, though still less than the middle, and the map is the same size as the image.';
+      this.querySelector('.result')!.textContent =
+        `Corner: ${corner} ${corner === 1 ? 'window' : 'windows'}. Middle of an edge: ${edge}. Centre: ${centre}. The map is ${map} × ${map}. ${verdict}`;
+    }
+  }
+
+  customElements.define('pixel-use-explorer', PixelUseExplorer);
+</script>
+
+<style>
+  pixel-use-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+    padding: 12px 10px 0;
+  }
+
+  :global(pixel-use-explorer .count) {
+    fill: var(--colour-ink);
+    font-size: 26px;
+  }
+
+  :global(pixel-use-explorer .count.light) {
+    fill: var(--colour-surface);
+  }
+
+  :global(pixel-use-explorer .level-0),
+  :global(pixel-use-explorer .level-1) {
+    fill: var(--colour-mint-pale);
+    stroke: var(--colour-ink);
+  }
+
+  :global(pixel-use-explorer .level-2) {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+  }
+
+  :global(pixel-use-explorer .level-3) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(pixel-use-explorer .level-4) {
+    fill: var(--colour-yes-text);
+    stroke: var(--colour-ink);
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

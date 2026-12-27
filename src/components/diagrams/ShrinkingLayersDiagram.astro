@@ -1,0 +1,108 @@
+---
+/** Three convolution layers with a 3 × 3 filter: without padding the map shrinks, with 'same' padding it keeps its size. */
+import { outputSize, sidesThroughLayers } from '@/lib/padding-and-strides';
+
+const ROWS = [
+  {
+    name: "No padding, 'valid'",
+    sides: sidesThroughLayers(28, 3, (side) => outputSize(side, 3)),
+    dashed: false,
+  },
+  {
+    name: "Padding 1, 'same'",
+    sides: sidesThroughLayers(28, 3, (side) => outputSize(side, 3, 1)),
+    dashed: true,
+  },
+];
+const SCALE = 3.2;
+const SLOT = 116;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 350"
+    role="img"
+    aria-label={`Three convolution layers with a 3 by 3 filter. Without padding the map shrinks: ${ROWS[0]!.sides.join(', ')}. With padding 1, same padding, it stays ${ROWS[1]!.sides.join(', ')}.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {ROWS.map((row, rowIndex) => {
+      const top = 34 + rowIndex * 180;
+      return (
+        <>
+          <text x="10" y={top - 8} fill="var(--colour-ink)">
+            {row.name}
+          </text>
+          {row.sides.map((side, index) => {
+            const size = side * SCALE;
+            const x = 10 + index * SLOT + (90 - size) / 2;
+            return (
+              <>
+                <rect
+                  x={x}
+                  y={top + (90 - size) / 2}
+                  width={size}
+                  height={size}
+                  fill={
+                    index === 0
+                      ? 'var(--colour-line)'
+                      : row.dashed
+                        ? 'var(--colour-mint)'
+                        : 'var(--colour-pink-pale)'
+                  }
+                  stroke="var(--colour-ink)"
+                  stroke-width="2"
+                  stroke-dasharray={row.dashed && index > 0 ? '6 4' : undefined}
+                />
+                <text
+                  x={10 + index * SLOT + 45}
+                  y={top + 122}
+                  text-anchor="middle"
+                  fill="var(--colour-ink-soft)"
+                >
+                  {side}
+                </text>
+                {index < row.sides.length - 1 && (
+                  <path
+                    d={`M${10 + index * SLOT + 94} ${top + 45} H${10 + (index + 1) * SLOT - 6}`}
+                    stroke="var(--colour-ink-soft)"
+                    stroke-width="2"
+                    marker-end="url(#shrinking-arrow)"
+                  />
+                )}
+              </>
+            );
+          })}
+        </>
+      );
+    })}
+    <defs>
+      <marker
+        id="shrinking-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--colour-ink-soft)"></path>
+      </marker>
+    </defs>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

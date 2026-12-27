@@ -1,0 +1,36 @@
+---
+title: Padding
+shortTitle: Padding
+intro: Padding adds a border of zeros around the image before the convolution, so the feature map can stay the same size as the image.
+---
+
+## What padding is
+
+**Padding** adds extra rows and columns around the image. The new cells are usually **0**, so this is called **zero padding**.
+
+With p = 1, one ring is added on every side, so a 5 × 5 image becomes 7 × 7. A 3 × 3 filter on the 7 × 7 image gives a **5 × 5** map: the same size as the image we started with.
+
+<ZeroPaddingDiagram />
+
+The orange square is the first filter window, and the yellow cell is the map value it makes. Because of the zeros, the window can now sit with its centre on the corner pixel.
+
+## The formula with padding
+
+The padding adds 2p to the side, p on each side:
+
+<Formula>output side = n + 2p − f + 1</Formula>
+
+For the example: 5 + 2 − 3 + 1 = **5**.
+
+To keep the size the same with a step of 1, choose **p = (f − 1) / 2**: p = 1 for a 3 × 3 filter, and p = 2 for a 5 × 5 filter.
+
+## Valid and same
+
+Keras gives two choices for a `Conv2D` layer:
+
+<TermList>
+  <Term name="padding='valid'">No padding. The default. Three layers with 3 × 3 filters take a 28 × 28 image to 26, 24 and 22.</Term>
+  <Term name="padding='same'">Keras adds the padding needed to keep the size. The same three layers keep it at 28, 28 and 28.</Term>
+</TermList>
+
+Zero padding is the most common kind. Other kinds copy or mirror the pixels at the edge instead of adding zeros, but Keras's `Conv2D` only uses zeros.

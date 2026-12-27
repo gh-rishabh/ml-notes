@@ -1,0 +1,23 @@
+---
+title: Why padding is needed
+shortTitle: Why padding
+intro: Plain convolution has two problems. The image shrinks after every layer, and pixels at the border count for much less than pixels in the middle.
+---
+
+## Problem 1: the image keeps shrinking
+
+Without padding, an n × n image and an f × f filter give a map of side **n − f + 1**. Each layer makes it smaller. With a 3 × 3 filter, a 28 × 28 image becomes 26, then 24, then 22.
+
+<ShrinkingLayersDiagram />
+
+In a deep network with many layers, the image would soon be tiny, and information is lost along the way.
+
+## Problem 2: border pixels count for less
+
+A pixel in the middle of the image is covered by many filter windows. A pixel in the corner is covered by only one. So the middle has much more say in the feature map than the edges.
+
+<PixelUseExplorer />
+
+What to notice: with no padding, the corner pixel is used by **1** window and the centre pixel by **9**. If something important is near the edge of the image, the network hardly sees it. With p = 1, the corner rises to 4 windows: better, though still less than the centre.
+
+Padding, in the next part, fixes both problems.
