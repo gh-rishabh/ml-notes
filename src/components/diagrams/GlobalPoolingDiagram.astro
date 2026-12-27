@@ -1,0 +1,115 @@
+---
+/** Global max pooling: each whole feature map becomes one number, so three maps give three numbers. */
+import { SAMPLE_FEATURE_MAP, globalPool } from '@/lib/pooling';
+
+const MAPS = [
+  SAMPLE_FEATURE_MAP,
+  [
+    [0, 2, 1, 0],
+    [5, 1, 0, 3],
+    [2, 0, 4, 1],
+    [0, 1, 2, 0],
+  ],
+  [
+    [3, 0, 0, 1],
+    [1, 2, 9, 0],
+    [0, 1, 2, 4],
+    [2, 0, 1, 1],
+  ],
+];
+const RESULTS = globalPool(MAPS, 'max');
+const CELL = 24;
+const FILLS = ['var(--colour-mint)', 'var(--colour-sky)', 'var(--colour-pink-pale)'];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label={`Global max pooling. Three 4 by 4 feature maps, a stack of depth 3, each become one number: ${RESULTS.join(', ')}. The output is 3 numbers, one per map.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="26" fill="var(--colour-ink)">
+      3 maps, 4 × 4 each
+    </text>
+    <text x="350" y="26" fill="var(--colour-ink)">
+      3 numbers
+    </text>
+    {MAPS.map((map, index) => {
+      const top = 44 + index * 98;
+      const strongest = RESULTS[index]!;
+      let marked = false;
+      return (
+        <>
+          {map.map((row, r) =>
+            row.map((value, c) => {
+              const isMax = !marked && value === strongest;
+              if (isMax) marked = true;
+              return (
+                <rect
+                  x={10 + c * CELL}
+                  y={top + r * CELL - 8}
+                  width={CELL}
+                  height={CELL - 2}
+                  fill={isMax ? 'var(--colour-green)' : FILLS[index]}
+                  stroke="var(--colour-ink)"
+                  stroke-width={isMax ? 3 : 1}
+                />
+              );
+            }),
+          )}
+          <path
+            d={`M122 ${top + 36} H340`}
+            stroke="var(--colour-ink-soft)"
+            stroke-width="2"
+            marker-end="url(#global-arrow)"
+          />
+          <text x="232" y={top + 26} text-anchor="middle" fill="var(--colour-ink-soft)">
+            max of all 16
+          </text>
+          <rect
+            x="350"
+            y={top + 12}
+            width="60"
+            height="48"
+            fill="var(--colour-yellow)"
+            stroke="var(--colour-ink)"
+            stroke-width="2"
+          />
+          <text x="380" y={top + 45} text-anchor="middle" fill="var(--colour-ink)">
+            {strongest}
+          </text>
+        </>
+      );
+    })}
+    <defs>
+      <marker
+        id="global-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--colour-ink-soft)"></path>
+      </marker>
+    </defs>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

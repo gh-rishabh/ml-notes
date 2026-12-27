@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "padding-and-strides",
+  "featuredTopicId": "pooling",
   "subjects": [
     {
       "id": "machine-learning",
@@ -153,6 +153,10 @@
         {
           "id": "padding-and-strides",
           "name": "Padding and strides"
+        },
+        {
+          "id": "pooling",
+          "name": "Pooling"
         },
         {
           "id": "cnn",

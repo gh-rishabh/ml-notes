@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "pooling",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Pooling",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why pooling is needed, with a memory explorer for 226 × 226 × 100 feature maps by batch size, and a drawing of the same feature landing in different places in the map.",
+      "Part 2: how pooling works, with a moving demo of max, average and min pooling on a 4 × 4 map, the size formula, pooling many maps, and a Keras model from 28 × 28 down to 5 × 5.",
+      "Part 3: types and trade-offs, with a shift explorer showing that pooling ignores only small moves, a drawing of global max pooling, and the advantages and disadvantages.",
+      "Corrected: one layer's maps need about 20 MB per image and 650 MB for a batch of 32; pooling ignores only moves inside one window; convolution's behaviour is called translation equivariance; max pooling keeps the strongest values rather than making features stronger; min pooling is rarely used; gradients still pass through pooling; odd sizes round down."
+    ]
+  },
+  {
     "topicId": "padding-and-strides",
     "version": 2,
     "date": "2026-12-27",

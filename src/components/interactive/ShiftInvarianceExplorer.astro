@@ -1,0 +1,193 @@
+---
+/** Move a small feature to the right and see when the max-pooled output stays the same and when it changes. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<shift-invariance-explorer>
+  <form autocomplete="off">
+    <RangeSlider
+      id="shift-amount"
+      name="Move the feature right, in pixels"
+      min={0}
+      max={4}
+      step={1}
+      value={0}
+    />
+  </form>
+  <svg viewBox="0 0 480 270" role="img" aria-label="" font-size="23" font-weight="600">
+    <text x="10" y="26">
+      feature map 6 × 6
+    </text>
+    <g transform="translate(10 40)" data-map></g>
+    <text x="300" y="26">
+      pooled 3 × 3
+    </text>
+    <g transform="translate(300 40)" data-pooled></g>
+  </svg>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    The pooling windows are 2 × 2 with stride 2, shown by the light and dark checks. In the pooled
+    map, a pink cell marked * is different from where the feature started.
+  </small>
+</shift-invariance-explorer>
+
+<script>
+  import { pool, shiftedFeature } from '@/lib/pooling';
+
+  const CELL = 36;
+  const POOLED_CELL = 56;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function cell(x: number, y: number, size: number, className: string, content: string) {
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', String(x));
+    rect.setAttribute('y', String(y));
+    rect.setAttribute('width', String(size));
+    rect.setAttribute('height', String(size));
+    rect.setAttribute('class', className);
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', String(x + size / 2));
+    text.setAttribute('y', String(y + size / 2 + 8));
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('class', 'number');
+    text.textContent = content;
+    return [rect, text];
+  }
+
+  class ShiftInvarianceExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const shift = Number(this.querySelector<HTMLInputElement>('#shift-amount')!.value);
+      this.querySelector('output[for="shift-amount"]')!.textContent = String(shift);
+      const map = shiftedFeature(shift);
+      const pooled = pool(map, 'max');
+      const start = pool(shiftedFeature(0), 'max');
+      this.querySelector('[data-map]')!.replaceChildren(
+        ...map.flatMap((row, r) =>
+          row.flatMap((value, c) =>
+            cell(
+              c * CELL,
+              r * CELL,
+              CELL,
+              value
+                ? 'feature'
+                : (Math.floor(r / 2) + Math.floor(c / 2)) % 2
+                  ? 'check-dark'
+                  : 'check-light',
+              value ? String(value) : '',
+            ),
+          ),
+        ),
+      );
+      const changed = pooled.flat().filter((value, index) => value !== start.flat()[index]).length;
+      this.querySelector('[data-pooled]')!.replaceChildren(
+        ...pooled.flatMap((row, r) =>
+          row.flatMap((value, c) => {
+            const isChanged = value !== start[r]![c];
+            return cell(
+              c * POOLED_CELL,
+              r * POOLED_CELL,
+              POOLED_CELL,
+              isChanged ? 'changed' : value ? 'kept' : 'empty',
+              `${value}${isChanged ? '*' : ''}`,
+            );
+          }),
+        ),
+      );
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Feature moved ${shift} pixels. Pooled map, row by row: ${pooled.map((row) => row.join(' ')).join(', ')}. ${
+          changed ? 'It is different from the start.' : 'It is the same as at the start.'
+        }`,
+      );
+      this.querySelector('.result')!.textContent =
+        shift === 0
+          ? 'A small feature, 6 above 9, sits in the top-left pooling window, so the pooled map has a 9 in its top-left cell. Move it.'
+          : changed
+            ? `Moved ${shift} pixels: the feature has crossed into another window, so the pooled map changes. Pooling ignores only small moves, inside one window.`
+            : `Moved ${shift} pixel: the 9 is still inside the same window, so the pooled map is exactly the same. The next layer can't tell that the feature moved.`;
+    }
+  }
+
+  customElements.define('shift-invariance-explorer', ShiftInvarianceExplorer);
+</script>
+
+<style>
+  shift-invariance-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 12px 10px 4px;
+  }
+
+  text {
+    fill: var(--colour-ink-soft);
+  }
+
+  :global(shift-invariance-explorer .number) {
+    fill: var(--colour-ink);
+    font-size: 23px;
+  }
+
+  :global(shift-invariance-explorer .check-light) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(shift-invariance-explorer .check-dark) {
+    fill: var(--colour-line);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(shift-invariance-explorer .feature) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+
+  :global(shift-invariance-explorer .kept) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(shift-invariance-explorer .changed) {
+    fill: var(--colour-pink);
+    stroke: var(--colour-ink);
+  }
+
+  :global(shift-invariance-explorer .empty) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+/** The same feature in two places in the image lights up two different places in the feature map. */
+const CELL = 30;
+const PLACES = [
+  { title: 'Ear at top-left', row: 1, column: 1 },
+  { title: 'Ear at bottom-right', row: 3, column: 3 },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 290"
+    role="img"
+    aria-label="Two 6 by 6 feature maps from a filter that finds a cat's ear. When the ear is at the top-left of the image, the map lights up at the top-left. When it is at the bottom-right, the map lights up at the bottom-right. The same feature ends up in different places."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {PLACES.map((place, index) => {
+      const left = 20 + index * 250;
+      return (
+        <>
+          <text x={left + 90} y="26" text-anchor="middle" fill="var(--colour-ink)">
+            {place.title}
+          </text>
+          {Array.from({ length: 6 }, (_, row) =>
+            Array.from({ length: 6 }, (_, column) => {
+              return (
+                <rect
+                  x={left + column * CELL}
+                  y={44 + row * CELL}
+                  width={CELL}
+                  height={CELL}
+                  fill="var(--colour-paper)"
+                  stroke="var(--colour-line-strong)"
+                  stroke-width="1"
+                />
+              );
+            }),
+          )}
+          <rect
+            x={left + place.column * CELL}
+            y={44 + place.row * CELL}
+            width={CELL * 2}
+            height={CELL * 2}
+            fill="var(--colour-green)"
+            stroke="var(--colour-ink)"
+            stroke-width="2"
+          />
+          <text
+            x={left + place.column * CELL + CELL}
+            y={44 + place.row * CELL + CELL + 8}
+            text-anchor="middle"
+            fill="var(--colour-ink)"
+          >
+            ear
+          </text>
+        </>
+      );
+    })}
+    <text x="240" y="268" text-anchor="middle" fill="var(--colour-ink-soft)">
+      same feature, different place in the map
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+title: Types of pooling, pros and cons
+shortTitle: Types and trade-offs
+intro: Pooling ignores small moves, saves memory and has nothing to train, but it throws away three quarters of the values and loses where things are.
+---
+
+## Small moves don't matter
+
+After max pooling, a feature can move a little without changing the result. The next layer doesn't notice the move.
+
+<ShiftInvarianceExplorer />
+
+What to notice: a move of 1 pixel keeps the 9 inside the same 2 × 2 window, so the pooled map is exactly the same. A move of 2 pixels crosses into another window, and the pooled map changes.
+
+So one pooling layer only ignores **small** moves. A CNN copes with bigger moves by stacking several convolution and pooling layers, and by training on shifted images (data augmentation). Even then, CNNs are not perfectly shift-invariant.
+
+## Types of pooling
+
+<TermList>
+  <Term name="Max pooling">Keeps the largest number in each window. The most used.</Term>
+  <Term name="Average pooling">Keeps the mean of each window. Smoother.</Term>
+  <Term name="Global max pooling">Each whole feature map becomes its largest number.</Term>
+  <Term name="Global average pooling">Each whole feature map becomes its mean.</Term>
+</TermList>
+
+Global pooling turns each map into **one number**, so a 4 × 4 × 3 stack becomes 3 numbers.
+
+<GlobalPoolingDiagram />
+
+Global average pooling is often used at the end of a CNN in place of Flatten. It makes far fewer numbers for the fully connected layers, which means fewer weights and less overfitting.
+
+## Advantages
+
+- **Smaller maps:** 2 × 2 pooling turns 226 × 226 × 100 into 113 × 113 × 100, a quarter of the memory.
+- **Some translation invariance:** small moves of a feature don't change the output.
+- **Nothing to train:** no weights, so it is fast and adds no parameters.
+
+## Disadvantages
+
+- **Information loss:** a 2 × 2 window with stride 2 keeps 4 numbers out of 16 and drops **75%**.
+- **Location is lost:** for tasks where position matters, such as **image segmentation** (labelling which pixels belong to which object), losing where a feature is hurts, so pooling is used less there.
+
+Some networks skip pooling and shrink the maps with stride-2 convolutions instead, and they work just as well.

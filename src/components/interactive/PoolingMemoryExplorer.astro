@@ -1,0 +1,118 @@
+---
+/** Memory for one layer's feature maps (226 × 226 × 100), for a chosen batch size, with and without 2 × 2 pooling. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<pooling-memory-explorer>
+  <form autocomplete="off">
+    <RangeSlider
+      id="pooling-batch"
+      name="Images in a batch"
+      min={1}
+      max={128}
+      step={1}
+      value={32}
+    />
+  </form>
+  <svg viewBox="0 0 480 210" role="img" aria-label="" font-size="23" font-weight="600">
+    <text x="20" y="32">
+      No pooling: 226 × 226 × 100
+    </text>
+    <rect class="unpooled" data-bar="unpooled" x="20" y="44" height="40" width="0"></rect>
+    <text class="value" data-value="unpooled" x="460" y="72" text-anchor="end"></text>
+    <text x="20" y="128">
+      2 × 2 pooling: 113 × 113 × 100
+    </text>
+    <rect class="pooled" data-bar="pooled" x="20" y="140" height="40" width="0"></rect>
+    <text class="value" data-value="pooled" x="460" y="168" text-anchor="end"></text>
+  </svg>
+  <p class="result" aria-live="polite"></p>
+</pooling-memory-explorer>
+
+<script>
+  import { featureMapMegabytes } from '@/lib/pooling';
+
+  const WIDTH = 300;
+  const LARGEST = featureMapMegabytes(226, 100, 128);
+  const words = (megabytes: number) =>
+    megabytes >= 1000
+      ? `${(megabytes / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 })} GB`
+      : `${megabytes.toLocaleString('en-GB', { maximumFractionDigits: megabytes < 100 ? 1 : 0 })} MB`;
+
+  class PoolingMemoryExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const batch = Number(this.querySelector<HTMLInputElement>('#pooling-batch')!.value);
+      this.querySelector('output[for="pooling-batch"]')!.textContent = String(batch);
+      const sizes = {
+        unpooled: featureMapMegabytes(226, 100, batch),
+        pooled: featureMapMegabytes(113, 100, batch),
+      };
+      (Object.keys(sizes) as (keyof typeof sizes)[]).forEach((key) => {
+        this.querySelector(`[data-bar="${key}"]`)!.setAttribute(
+          'width',
+          String(Math.max(4, (sizes[key] / LARGEST) * WIDTH)),
+        );
+        this.querySelector(`[data-value="${key}"]`)!.textContent = words(sizes[key]);
+      });
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `For ${batch} ${batch === 1 ? 'image' : 'images'}: ${words(sizes.unpooled)} without pooling, ${words(sizes.pooled)} after 2 by 2 pooling.`,
+      );
+      this.querySelector('.result')!.textContent =
+        `${batch} ${batch === 1 ? 'image' : 'images'} × 226 × 226 × 100 numbers × 4 bytes = ${words(sizes.unpooled)}, for the output of one layer. Pooling halves the width and the height, so it needs a quarter: ${words(sizes.pooled)}.`;
+    }
+  }
+
+  customElements.define('pooling-memory-explorer', PoolingMemoryExplorer);
+</script>
+
+<style>
+  pooling-memory-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 12px 10px 4px;
+  }
+
+  text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .value {
+    fill: var(--colour-ink);
+  }
+
+  .unpooled {
+    fill: var(--colour-pink);
+    stroke: var(--colour-ink);
+  }
+
+  .pooled {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+title: How pooling works
+shortTitle: How it works
+intro: A small window slides over each feature map and keeps one number from each position, usually the largest. A 2 × 2 window with stride 2 halves the width and the height.
+---
+
+## Where pooling goes
+
+In a CNN, pooling comes right after a convolution layer and its activation:
+
+<Formula>convolution → ReLU → pooling</Formula>
+
+A pooling layer needs three settings:
+
+1. **Window size:** how big an area it looks at, usually 2 × 2.
+2. **Stride:** how far it jumps, usually 2.
+3. **Type:** what it keeps, usually the **maximum**.
+
+## Max pooling, step by step
+
+<PoolingStepDemo />
+
+What to notice:
+
+- With max pooling, the four windows keep **6, 2, 2 and 8**. The 4 × 4 map becomes 2 × 2.
+- Average pooling on the same numbers gives 3.5, 1.25, 1 and 5.75: smoother, because strong and weak values are mixed.
+- Min pooling gives 1, 0, 0 and 3. After ReLU, many windows contain a 0, so min pooling throws the features away.
+
+The numbers are a small made-up sample. Max pooling keeps the strongest feature in each small area and drops the weaker details, so what is left are the important, high-level features.
+
+## The size after pooling
+
+Pooling uses the same size formula as a convolution, with f as the window size:
+
+<Formula>output side = ⌊(n − f) / s⌋ + 1</Formula>
+
+A 26 × 26 map becomes 13 × 13. An 11 × 11 map becomes ⌊9 / 2⌋ + 1 = **5**, so the last row and column are dropped.
+
+## Many feature maps
+
+When a layer makes many feature maps, each one is pooled **separately**. So 4 × 4 × 100 becomes 2 × 2 × 100: the width and height halve, and the depth stays the same.
+
+## Pooling in Keras
+
+`MaxPooling2D(pool_size=(2, 2), strides=2)`. A small model on a 28 × 28 image:
+
+<TermList>
+  <Term name="Conv2D, 32 filters of 3 × 3">28 × 28 becomes 26 × 26 × 32.</Term>
+  <Term name="MaxPooling2D">26 × 26 becomes 13 × 13 × 32. 0 parameters.</Term>
+  <Term name="Conv2D, 32 filters of 3 × 3">13 × 13 becomes 11 × 11 × 32.</Term>
+  <Term name="MaxPooling2D">11 × 11 becomes 5 × 5 × 32. 0 parameters.</Term>
+</TermList>
+
+Pooling has **no weights**, so it has nothing to learn. During backpropagation the gradient still passes through it: in max pooling, all of it goes to the cell that held the maximum, and in average pooling it is shared equally among the cells.

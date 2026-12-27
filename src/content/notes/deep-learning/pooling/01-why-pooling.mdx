@@ -1,0 +1,23 @@
+---
+title: Why pooling is needed
+shortTitle: Why pooling
+intro: Convolution layers make huge feature maps, and they tie every feature to an exact place. Pooling shrinks the maps and makes small moves matter less.
+---
+
+## Problem 1: memory
+
+Feature maps take a lot of memory. Take a 228 × 228 colour image and a convolution layer with 100 filters of size 3 × 3. The output is 226 × 226 × 100, which is about **5.1 million numbers**. Each number is stored in 32 bits, which is 4 bytes.
+
+<PoolingMemoryExplorer />
+
+That is about **20 MB for one image**, and about **650 MB for a batch of 32**, just for the output of one layer. With several layers the program can run out of memory, so the feature maps need to get smaller.
+
+A bigger stride would also shrink them. Pooling is used more often, because it also helps with the second problem.
+
+## Problem 2: features are tied to a place
+
+A convolution finds a feature and also records **where** it is. If a cat's ear is at the top-left of the image, the map lights up at the top-left. If the ear is at the bottom-right, the map lights up there instead.
+
+<FeatureLocationDiagram />
+
+This is called **translation equivariance**: when the input moves, the feature map moves with it. For a question like "is there a cat?", we care that the ear is there, not where it is. We would like the network to treat both cases the same way, which is called **translation invariance**. Pooling gives a little of it, as part 3 shows.

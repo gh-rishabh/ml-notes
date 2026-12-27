@@ -1,0 +1,395 @@
+---
+/**
+ * A 2 × 2 window with stride 2 moves over a 4 × 4 feature map, and each step shows which number it keeps.
+ * The reader sees the map shrink to 2 × 2 and compares max, average and min pooling on the same numbers.
+ */
+import { SAMPLE_FEATURE_MAP } from '@/lib/pooling';
+
+const CELL = 56;
+const KINDS = [
+  { value: 'max', name: 'Max' },
+  { value: 'average', name: 'Average' },
+  { value: 'min', name: 'Min' },
+];
+---
+
+<pooling-step-demo data-map={JSON.stringify(SAMPLE_FEATURE_MAP)}>
+  <fieldset>
+    <legend>Pooling type</legend>
+    {KINDS.map((kind, index) => (
+      <label class="choice">
+        <input type="radio" name="pooling-kind" value={kind.value} checked={index === 0} />
+        <span>{kind.name}</span>
+      </label>
+    ))}
+  </fieldset>
+  <svg viewBox="0 0 480 270" role="img" aria-label="" font-size="23" font-weight="600">
+    <text x="10" y="26">
+      feature map 4 × 4
+    </text>
+    <g transform="translate(10 40)" data-map></g>
+    <g transform="translate(10 40)">
+      <rect class="window" data-window x="0" y="0" width={CELL * 2} height={CELL * 2}></rect>
+    </g>
+    <path d="M250 152 H300" class="arrow" marker-end="url(#pooling-step-arrow)"></path>
+    <text x="320" y="26">
+      pooled 2 × 2
+    </text>
+    <g transform="translate(320 96)" data-pooled></g>
+    <defs>
+      <marker
+        id="pooling-step-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" class="arrow-head"></path>
+      </marker>
+    </defs>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    Light and dark checks show the four 2 × 2 windows. The orange square is the window being pooled.
+    A blue cell with a thick border is the number that max or min pooling keeps. In the pooled map,
+    green cells are done, the yellow one was just filled and white ones are waiting.
+  </small>
+</pooling-step-demo>
+
+<script>
+  import { combine, pool, poolingWindow, type PoolingKind } from '@/lib/pooling';
+
+  type Grid = number[][];
+  const CELL = 56;
+  const POOLED_CELL = 56;
+  const NS = 'http://www.w3.org/2000/svg';
+  const SLOW_STEPS = 2;
+  const TOTAL = 4;
+
+  const shown = (value: number) => String(Number(value.toFixed(2)));
+
+  function cell(x: number, y: number, size: number, className: string, content: string) {
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', String(x));
+    rect.setAttribute('y', String(y));
+    rect.setAttribute('width', String(size));
+    rect.setAttribute('height', String(size));
+    rect.setAttribute('class', className);
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', String(x + size / 2));
+    text.setAttribute('y', String(y + size / 2 + 8));
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('class', 'number');
+    text.textContent = content;
+    return [rect, text];
+  }
+
+  class PoolingStepDemo extends HTMLElement {
+    private map = JSON.parse(this.dataset.map!) as Grid;
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.addEventListener('input', () => {
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(TOTAL, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= TOTAL) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private get kind() {
+      return this.querySelector<HTMLInputElement>('input[name="pooling-kind"]:checked')!
+        .value as PoolingKind;
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? TOTAL : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= TOTAL;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 3400 : 2600,
+      );
+    }
+
+    /** The cell each window keeps, for max and min pooling: the first one that holds the kept value. */
+    private keptCell(windowIndex: number) {
+      const row = Math.floor(windowIndex / 2) * 2;
+      const column = (windowIndex % 2) * 2;
+      const values = poolingWindow(this.map, row, column, 2);
+      const index = values.indexOf(combine(values, this.kind));
+      return { row: row + Math.floor(index / 2), column: column + (index % 2) };
+    }
+
+    private draw() {
+      const kind = this.kind;
+      const pooled = pool(this.map, kind);
+      const isFinished = this.position >= TOTAL;
+      const done = isFinished ? TOTAL : this.position + 1;
+      const keeps = kind !== 'average';
+      const kept = keeps ? Array.from({ length: done }, (_, index) => this.keptCell(index)) : [];
+      this.querySelector('[data-map]')!.replaceChildren(
+        ...this.map.flatMap((row, r) =>
+          row.flatMap((value, c) => {
+            const isKept = kept.some((place) => place.row === r && place.column === c);
+            const check =
+              (Math.floor(r / 2) + Math.floor(c / 2)) % 2 ? 'check-dark' : 'check-light';
+            return cell(c * CELL, r * CELL, CELL, isKept ? 'kept' : check, String(value));
+          }),
+        ),
+      );
+      this.querySelector('[data-pooled]')!.replaceChildren(
+        ...pooled.flatMap((row, r) =>
+          row.flatMap((value, c) => {
+            const index = r * 2 + c;
+            const state =
+              isFinished || index < this.position
+                ? 'done'
+                : index === this.position
+                  ? 'just-filled'
+                  : 'waiting';
+            return cell(
+              c * POOLED_CELL,
+              r * POOLED_CELL,
+              POOLED_CELL,
+              state,
+              state === 'waiting' ? '' : shown(value),
+            );
+          }),
+        ),
+      );
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `${kind} pooling of a 4 by 4 map with 2 by 2 windows and stride 2 gives ${pooled.flat().map(shown).join(', ')}.`,
+      );
+
+      const window = this.querySelector('[data-window]')!;
+      if (isFinished) {
+        window.setAttribute('visibility', 'hidden');
+        const values = pooled.flat().map(shown).join(', ');
+        this.explanation.textContent =
+          kind === 'max'
+            ? `Done: ${values}. The 4 × 4 map is now 2 × 2: 4 numbers kept out of 16, so 75% are dropped. Each window keeps its strongest feature.`
+            : kind === 'average'
+              ? `Done: ${values}. Average pooling mixes strong and weak values, so the result is smoother than max pooling's 6, 2, 2, 8.`
+              : `Done: ${values}. After ReLU, many windows contain a 0, so min pooling keeps the zeros and throws the features away. That is why it is rarely used.`;
+        return;
+      }
+      const row = Math.floor(this.position / 2) * 2;
+      const column = (this.position % 2) * 2;
+      window.setAttribute('visibility', 'visible');
+      window.setAttribute('x', String(column * CELL));
+      window.setAttribute('y', String(row * CELL));
+      const values = poolingWindow(this.map, row, column, 2);
+      const result = shown(combine(values, kind));
+      const rule =
+        kind === 'average'
+          ? `The average is (${values.join(' + ')}) ÷ 4 = ${result}.`
+          : `The ${kind === 'max' ? 'largest' : 'smallest'} of ${values.join(', ')} is ${result}.`;
+      const next =
+        this.position < TOTAL - 1
+          ? this.position % 2 === 0
+            ? 'Next the window jumps 2 to the right.'
+            : 'Next it goes back to the left and 2 down.'
+          : 'This is the last window.';
+      this.explanation.textContent = `Window ${this.position + 1} of 4. ${rule} ${next}`;
+    }
+  }
+
+  customElements.define('pooling-step-demo', PoolingStepDemo);
+</script>
+
+<style>
+  pooling-step-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 12px 10px 6px;
+  }
+
+  text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .arrow {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 3;
+  }
+
+  .arrow-head {
+    fill: var(--colour-ink-soft);
+  }
+
+  .window {
+    fill: none;
+    stroke: #d85a30;
+    stroke-width: 5;
+  }
+
+  :global(pooling-step-demo .number) {
+    fill: var(--colour-ink);
+    font-size: 23px;
+  }
+
+  :global(pooling-step-demo .check-light) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(pooling-step-demo .check-dark) {
+    fill: var(--colour-line);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(pooling-step-demo .kept) {
+    fill: var(--colour-sky);
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  :global(pooling-step-demo .done) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(pooling-step-demo .just-filled) {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+  }
+
+  :global(pooling-step-demo .waiting) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+  }
+
+  .explanation {
+    min-height: 5.6em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

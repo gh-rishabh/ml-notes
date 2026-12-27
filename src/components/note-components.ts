@@ -91,6 +91,8 @@ import ImageChannelsDiagram from './diagrams/ImageChannelsDiagram.astro';
 import FilterVolumeDiagram from './diagrams/FilterVolumeDiagram.astro';
 import ShrinkingLayersDiagram from './diagrams/ShrinkingLayersDiagram.astro';
 import ZeroPaddingDiagram from './diagrams/ZeroPaddingDiagram.astro';
+import FeatureLocationDiagram from './diagrams/FeatureLocationDiagram.astro';
+import GlobalPoolingDiagram from './diagrams/GlobalPoolingDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -171,6 +173,9 @@ import ConvolutionStepDemo from './interactive/ConvolutionStepDemo.astro';
 import ConvolutionShapeExplorer from './interactive/ConvolutionShapeExplorer.astro';
 import PixelUseExplorer from './interactive/PixelUseExplorer.astro';
 import StrideSlideDemo from './interactive/StrideSlideDemo.astro';
+import PoolingMemoryExplorer from './interactive/PoolingMemoryExplorer.astro';
+import PoolingStepDemo from './interactive/PoolingStepDemo.astro';
+import ShiftInvarianceExplorer from './interactive/ShiftInvarianceExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -181,6 +186,11 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  FeatureLocationDiagram,
+  GlobalPoolingDiagram,
+  PoolingMemoryExplorer,
+  PoolingStepDemo,
+  ShiftInvarianceExplorer,
   ShrinkingLayersDiagram,
   ZeroPaddingDiagram,
   PixelUseExplorer,
