@@ -1,0 +1,425 @@
+---
+/**
+ * One neuron's four values in a mini-batch go through batch normalisation one step at a time:
+ * mean, spread, centre, divide, scale by γ, shift by β, then ReLU.
+ */
+import { normaliseBatch } from '@/lib/batch-normalisation';
+
+const BATCH = [12, 15, 9, 20];
+// Example values: in a real network γ and β are learned during training.
+const GAMMA = 2;
+const BETA = 1;
+const result = normaliseBatch(BATCH, GAMMA, BETA);
+const AXIS_LEFT = 50;
+const AXIS_RIGHT = 370;
+const AXIS_MIN = -6;
+const AXIS_MAX = 22;
+const toX = (value: number) =>
+  AXIS_LEFT + ((value - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * (AXIS_RIGHT - AXIS_LEFT);
+const LANE_TOP = 62;
+const LANE_GAP = 52;
+const ticks = [0, 10, 20];
+---
+
+<batch-norm-steps-demo
+  data-batch={JSON.stringify(BATCH)}
+  data-result={JSON.stringify(result)}
+  data-gamma={GAMMA}
+  data-beta={BETA}
+>
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label={`Four values in a batch, ${BATCH.join(', ')}, have mean ${result.mean} and standard deviation ${result.standardDeviation.toFixed(2)}. Subtracting the mean and dividing by the spread gives ${result.normalised.map((value) => value.toFixed(2)).join(', ')}. Scaling by γ = ${GAMMA} and shifting by β = ${BETA} gives ${result.output.map((value) => value.toFixed(2)).join(', ')}. ReLU then turns the negative one into 0.`}
+    font-size="23"
+    font-weight="600"
+  >
+    <text class="soft" x={AXIS_LEFT - 30} y="30">
+      point
+    </text>
+    <text class="soft" x="430" y="30" text-anchor="middle">
+      value
+    </text>
+    <rect class="band" data-band x={toX(0)} y="40" width="0" height="216"></rect>
+    {BATCH.map((_, lane) => (
+      <path class="lane" d={`M${AXIS_LEFT} ${LANE_TOP + lane * LANE_GAP} H${AXIS_RIGHT}`} />
+    ))}
+    <path class="zero" d={`M${toX(0)} 40 V256`}></path>
+    <path class="mean" data-mean-line d={`M${toX(result.mean)} 40 V256`}></path>
+    {BATCH.map((value, lane) => (
+      <>
+        <text
+          class="soft"
+          x={AXIS_LEFT - 26}
+          y={LANE_TOP + lane * LANE_GAP + 8}
+          text-anchor="middle"
+        >
+          {lane + 1}
+        </text>
+        <g class="dot" data-dot={lane} style={`transform: translateX(${toX(value)}px)`}>
+          <rect x="-10" y={LANE_TOP + lane * LANE_GAP - 10} width="20" height="20" />
+        </g>
+        <text
+          class="value"
+          data-value={lane}
+          x="430"
+          y={LANE_TOP + lane * LANE_GAP + 8}
+          text-anchor="middle"
+        >
+          {value}
+        </text>
+      </>
+    ))}
+    <path class="axis" d={`M${AXIS_LEFT} 270 H${AXIS_RIGHT}`}></path>
+    {ticks.map((tick) => (
+      <>
+        <path class="axis" d={`M${toX(tick)} 264 V276`} />
+        <text class="soft" x={toX(tick)} y="302" text-anchor="middle">
+          {tick}
+        </text>
+      </>
+    ))}
+    <text class="mean-label" data-mean-label x={toX(result.mean)} y="326" text-anchor="middle">
+      μ
+    </text>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+  </div>
+  <small>
+    Blue squares are the batch's values. Yellow means they just changed. Green are the final
+    outputs, and grey was turned off by ReLU. γ = {GAMMA} and β = {BETA} are example values: in a
+    real network they are learned. The real batch is usually 32 or more points.
+  </small>
+</batch-norm-steps-demo>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import type { NormalisedBatch } from '@/lib/batch-normalisation';
+
+  const AXIS_LEFT = 50;
+  const AXIS_RIGHT = 370;
+  const AXIS_MIN = -6;
+  const AXIS_MAX = 22;
+  const toX = (value: number) =>
+    AXIS_LEFT + ((value - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * (AXIS_RIGHT - AXIS_LEFT);
+  /** Each step, with the seconds it stays. */
+  const STEPS = [
+    ['batch', 3],
+    ['mean', 3.4],
+    ['spread', 4],
+    ['centre', 3.4],
+    ['divide', 4],
+    ['scale', 3.4],
+    ['shift', 3.4],
+    ['activate', 3.6],
+    ['finished', 5],
+  ] as const;
+  type StepName = (typeof STEPS)[number][0];
+  /** Whole numbers stay whole (14, not 14.00); the rest get 2 decimals. */
+  const show = (value: number) =>
+    formatNumber(value, Math.abs(value - Math.round(value)) < 1e-9 ? 0 : 2);
+  const list = (values: number[]) => values.map(show).join(', ');
+
+  class BatchNormStepsDemo extends HTMLElement {
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private batch = JSON.parse(this.dataset.batch!) as number[];
+    private result = JSON.parse(this.dataset.result!) as NormalisedBatch;
+    private gamma = Number(this.dataset.gamma);
+    private beta = Number(this.dataset.beta);
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.isPlaying = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!this.isPlaying) this.position = STEPS.length - 1;
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.goToNext();
+      });
+      this.playButton.addEventListener('click', () => {
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        if (this.isPlaying) this.goToNext();
+        else this.schedule();
+      });
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.draw();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private goToNext() {
+      this.position = (this.position + 1) % STEPS.length;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      this.playButton.textContent = this.isPlaying ? 'Pause' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(() => this.goToNext(), STEPS[this.position]![1] * 1000);
+    }
+
+    /** The values on the line, how to colour them, and what to say, at each step. */
+    private stateAt(step: StepName): { values: number[]; colour: string; text: string } {
+      const { mean, variance, standardDeviation, centred, normalised, scaled, output } =
+        this.result;
+      const activated = output.map((value) => Math.max(0, value));
+      const sd = formatNumber(standardDeviation, 2);
+      switch (step) {
+        case 'batch':
+          return {
+            values: this.batch,
+            colour: 'read',
+            text: `A mini-batch of 4 points reaches one neuron. Their z values are ${this.batch.join(', ')}.`,
+          };
+        case 'mean':
+          return {
+            values: this.batch,
+            colour: 'read',
+            text: `Batch mean: μ = (${this.batch.join(' + ')}) ÷ 4 = ${show(mean)}.`,
+          };
+        case 'spread':
+          return {
+            values: this.batch,
+            colour: 'read',
+            text: `Variance: the average squared distance from μ = (${centred.map((value) => show(value ** 2)).join(' + ')}) ÷ 4 = ${show(variance)}. So σ = √${show(variance)} ≈ ${sd}.`,
+          };
+        case 'centre':
+          return {
+            values: centred,
+            colour: 'changed',
+            text: `Subtract μ from each value: ${list(centred)}. Now the mean is 0.`,
+          };
+        case 'divide':
+          return {
+            values: normalised,
+            colour: 'changed',
+            text: `Divide by √(σ² + ε) ≈ ${sd}: ${list(normalised)}. Mean 0, spread 1.`,
+          };
+        case 'scale':
+          return {
+            values: scaled,
+            colour: 'changed',
+            text: `Scale by γ = ${this.gamma}: ${list(scaled)}.`,
+          };
+        case 'shift':
+          return {
+            values: output,
+            colour: 'changed',
+            text: `Shift by β = ${this.beta}: ${list(output)}. This goes into the activation.`,
+          };
+        case 'activate':
+        case 'finished':
+          return {
+            values: activated,
+            colour: 'done',
+            text:
+              step === 'activate'
+                ? `ReLU turns the negative value into 0: ${list(activated)}.`
+                : `Done. The same steps happen for every neuron in the layer, each with its own γ and β, for every mini-batch.`,
+          };
+      }
+    }
+
+    private draw() {
+      const step = STEPS[this.position]![0];
+      const { values, colour, text } = this.stateAt(step);
+      const now = STEPS.findIndex(([name]) => name === step);
+      const isCentred = now >= STEPS.findIndex(([name]) => name === 'centre');
+      const isActivated = now >= STEPS.findIndex(([name]) => name === 'activate');
+      this.explanation.textContent = text.replaceAll(' × ', '\u00a0×\u00a0');
+
+      values.forEach((value, lane) => {
+        const dot = this.querySelector<SVGGElement>(`[data-dot="${lane}"]`)!;
+        dot.style.transform = `translateX(${toX(value)}px)`;
+        const isOff = isActivated && this.result.output[lane]! <= 0;
+        dot.setAttribute('class', `dot ${isOff ? 'off' : colour}`);
+        this.querySelector(`[data-value="${lane}"]`)!.textContent = show(value);
+      });
+
+      const meanX = toX(isCentred ? 0 : this.result.mean);
+      const showMean = now >= 1 && now <= 3;
+      const meanLine = this.querySelector('[data-mean-line]')!;
+      meanLine.setAttribute('d', `M${meanX} 40 V256`);
+      meanLine.setAttribute('class', `mean${showMean ? ' shown' : ''}`);
+      const meanLabel = this.querySelector('[data-mean-label]')!;
+      meanLabel.setAttribute('x', String(meanX));
+      meanLabel.setAttribute('class', `mean-label${showMean ? ' shown' : ''}`);
+
+      // The band shows one standard deviation either side of the mean while it is being measured.
+      const band = this.querySelector('[data-band]')!;
+      const spread = step === 'spread' ? this.result.standardDeviation : 0;
+      band.setAttribute('x', String(toX(this.result.mean - spread)));
+      band.setAttribute(
+        'width',
+        String(toX(this.result.mean + spread) - toX(this.result.mean - spread)),
+      );
+    }
+  }
+
+  customElements.define('batch-norm-steps-demo', BatchNormStepsDemo);
+</script>
+
+<style>
+  batch-norm-steps-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 580px;
+    margin-inline: auto;
+    padding: 16px 12px 8px;
+  }
+
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .soft {
+    fill: var(--colour-ink-soft);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .lane {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+  }
+
+  .axis,
+  .zero {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .zero {
+    stroke-width: 2;
+    stroke-dasharray: 3 5;
+  }
+
+  .band {
+    fill: var(--colour-yellow);
+    opacity: 0.45;
+  }
+
+  .mean {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+    stroke-dasharray: 10 6;
+    visibility: hidden;
+  }
+
+  .mean.shown,
+  .mean-label.shown {
+    visibility: visible;
+  }
+
+  .mean-label {
+    font-size: 23px;
+    font-weight: 700;
+    visibility: hidden;
+  }
+
+  .dot {
+    transition: transform 0.9s ease-in-out;
+  }
+
+  .dot rect {
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+    transition: fill 0.3s;
+  }
+
+  .dot.read rect {
+    fill: var(--colour-blue);
+  }
+
+  .dot.changed rect {
+    fill: var(--colour-yellow);
+  }
+
+  .dot.done rect {
+    fill: var(--colour-green);
+  }
+
+  .dot.off rect {
+    fill: var(--colour-line-strong);
+    stroke-dasharray: 4 3;
+  }
+
+  .value {
+    font-size: 22px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot,
+    .dot rect {
+      transition: none;
+    }
+  }
+
+  .explanation {
+    min-height: 5.6em;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 700px) {
+    .explanation {
+      min-height: 0;
+    }
+  }
+</style>

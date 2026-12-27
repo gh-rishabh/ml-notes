@@ -1,0 +1,219 @@
+---
+/**
+ * A real experiment: the same network trained on two rings, with and without batch normalisation,
+ * at three learning rates. Trained when the site is built.
+ */
+import { makeCirclesSample, trainCircleClassifier } from '@/lib/batch-normalisation';
+
+const LEFT = 70;
+const RIGHT = 465;
+const TOP = 15;
+const BOTTOM = 250;
+const EPOCHS = 40;
+const toX = (epoch: number) => LEFT + ((epoch - 1) / (EPOCHS - 1)) * (RIGHT - LEFT);
+const toY = (accuracy: number) => BOTTOM - ((accuracy - 0.4) / 0.6) * (BOTTOM - TOP);
+const line = (values: number[]) =>
+  values
+    .map(
+      (value, index) =>
+        `${index === 0 ? 'M' : 'L'}${toX(index + 1).toFixed(1)} ${toY(value).toFixed(1)}`,
+    )
+    .join(' ');
+const data = makeCirclesSample();
+const RATES = [0.01, 0.1, 0.5];
+const results = RATES.map((learningRate) => {
+  const [plain, normalised] = [false, true].map((batchNorm) =>
+    trainCircleClassifier(data, { batchNorm, learningRate, epochs: EPOCHS }),
+  );
+  return {
+    plain: { path: line(plain!.testAccuracy), accuracy: plain!.testAccuracy },
+    normalised: { path: line(normalised!.testAccuracy), accuracy: normalised!.testAccuracy },
+  };
+});
+---
+
+<batch-norm-comparison-explorer
+  data-results={JSON.stringify(results)}
+  data-rates={JSON.stringify(RATES)}
+>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Learning rate</legend>
+      {RATES.map((rate, index) => (
+        <label class="choice">
+          <input type="radio" name="batch-norm-rate" value={index} checked={index === 1} />
+          <span>{rate}</span>
+        </label>
+      ))}
+    </fieldset>
+    <svg
+      viewBox="0 0 480 370"
+      role="img"
+      aria-label=""
+      fill="none"
+      font-size="23"
+      font-weight="600"
+    >
+      <path class="grid" d={`M${LEFT} ${toY(0.95)} H${RIGHT}`}></path>
+      <path class="axis" d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}></path>
+      <path class="plain" data-plain></path>
+      <path class="normalised" data-normalised></path>
+      <text x={LEFT - 10} y={toY(1) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        100%
+      </text>
+      <text x={LEFT - 10} y={toY(0.7) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        70%
+      </text>
+      <text x={LEFT - 10} y={toY(0.4) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+        40%
+      </text>
+      <text x={LEFT} y={BOTTOM + 30} fill="var(--colour-ink-soft)">
+        epoch 1
+      </text>
+      <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+        epoch 40
+      </text>
+      <path class="normalised" d="M20 312 H60"></path>
+      <text x="70" y="320" fill="var(--colour-ink)">
+        with batch norm
+      </text>
+      <path class="plain" d="M20 352 H60"></path>
+      <text x="70" y="360" fill="var(--colour-ink)">
+        without
+      </text>
+    </svg>
+    <p class="result" aria-live="polite"></p>
+    <p class="note">
+      Real training on sample data: 400 points in two noisy rings, a network with two hidden layers
+      of 8 ReLU neurons, plain mini-batch gradient descent with batches of 32. The line shows test
+      accuracy after each epoch.
+    </p>
+  </form>
+</batch-norm-comparison-explorer>
+
+<script>
+  interface Run {
+    path: string;
+    accuracy: number[];
+  }
+
+  class BatchNormComparisonExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const results = JSON.parse(this.dataset.results!) as { plain: Run; normalised: Run }[];
+      const rates = JSON.parse(this.dataset.rates!) as number[];
+      const index = Number(
+        this.querySelector<HTMLInputElement>('input[name="batch-norm-rate"]:checked')!.value,
+      );
+      const { plain, normalised } = results[index]!;
+      this.querySelector('[data-plain]')!.setAttribute('d', plain.path);
+      this.querySelector('[data-normalised]')!.setAttribute('d', normalised.path);
+      const reach = (run: Run) => run.accuracy.findIndex((value) => value >= 0.95) + 1;
+      const say = (run: Run) =>
+        reach(run) === 0
+          ? 'never reaches 95% in 40 epochs'
+          : `first reaches 95% at epoch ${reach(run)}`;
+      const percent = (value: number) => `${Math.round(value * 100)}%`;
+      let message = `With batch norm it ${say(normalised)}. Without, it ${say(plain)}.`;
+      if (reach(plain) === 0)
+        message += ` It ends at only ${percent(plain.accuracy.at(-1)!)}: the rate is too small for it.`;
+      else if (reach(plain) <= reach(normalised) + 2)
+        message += ` At this large rate the small network learns fast without it too, and batch norm's test accuracy wobbles more, ending at ${percent(normalised.accuracy.at(-1)!)}.`;
+      this.querySelector('.result')!.textContent = message;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Test accuracy by epoch at learning rate ${rates[index]}. ${message}`,
+      );
+    }
+  }
+
+  customElements.define('batch-norm-comparison-explorer', BatchNormComparisonExplorer);
+</script>
+
+<style>
+  batch-norm-comparison-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 14px 0;
+    border-top: var(--line);
+  }
+
+  .axis {
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .grid {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .normalised {
+    stroke: var(--colour-green);
+    stroke-width: 5;
+  }
+
+  .plain {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+    stroke-dasharray: 10 7;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .note {
+    padding: 10px 20px 14px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+</style>

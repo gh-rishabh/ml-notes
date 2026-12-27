@@ -1,0 +1,40 @@
+---
+title: Benefits and limits
+shortTitle: Benefits and limits
+intro: Batch normalisation makes training more stable and faster, adds a little regularisation, and makes weight initialisation matter less.
+---
+
+The same network, trained on two noisy rings, with and without batch normalisation:
+
+<BatchNormComparisonExplorer />
+
+At the usual learning rates (0.01 and 0.1), batch normalisation reaches 95% far sooner. At 0.5, this small network learns fast without it too. Batch normalisation helps most when training is slow or unstable, and in deeper networks.
+
+## Four benefits
+
+<TermList>
+  <Term name="More stable">
+    Training works for a wider range of hyperparameter values, so they are easier to tune.
+  </Term>
+  <Term name="Faster">
+    Higher learning rates are safe, so it reaches a good solution in fewer epochs.
+  </Term>
+  <Term name="A little regularisation">
+    μ and σ change from batch to batch, which adds some noise to each layer, and that slightly reduces overfitting. It is weak, so
+    still use dropout or other regularisation when you need it.
+  </Term>
+  <Term name="Weight initialisation matters less">
+    Each layer's values are rescaled anyway, so a poor starting scale does less harm.
+  </Term>
+</TermList>
+
+## Limits
+
+- **Small batches.** With very small batches, such as 2 to 8 points, μ and σ are noisy and batch normalisation works worse
+- **Different at test time.** Training uses batch statistics and testing uses running averages, so results can differ a little
+- **The bias is wasted.** Subtracting μ removes the layer's bias b, and β does its job. That is why people often write `Dense(64, use_bias=False)` before `BatchNormalization()`
+
+<Callout>
+  Batch normalisation is now used in most deep networks, especially convolutional networks. Add it, then check whether training gets
+  faster.
+</Callout>

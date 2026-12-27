@@ -1,5 +1,22 @@
 [
   {
+    "topicId": "batch-normalisation",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Batch normalisation",
+    "request": "Yes and skill is updated also check",
+    "removed": [],
+    "added": [
+      "Part 1: what batch normalisation is and the two reasons for it, with drawings of where it sits in a layer and of covariate shift.",
+      "Part 2: how it works, with a moving step-by-step demo of one neuron's batch being normalised, scaled and shifted.",
+      "Part 3: running averages for test time, with a real graph of a neuron's batch mean drifting during training, plus parameter counts and Keras code.",
+      "Part 4: benefits and limits, with a real experiment training the same network with and without batch normalisation at three learning rates.",
+      "Corrected: normalising gives mean 0 and spread 1, not values between 0 and 1; Keras keeps a running variance, not a standard deviation; the internal covariate shift explanation is disputed.",
+      "Added: the bias before batch normalisation is wasted, and very small batches make it work worse."
+    ]
+  },
+  {
     "topicId": "forward-propagation",
     "version": 3,
     "date": "2026-12-27",

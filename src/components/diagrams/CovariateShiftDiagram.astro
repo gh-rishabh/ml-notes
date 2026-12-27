@@ -1,0 +1,104 @@
+---
+/** Covariate shift: the rule that separates the classes stays the same, but the inputs move to a new area. */
+import { createRandom } from '@/lib/ensembles';
+
+const random = createRandom(17);
+for (let warmUp = 0; warmUp < 10; warmUp += 1) random();
+const PANEL_WIDTH = 210;
+const PANEL_TOP = 50;
+const PANEL_HEIGHT = 210;
+/** Points near a centre (in 0 to 1 units), each on its side of the line x + y = 1. */
+const cloud = (centreX: number, centreY: number) =>
+  Array.from({ length: 16 }, (_, index) => {
+    const x = centreX + (random() - 0.5) * 0.36;
+    const y = centreY + (random() - 0.5) * 0.36;
+    return { x, y, isRose: x + y > 1 + 0.03 * (index % 2) };
+  }).filter((point) => Math.abs(point.x + point.y - 1) > 0.04);
+const panels = [
+  { left: 20, title: 'Training data', points: cloud(0.3, 0.6) },
+  { left: 250, title: 'New data', points: cloud(0.68, 0.34) },
+];
+const toX = (left: number, x: number) => left + x * PANEL_WIDTH;
+const toY = (y: number) => PANEL_TOP + (1 - y) * PANEL_HEIGHT;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 340"
+    role="img"
+    aria-label="Two panels with the same dashed dividing line. In the training data, the points sit in the upper left. In the new data, they sit in the lower right. Roses, drawn as squares, are still on one side of the line and other flowers, drawn as crosses, on the other. The rule did not change, but the inputs moved."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {panels.map((panel) => (
+      <>
+        <text x={panel.left + PANEL_WIDTH / 2} y="32" text-anchor="middle" fill="var(--colour-ink)">
+          {panel.title}
+        </text>
+        <rect
+          x={panel.left}
+          y={PANEL_TOP}
+          width={PANEL_WIDTH}
+          height={PANEL_HEIGHT}
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+        />
+        <path
+          d={`M${toX(panel.left, 0)} ${toY(1)} L${toX(panel.left, 1)} ${toY(0)}`}
+          stroke="var(--colour-ink)"
+          stroke-width="2.5"
+          stroke-dasharray="10 7"
+        />
+        {panel.points.map((point) =>
+          point.isRose ? (
+            <rect
+              x={toX(panel.left, point.x) - 7}
+              y={toY(point.y) - 7}
+              width="14"
+              height="14"
+              fill="var(--colour-pink-deep)"
+            />
+          ) : (
+            <path
+              d={`M${toX(panel.left, point.x) - 7} ${toY(point.y) - 7} l14 14 m0 -14 l-14 14`}
+              stroke="var(--colour-blue)"
+              stroke-width="3"
+            />
+          ),
+        )}
+      </>
+    ))}
+    <rect x="20" y="288" width="14" height="14" fill="var(--colour-pink-deep)"></rect>
+    <text x="44" y="302" fill="var(--colour-ink)">
+      roses
+    </text>
+    <path d="M150 288 l14 14 m0 -14 l-14 14" stroke="var(--colour-blue)" stroke-width="3"></path>
+    <text x="176" y="302" fill="var(--colour-ink)">
+      other flowers
+    </text>
+    <path
+      d="M20 326 H60"
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+      stroke-dasharray="10 7"
+    ></path>
+    <text x="70" y="334" fill="var(--colour-ink)">
+      the same rule in both
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

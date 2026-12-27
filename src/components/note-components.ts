@@ -77,6 +77,9 @@ import WarmupScheduleGraph from './diagrams/WarmupScheduleGraph.astro';
 import WeightMatrixDiagram from './diagrams/WeightMatrixDiagram.astro';
 import WeightSpreadDiagram from './diagrams/WeightSpreadDiagram.astro';
 import WeightSymmetryDiagram from './diagrams/WeightSymmetryDiagram.astro';
+import BatchNormPlacementDiagram from './diagrams/BatchNormPlacementDiagram.astro';
+import CovariateShiftDiagram from './diagrams/CovariateShiftDiagram.astro';
+import RunningMeanGraph from './diagrams/RunningMeanGraph.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -138,6 +141,8 @@ import TreeDepthExplorer from './interactive/TreeDepthExplorer.astro';
 import VanishingGradientExplorer from './interactive/VanishingGradientExplorer.astro';
 import WeightShrinkExplorer from './interactive/WeightShrinkExplorer.astro';
 import ZeroConstantExplorer from './interactive/ZeroConstantExplorer.astro';
+import BatchNormStepsDemo from './interactive/BatchNormStepsDemo.astro';
+import BatchNormComparisonExplorer from './interactive/BatchNormComparisonExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -148,6 +153,11 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  BatchNormComparisonExplorer,
+  BatchNormStepsDemo,
+  RunningMeanGraph,
+  CovariateShiftDiagram,
+  BatchNormPlacementDiagram,
   ActivationSlopeGraph,
   ArchitectureChangesDiagram,
   AssumptionChecksDiagram,

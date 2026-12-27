@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "weight-initialisation",
+  "featuredTopicId": "batch-normalisation",
   "subjects": [
     {
       "id": "machine-learning",
@@ -125,6 +125,10 @@
         {
           "id": "weight-initialisation",
           "name": "Weight initialisation"
+        },
+        {
+          "id": "batch-normalisation",
+          "name": "Batch normalisation"
         },
         {
           "id": "cnn",

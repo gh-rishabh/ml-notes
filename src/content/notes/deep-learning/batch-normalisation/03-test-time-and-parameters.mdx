@@ -1,0 +1,58 @@
+---
+title: Test time and parameters
+shortTitle: Test time
+intro: At test time there is no batch to take a mean from, so the network uses running averages it kept during training.
+---
+
+During training, μ and σ come from each mini-batch. But a prediction is often for **one** point. There is no batch, so where do μ and σ come from?
+
+## Running averages
+
+During training, each neuron also keeps an **exponential moving average** of its batch means and variances:
+
+<Formula>running mean = 0.99 × running mean + 0.01 × batch mean</Formula>
+
+The same is done for the variance. At test time, these saved averages take the place of μ and σ².
+
+<RunningMeanGraph />
+
+Here is a real run of the network from part 4. The thin line is one second-layer neuron's batch mean, batch by batch.
+
+- It **drifts** from about 0.2 to about 0.6 as the earlier layer's weights change. This is internal covariate shift, happening for real
+- It wobbles from batch to batch, because each batch has different points
+- The running average starts at 0, then follows it smoothly. At test time, its last value is used
+
+## Parameters
+
+Each neuron gets **4** numbers:
+
+- **γ and β**: trainable, learned by backpropagation
+- **running mean and running variance**: non-trainable, just averages
+
+So a batch normalisation layer after a layer of 3 neurons adds:
+
+<NumberTiles
+  tiles={[
+    { value: '12', label: 'parameters in all' },
+    { value: '6', label: 'trainable: γ and β' },
+    { value: '6', label: 'non-trainable: running averages' },
+  ]}
+/>
+
+## In Keras
+
+```python
+model = Sequential([
+    Dense(3, activation='relu',
+          input_dim=2),
+    BatchNormalization(),
+    Dense(2, activation='relu'),
+    BatchNormalization(),
+    Dense(1, activation='sigmoid'),
+])
+```
+
+- Add a `BatchNormalization()` layer after each layer you want normalised. Do not add one after the output layer
+- `model.summary()` shows the non-trainable parameters
+- Keras switches by itself: batch statistics during `fit`, running averages during `predict` and `evaluate`
+- This puts batch normalisation after the activation. To put it before, use `Dense(3)` with no activation, then `BatchNormalization()`, then `Activation('relu')`

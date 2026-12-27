@@ -1,0 +1,111 @@
+---
+/** Where batch normalisation sits inside a hidden layer: after the weighted sum, before the activation. */
+const boxes = [
+  { y: 10, label: 'Inputs from the layer before', note: '', colour: 'var(--colour-surface)' },
+  { y: 100, label: 'Weighted sum: z = w·x + b', note: '', colour: 'var(--colour-mint-pale)' },
+  {
+    y: 190,
+    label: 'Batch norm: ẑ = (z − μ) ÷ σ',
+    note: 'μ, σ from this mini-batch',
+    colour: 'var(--colour-yellow)',
+  },
+  {
+    y: 300,
+    label: 'Scale and shift: γẑ + β',
+    note: 'γ, β learned',
+    colour: 'var(--colour-yellow)',
+  },
+  { y: 410, label: 'Activation, such as ReLU', note: '', colour: 'var(--colour-mint-pale)' },
+];
+const HEIGHT = 62;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 515"
+    role="img"
+    aria-label="Inside one hidden layer, from top to bottom: inputs from the layer before, the weighted sum z, batch normalisation using the mini-batch's mean and standard deviation, scale by γ and shift by β, which are learned, then the activation such as ReLU. The two batch normalisation boxes are marked with a thick border."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="placement-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    {boxes.map((box, index) => (
+      <>
+        <rect
+          x="20"
+          y={box.y}
+          width="440"
+          height={HEIGHT}
+          fill={box.colour}
+          stroke="var(--colour-ink)"
+          stroke-width={box.note ? 4 : 2}
+        />
+        <text
+          x="240"
+          y={box.y + (box.note ? 27 : 40)}
+          text-anchor="middle"
+          fill="var(--colour-ink)"
+        >
+          {box.label}
+        </text>
+        {box.note && (
+          <text
+            x="240"
+            y={box.y + 53}
+            text-anchor="middle"
+            fill="var(--colour-ink-soft)"
+            font-size="20"
+            font-weight="500"
+          >
+            {box.note}
+          </text>
+        )}
+        {index < boxes.length - 1 && (
+          <path
+            d={`M240 ${box.y + HEIGHT} V${boxes[index + 1]!.y - 4}`}
+            stroke="var(--colour-ink)"
+            stroke-width="2.5"
+            marker-end="url(#placement-arrow)"
+          />
+        )}
+      </>
+    ))}
+    <text
+      x="240"
+      y="506"
+      text-anchor="middle"
+      fill="var(--colour-ink-soft)"
+      font-size="20"
+      font-weight="500"
+    >
+      The thick boxes are what batch norm adds
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+</style>

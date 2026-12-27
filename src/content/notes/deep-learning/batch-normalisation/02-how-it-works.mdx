@@ -1,0 +1,36 @@
+---
+title: How batch normalisation works
+shortTitle: How it works
+intro: For each neuron, take its values for the mini-batch, subtract their mean, divide by their spread, then scale by γ and shift by β.
+---
+
+Watch one neuron's 4 values in a mini-batch go through it, step by step.
+
+<BatchNormStepsDemo />
+
+What to notice: after subtracting the mean and dividing, the values sit close around 0, whatever they were before. Then γ stretches them and β moves them. It uses 4 points to keep it small. A real batch has 32 or more.
+
+## The steps
+
+For each neuron in the layer, and each mini-batch of m points:
+
+<Formula>μ = (z<sub>1</sub> + z<sub>2</sub> + … + z<sub>m</sub>) ÷ m</Formula>
+<Formula>σ² = average of (z − μ)²</Formula>
+<Formula>ẑ = (z − μ) ÷ √(σ² + ε)</Formula>
+<Formula>y = γẑ + β</Formula>
+
+Then y goes into the activation function.
+
+- **μ and σ²** come from the **current mini-batch**. That is why it is called **batch** normalisation, and why it is used with mini-batch gradient descent
+- **ε** is a tiny number (0.001 in Keras). It stops a division by 0 if every value in the batch is the same
+- After this, ẑ has mean 0 and standard deviation 1. That does **not** mean it lies between 0 and 1: values like −1.2 or 1.5 are normal
+
+## γ and β
+
+- **γ (scale)** and **β (shift)** are **learned**, by backpropagation, just like the weights. They start at γ = 1 and β = 0
+- **Every neuron** has its own γ and β
+- Why scale and shift after normalising? Sometimes mean 0 and spread 1 is not what the layer needs. γ and β give it the freedom to choose. If it learns γ = σ and β = μ, it undoes the normalisation completely
+
+## Before or after the activation?
+
+The original paper normalises z **before** the activation, as above. Putting batch normalisation **after** the activation is also common, and works too.

@@ -1,0 +1,97 @@
+---
+/**
+ * A real run: one second-layer neuron's batch mean of z, batch by batch, and the running average
+ * Keras keeps of it for test time.
+ */
+import {
+  makeCirclesSample,
+  trainCircleClassifier,
+  BATCH_NORM_MOMENTUM,
+} from '@/lib/batch-normalisation';
+
+const { batchMeans, runningMeans } = trainCircleClassifier(makeCirclesSample(), {
+  batchNorm: true,
+  learningRate: 0.1,
+});
+const LEFT = 60;
+const RIGHT = 465;
+const TOP = 20;
+const BOTTOM = 250;
+const MIN = -0.2;
+const MAX = 0.8;
+const toX = (index: number) => LEFT + (index / (batchMeans.length - 1)) * (RIGHT - LEFT);
+const toY = (value: number) => BOTTOM - ((value - MIN) / (MAX - MIN)) * (BOTTOM - TOP);
+const line = (values: number[]) =>
+  values
+    .map(
+      (value, index) =>
+        `${index === 0 ? 'M' : 'L'}${toX(index).toFixed(1)} ${toY(value).toFixed(1)}`,
+    )
+    .join(' ');
+const first = batchMeans[0]!;
+const last = batchMeans.at(-1)!;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 370"
+    role="img"
+    aria-label={`Real training on sample data. Over ${batchMeans.length} mini-batches, one neuron's batch mean of z wobbles and drifts from ${first.toFixed(2)} to ${last.toFixed(2)}. The running average starts at 0 and follows it smoothly, ending at ${runningMeans.at(-1)!.toFixed(2)}.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <path d={`M${LEFT} ${toY(0)} H${RIGHT}`} stroke="var(--colour-line)" stroke-width="1.5"></path>
+    <path
+      d={`M${LEFT} ${TOP} V${BOTTOM} H${RIGHT}`}
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+    ></path>
+    <path d={line(batchMeans)} stroke="var(--colour-ink-soft)" stroke-width="1.5"></path>
+    <path
+      d={line(runningMeans)}
+      stroke="var(--colour-blue)"
+      stroke-width="5"
+      stroke-dasharray="14 6"
+    ></path>
+    <text x={LEFT - 10} y={toY(0.6) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      0.6
+    </text>
+    <text x={LEFT - 10} y={toY(0) + 8} text-anchor="end" fill="var(--colour-ink-soft)">
+      0
+    </text>
+    <text x={LEFT} y={BOTTOM + 30} fill="var(--colour-ink-soft)">
+      epoch 1
+    </text>
+    <text x={RIGHT} y={BOTTOM + 30} text-anchor="end" fill="var(--colour-ink-soft)">
+      epoch 40
+    </text>
+    <path d="M20 312 H60" stroke="var(--colour-ink-soft)" stroke-width="1.5"></path>
+    <text x="70" y="320" fill="var(--colour-ink)">
+      mean of each batch
+    </text>
+    <path
+      d="M20 352 H60"
+      stroke="var(--colour-blue)"
+      stroke-width="5"
+      stroke-dasharray="14 6"
+    ></path>
+    <text x="70" y="360" fill="var(--colour-ink)">
+      running average ({BATCH_NORM_MOMENTUM})
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

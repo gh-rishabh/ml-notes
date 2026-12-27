@@ -1,0 +1,41 @@
+---
+title: What batch normalisation is, and why
+shortTitle: What and why
+intro: Batch normalisation scales the values inside each hidden layer to mean 0 and spread 1 for every mini-batch. It makes training faster and more stable.
+---
+
+We already scale the **inputs** of a network. Batch normalisation (2015) does the same for the values **inside** the network: each hidden layer's values are scaled to mean **0** and standard deviation **1**, for every mini-batch.
+
+<BatchNormPlacementDiagram />
+
+It is used layer by layer, and only on the layers you choose. It does not have to be on every layer.
+
+## Reason 1: the same reason we scale inputs
+
+Take two inputs on very different scales, such as CGPA (around 7) and IQ (around 100). The picture below uses age and salary, which have the same problem.
+
+<ScalingPathExplorer />
+
+- Unscaled, the loss surface is a long, stretched bowl. A big learning rate overshoots in the steep direction, so you must use a small one, and training is slow
+- Scaled, the bowl is round. Bigger steps are safe, so training is faster and more stable
+- A hidden layer's outputs are the **inputs to the next layer**. So it makes sense to scale them too
+
+## Reason 2: internal covariate shift
+
+**Covariate shift** first. A model learns from inputs with one distribution, and then meets inputs with a different one, even though the rule linking input and output has not changed.
+
+<CovariateShiftDiagram />
+
+For example, a model learns to tell roses from other flowers, but every rose in training is red. Then it is tested on white, pink and yellow roses. A rose is still a rose, but the inputs look different, so the model does worse and needs retraining.
+
+**Internal covariate shift** is the same problem inside the network. Look at layer 3 on its own: its inputs are layer 2's outputs. Those depend on layer 2's weights, which change at every step. So layer 3 keeps learning from inputs whose distribution keeps moving.
+
+- It is like a whispering game: the message changes a little at every child, so the last one hears something different
+- Batch normalisation pins each layer's values to mean 0 and spread 1, so the next layer gets steadier ground
+- Without it, you need a smaller learning rate and more careful weight initialisation
+
+<Callout>
+  Internal covariate shift was the reason given when batch normalisation was invented. Later research (Santurkar et al., 2018) found
+  that batch normalisation helps even when this shift is not reduced. The main reason seems to be that it makes the loss surface
+  smoother, so bigger steps are safe. Both explanations end in the same place: faster, more stable training.
+</Callout>
