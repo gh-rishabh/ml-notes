@@ -1,5 +1,44 @@
 [
   {
+    "topicId": "forward-propagation",
+    "version": 3,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "A network that learns, step by step",
+    "request": "You can add it but don't change the notes already added in the website you can only add diagrams if required",
+    "removed": [],
+    "added": [
+      "In part 5: a moving demo of the same tiny network. It predicts, sees its mistake, changes its weights and tries again, from 60% to 83% in 4 tries.",
+      "No words or pictures of the note were changed."
+    ]
+  },
+  {
+    "topicId": "backpropagation",
+    "version": 4,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "The training loop as a flowing diagram",
+    "request": "You can add it but don't change the notes already added in the website you can only add diagrams if required",
+    "removed": [],
+    "added": [
+      "In part 2: a flowing diagram of the training loop. Tap a box to see what it does.",
+      "No words or pictures of the note were changed."
+    ]
+  },
+  {
+    "topicId": "website",
+    "version": 15,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Flowing diagrams for notes",
+    "request": "You can add it but don't change the notes already added in the website you can only add diagrams if required",
+    "removed": [],
+    "added": [
+      "A flowing diagram that any note can use: boxes, lines with moving squares, and one sentence for each box.",
+      "The maths for a tiny network that learns from one student, with tests."
+    ]
+  },
+  {
     "topicId": "weight-initialisation",
     "version": 1,
     "date": "2026-12-26",
