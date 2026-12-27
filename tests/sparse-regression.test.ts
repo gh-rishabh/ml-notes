@@ -84,3 +84,27 @@ describe('RMSProp on it', () => {
     expect(run.distance).toBeGreaterThan(0.1);
   });
 });
+
+describe('Adam on it', () => {
+  it('settles where RMSProp, with the same η = 0.3, keeps jittering', () => {
+    const adam = runSparseOptimizer(data, 'adam', 0.3, 200);
+    const rmsprop = runSparseOptimizer(data, 'rmsprop', 0.3, 200, 0.9);
+    const momentum = runSparseOptimizer(data, 'momentum', 0.5, 200);
+    expect(adam.settledAt).toBe(66);
+    expect(rmsprop.settledAt).toBe(0);
+    expect(momentum.settledAt).toBe(76);
+  });
+
+  it('moves each weight by exactly η on its first step, thanks to bias correction', () => {
+    const [, first] = runSparseOptimizer(data, 'adam', 0.1, 5).points;
+    expect(first![0]).toBeCloseTo(-1.9, 6);
+    expect(first![1]).toBeCloseTo(-1.9, 6);
+  });
+
+  it('takes a first step over 3 times too big without bias correction', () => {
+    const [, first] = runSparseOptimizer(data, 'adam', 0.1, 5, 0.9, {
+      biasCorrection: false,
+    }).points;
+    expect((first![0] + 2) / 0.1).toBeCloseTo(Math.sqrt(10), 2);
+  });
+});

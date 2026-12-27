@@ -1,7 +1,7 @@
 /**
  * A line y = w × x + b fitted to data where x is a sparse feature (1 in 10 rows of 100, 0 elsewhere),
- * by plain gradient descent, momentum, AdaGrad or RMSProp. It shows why one learning rate for every
- * weight fails, and how the adaptive optimizers fix it.
+ * by plain gradient descent, momentum, AdaGrad, RMSProp or Adam. It shows why one learning rate for
+ * every weight fails, and how the adaptive optimizers fix it.
  */
 import { createRandom } from './ensembles';
 
@@ -47,7 +47,7 @@ export function sparseBestFit({ x, y }: SparseSample): [number, number] {
   return [w, (sumY - w * sumX) / rows];
 }
 
-export type SparseOptimizer = 'descent' | 'momentum' | 'adagrad' | 'rmsprop';
+export type SparseOptimizer = 'descent' | 'momentum' | 'adagrad' | 'rmsprop' | 'adam';
 
 export interface SparseRun {
   points: [number, number][];
@@ -66,8 +66,10 @@ export function runSparseOptimizer(
   optimizer: SparseOptimizer,
   learningRate: number,
   steps = 100,
-  /** Momentum's β, or RMSProp's β for its average of squared gradients. */
+  /** Momentum's β, RMSProp's β for its average of squared gradients, or Adam's β₁. */
   beta = 0.9,
+  /** Adam only: β₂ for its average of squared gradients, and whether to correct the start at 0. */
+  { beta2 = 0.999, biasCorrection = true } = {},
 ): SparseRun {
   let [w, b] = SPARSE_START;
   let velocityW = 0;
@@ -86,6 +88,20 @@ export function runSparseOptimizer(
       velocityB = beta * velocityB + learningRate * slopeB;
       w -= velocityW;
       b -= velocityB;
+    } else if (optimizer === 'adam') {
+      // Momentum's average of gradients (m) and RMSProp's average of squared gradients (v).
+      velocityW = beta * velocityW + (1 - beta) * slopeW;
+      velocityB = beta * velocityB + (1 - beta) * slopeB;
+      squaresW = beta2 * squaresW + (1 - beta2) * slopeW ** 2;
+      squaresB = beta2 * squaresB + (1 - beta2) * slopeB ** 2;
+      const count = step + 1;
+      const correctM = biasCorrection ? 1 - beta ** count : 1;
+      const correctV = biasCorrection ? 1 - beta2 ** count : 1;
+      const rateW = learningRate / (Math.sqrt(squaresW / correctV) + EPSILON);
+      const rateB = learningRate / (Math.sqrt(squaresB / correctV) + EPSILON);
+      rates.push([rateW, rateB]);
+      w -= (rateW * velocityW) / correctM;
+      b -= (rateB * velocityB) / correctM;
     } else {
       if (optimizer === 'adagrad') {
         // AdaGrad adds up every squared gradient, so v only grows.

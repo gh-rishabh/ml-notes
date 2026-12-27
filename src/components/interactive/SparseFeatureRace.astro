@@ -145,7 +145,7 @@ const [bestW, bestB] = sparseBestFit(data);
   } from '@/lib/sparse-regression';
 
   const STEPS = 100;
-  type Racer = Exclude<SparseOptimizer, 'rmsprop'>;
+  type Racer = Exclude<SparseOptimizer, 'rmsprop' | 'adam'>;
   const OPTIMIZERS: Racer[] = ['descent', 'momentum', 'adagrad'];
   const NAMES: Record<Racer, string> = {
     descent: 'Gradient descent',
