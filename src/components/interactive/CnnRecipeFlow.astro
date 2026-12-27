@@ -1,0 +1,80 @@
+---
+/** The usual CNN recipe as a flowing diagram: convolution and pooling repeat, then flatten and fully connected layers. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'image', color: 'var(--colour-yellow)' },
+  { name: 'feature maps', color: 'var(--colour-green)' },
+  { name: 'list of numbers', color: 'var(--colour-blue)' },
+  { name: 'probabilities', color: 'var(--colour-ink)' },
+];
+const boxes = [
+  {
+    name: 'Image',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-yellow)',
+    says: 'The input: height × width × channels, for example 32 × 32 × 1.',
+  },
+  {
+    name: 'Conv + ReLU',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-mint)',
+    says: 'Many filters slide over the input and make a stack of feature maps. An activation such as ReLU follows.',
+  },
+  {
+    name: 'Pooling',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-mint)',
+    says: 'Shrinks every map, usually by half. The conv and pooling pair can repeat as many times as you like.',
+  },
+  {
+    name: 'Flatten',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-sky)',
+    says: 'Unrolls the last stack of maps into one long list of numbers.',
+  },
+  {
+    name: 'Dense layers',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-sky)',
+    says: 'One or more fully connected layers, like an ordinary neural network, combine the features.',
+  },
+  {
+    name: 'Output',
+    x: 20,
+    y: 344,
+    color: 'var(--colour-sky)',
+    says: 'One sigmoid neuron for two classes, or softmax with one neuron per class.',
+  },
+  {
+    name: 'Prediction',
+    x: 20,
+    y: 234,
+    color: 'var(--colour-paper)',
+    says: 'The class with the highest probability, for example "this digit is a 7".',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 64], to: [85, 124], carries: 'image' },
+  { from: [150, 139], to: [230, 139], carries: 'feature maps' },
+  { from: [230, 162], to: [150, 162], carries: 'feature maps' },
+  { from: [295, 174], to: [295, 234], carries: 'feature maps' },
+  { from: [295, 284], to: [295, 344], carries: 'list of numbers' },
+  { from: [230, 369], to: [150, 369], carries: 'list of numbers' },
+  { from: [85, 344], to: [85, 284], carries: 'probabilities' },
+];
+---
+
+<FlowingDiagram
+  label="The usual CNN recipe. An image goes into a convolution layer with ReLU, then pooling. The two arrows between them show that this pair can repeat. Then flatten, dense layers and the output layer, which gives the prediction."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="The arrow back from pooling to convolution means the pair repeats. In a real network each repeat is a new layer with its own filters, not a loop."
+/>

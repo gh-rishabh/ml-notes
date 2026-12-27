@@ -176,6 +176,8 @@ import StrideSlideDemo from './interactive/StrideSlideDemo.astro';
 import PoolingMemoryExplorer from './interactive/PoolingMemoryExplorer.astro';
 import PoolingStepDemo from './interactive/PoolingStepDemo.astro';
 import ShiftInvarianceExplorer from './interactive/ShiftInvarianceExplorer.astro';
+import CnnRecipeFlow from './interactive/CnnRecipeFlow.astro';
+import LeNetWalkthrough from './interactive/LeNetWalkthrough.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -186,6 +188,8 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  CnnRecipeFlow,
+  LeNetWalkthrough,
   FeatureLocationDiagram,
   GlobalPoolingDiagram,
   PoolingMemoryExplorer,

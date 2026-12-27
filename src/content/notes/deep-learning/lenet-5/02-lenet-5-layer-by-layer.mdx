@@ -1,0 +1,42 @@
+---
+title: LeNet-5, layer by layer
+shortTitle: LeNet-5
+intro: LeNet-5 reads handwritten digits. A 32 × 32 image goes through two rounds of convolution and pooling, then three fully connected layers that end in 10 outputs.
+---
+
+## Where it came from
+
+**Yann LeCun**, often called the father of CNNs, worked on reading handwritten numbers. His team built an early CNN to read zip codes for the **US Postal Service** in 1989. In **1998** they published LeNet-5 in the paper "Gradient-Based Learning Applied to Document Recognition". Systems built on it read the amounts on **bank cheques**, and by the late 1990s they handled a large share of all cheques in the US.
+
+## The layers
+
+<LeNetWalkthrough />
+
+What to notice:
+
+- The input is a **32 × 32** greyscale image. MNIST digits are 28 × 28, so they are padded to 32 × 32 first.
+- Each **5 × 5** convolution takes 4 off the side, and each **2 × 2** pooling halves it: 32 → 28 → 14 → 10 → 5.
+- The maps get **smaller** but **more numerous**: 1 → 6 → 16. Most later CNNs do the same.
+- The pooling is **average** pooling, not max.
+- The activation is **tanh**, not ReLU. ReLU only became the usual choice after AlexNet in 2012.
+
+## Why "5"
+
+LeNet-5 has **5 layers with learned weights**: 2 convolution layers and 3 fully connected layers. Pooling and flattening have nothing to learn, so they are not counted.
+
+## LeNet-5 in Keras
+
+```python
+model = Sequential([
+    Conv2D(6, kernel_size=5, activation='tanh', input_shape=(32, 32, 1)),
+    AveragePooling2D(pool_size=2, strides=2),
+    Conv2D(16, kernel_size=5, activation='tanh'),
+    AveragePooling2D(pool_size=2, strides=2),
+    Flatten(),
+    Dense(120, activation='tanh'),
+    Dense(84, activation='tanh'),
+    Dense(10, activation='softmax'),
+])
+```
+
+With 28 × 28 MNIST images, use `input_shape=(28, 28, 1)` and `padding='same'` in the first `Conv2D`. It then gives the same 28 × 28 × 6 output.

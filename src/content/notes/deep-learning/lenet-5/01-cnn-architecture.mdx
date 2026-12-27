@@ -1,0 +1,34 @@
+---
+title: The shape of a CNN
+shortTitle: CNN shape
+intro: Almost every CNN follows one recipe. Convolution and pooling repeat a few times, then the result is flattened and passed through fully connected layers to the output.
+---
+
+## The recipe
+
+Convolution, padding, strides and pooling fit together into one pattern:
+
+1. **Input:** an image, such as 32 × 32 × 3 for a colour image.
+2. **Convolution layer:** many filters, each making one feature map, followed by an activation such as ReLU.
+3. **Pooling layer:** shrinks every map.
+4. **Repeat** steps 2 and 3 as many times as needed.
+5. **Flatten:** the last stack of maps becomes one long list.
+6. **Fully connected layers:** one or more, like an ordinary neural network.
+7. **Output layer:** one sigmoid neuron for two classes, or softmax with one neuron per class.
+
+<CnnRecipeFlow />
+
+Tap a box to see what it does. The squares show what travels between the parts: an image, then feature maps, then a plain list of numbers, then probabilities.
+
+## Different choices, different architectures
+
+Famous CNNs all follow this recipe. They differ in the choices:
+
+- how many convolution layers, and how many filters in each
+- the filter size, stride and padding
+- max or average pooling
+- how many fully connected layers, and how many neurons in each
+- the activation function
+- whether they use dropout or batch normalisation
+
+Many of these architectures came from the **ImageNet** competition, a hard contest to classify over a million images into 1,000 classes. The best known are **AlexNet**, **VGG**, **GoogLeNet** (Inception) and **ResNet**. The first famous one, which came before all of them, is **LeNet-5**.

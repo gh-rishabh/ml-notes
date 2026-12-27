@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "pooling",
+  "featuredTopicId": "lenet-5",
   "subjects": [
     {
       "id": "machine-learning",
@@ -157,6 +157,10 @@
         {
           "id": "pooling",
           "name": "Pooling"
+        },
+        {
+          "id": "lenet-5",
+          "name": "CNN architecture and LeNet-5"
         },
         {
           "id": "cnn",

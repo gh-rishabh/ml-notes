@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "lenet-5",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "CNN architecture and LeNet-5",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: the shape of a CNN, with a flowing diagram of the recipe (convolution and pooling repeating, then flatten, dense layers and output) and the choices that make different architectures.",
+      "Part 2: LeNet-5 layer by layer, with a moving walkthrough of every layer's output shape and parameters, why it is called 5, and the model in Keras.",
+      "Part 3: where the parameters are, with a bar chart per layer, how to count them, and how the 1998 network differed from the Keras version.",
+      "Corrected: the zip-code reader was for the US Postal Service, and LeNet-5 read bank cheques; the total is 61,706 parameters, 78% in the first dense layer; '5' counts the layers with learned weights; MNIST's 28 × 28 digits are padded to 32 × 32."
+    ]
+  },
+  {
     "topicId": "pooling",
     "version": 1,
     "date": "2026-12-27",

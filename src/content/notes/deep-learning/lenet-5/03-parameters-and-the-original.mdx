@@ -1,0 +1,40 @@
+---
+title: Where the parameters are
+shortTitle: Parameters
+intro: LeNet-5 has 61,706 learned parameters, and most of them are in the first fully connected layer, not in the convolution layers.
+---
+
+## Parameters per layer
+
+<BarComparison
+  bars={[
+    { name: 'Conv 1', value: 156 },
+    { name: 'Conv 2', value: 2416 },
+    { name: 'Dense 120', value: 48120 },
+    { name: 'Dense 84', value: 10164 },
+    { name: 'Output', value: 850 },
+  ]}
+/>
+
+The total is **61,706**. The two convolution layers have only 2,572 between them, because the same small filters are used at every position. The first fully connected layer has **48,120**, which is **78%** of all of them, because every one of its 120 neurons connects to all 400 numbers.
+
+This is true of many CNNs: the fully connected layers at the end hold most of the parameters. That is one reason later networks replaced Flatten with global average pooling.
+
+## How to count them
+
+- **Convolution:** (filter width × filter height × input depth + 1 bias) × number of filters. Conv 2: (5 × 5 × 6 + 1) × 16 = 2,416.
+- **Fully connected:** inputs × neurons + neurons. Dense 120: 400 × 120 + 120 = 48,120.
+- **Pooling and flatten:** 0.
+
+## The original paper was a little different
+
+The Keras version above is the usual simplified copy. The 1998 network differed in a few details:
+
+| Part | Keras version | Original LeNet-5 |
+| --- | --- | --- |
+| Pooling | Average, nothing to learn | Average, then one learned weight and bias per map |
+| Second convolution | Each filter sees all 6 maps | Each filter sees only some of the 6 maps, to save work |
+| Activation | tanh | A scaled tanh |
+| Output | Softmax | Units that measure the distance to a pattern for each digit |
+
+The ideas are the same, and every CNN since builds on them.
