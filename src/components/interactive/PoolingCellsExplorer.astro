@@ -1,0 +1,189 @@
+---
+/**
+ * Three simple cells, each watching a small patch for a vertical edge, and one complex cell that keeps
+ * the strongest of them. Moving the bar shows why the complex cell does not care exactly where it is.
+ */
+import RangeSlider from './RangeSlider.astro';
+
+const FIELDS = [
+  { from: 20, to: 160 },
+  { from: 170, to: 310 },
+  { from: 320, to: 460 },
+];
+---
+
+<pooling-cells-explorer data-fields={JSON.stringify(FIELDS)}>
+  <form autocomplete="off">
+    <div class="slider">
+      <RangeSlider id="pooling-bar" name="Bar position" min={20} max={460} step={5} value={90} />
+    </div>
+    <svg viewBox="0 0 480 360" role="img" aria-label="" font-size="23" font-weight="600">
+      <rect class="screen" x="10" y="10" width="460" height="80"></rect>
+      <line class="bar" data-bar x1="90" y1="20" x2="90" y2="80"></line>
+      {FIELDS.map((field) => (
+        <rect class="field" x={field.from} y="98" width={field.to - field.from} height="10" />
+      ))}
+      {FIELDS.map((field, index) => {
+        const centre = (field.from + field.to) / 2;
+        return (
+          <>
+            <rect
+              class="simple"
+              data-simple={index}
+              x={centre - 66}
+              y="130"
+              width="132"
+              height="70"
+            />
+            <text x={centre} y="160" text-anchor="middle">
+              simple {index + 1}
+            </text>
+            <text
+              class="percent"
+              data-simple-value={index}
+              x={centre}
+              y="190"
+              text-anchor="middle"
+            />
+            <path class="wire" d={`M${centre} 200 L240 260`} />
+          </>
+        );
+      })}
+      <rect class="complex" data-complex x="110" y="260" width="260" height="76"></rect>
+      <text x="240" y="292" text-anchor="middle">
+        complex cell: max
+      </text>
+      <text class="percent" data-complex-value x="240" y="324" text-anchor="middle"></text>
+    </svg>
+    <p class="result" aria-live="polite"></p>
+    <small>
+      Simulated and simplified. The blue bands under the screen are the simple cells' small
+      receptive fields. All of them like vertical edges.
+    </small>
+  </form>
+</pooling-cells-explorer>
+
+<script>
+  import { complexCellResponse, simpleCellResponse, type ReceptiveField } from '@/lib/visual-cells';
+
+  class PoolingCellsExplorer extends HTMLElement {
+    private fields = JSON.parse(this.dataset.fields!) as ReceptiveField[];
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const position = Number(this.querySelector<HTMLInputElement>('#pooling-bar')!.value);
+      this.querySelector('output[for="pooling-bar"]')!.textContent = String(position);
+      const bar = this.querySelector('[data-bar]')!;
+      bar.setAttribute('x1', String(position));
+      bar.setAttribute('x2', String(position));
+      const responses = this.fields.map((field) => simpleCellResponse(position, field));
+      responses.forEach((response, index) => {
+        const box = this.querySelector(`[data-simple="${index}"]`) as SVGElement;
+        box.style.fillOpacity = String(0.15 + 0.85 * response);
+        this.querySelector(`[data-simple-value="${index}"]`)!.textContent =
+          `${Math.round(response * 100)}%`;
+      });
+      const pooled = complexCellResponse(position, this.fields);
+      (this.querySelector('[data-complex]') as SVGElement).style.fillOpacity = String(
+        0.15 + 0.85 * pooled,
+      );
+      this.querySelector('[data-complex-value]')!.textContent = `${Math.round(pooled * 100)}%`;
+      const firing = responses
+        .map((response, index) => (response > 0.5 ? index + 1 : 0))
+        .filter(Boolean);
+      const pooledPercent = Math.round(pooled * 100);
+      const message =
+        pooled >= 0.5
+          ? `Only simple cell ${firing.join(' and ')} fires strongly: each simple cell watches just its own small patch. The complex cell keeps the strongest of them, ${pooledPercent}%, so it responds wherever the edge is in its big field. In a CNN, the simple cells are like a filter, and the complex cell is like max pooling.`
+          : `The bar is in the small gap between two patches, so no simple cell fires strongly, and the complex cell is weak too (${pooledPercent}%). Real receptive fields overlap, so there are no gaps like this.`;
+      this.querySelector('.result')!.textContent = message;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Vertical bar at position ${position}. Simple cells: ${responses.map((response) => `${Math.round(response * 100)}%`).join(', ')}. Complex cell: ${Math.round(pooled * 100)}%.`,
+      );
+    }
+  }
+
+  customElements.define('pooling-cells-explorer', PoolingCellsExplorer);
+</script>
+
+<style>
+  pooling-cells-explorer {
+    display: block;
+  }
+
+  form {
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .slider {
+    padding: 10px 20px;
+    border-bottom: var(--line);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 14px 12px 4px;
+  }
+
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .screen {
+    fill: var(--colour-ink);
+  }
+
+  .bar {
+    stroke: var(--colour-yellow);
+    stroke-width: 12;
+    stroke-linecap: round;
+  }
+
+  .field {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+    stroke-width: 1.5;
+  }
+
+  .simple {
+    fill: var(--colour-pink);
+    stroke: var(--colour-pink-deep);
+    stroke-width: 2.5;
+    stroke-dasharray: 8 5;
+  }
+
+  .complex {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  .wire {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+  }
+
+  .result {
+    padding: 16px 20px;
+    background: var(--colour-mint);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

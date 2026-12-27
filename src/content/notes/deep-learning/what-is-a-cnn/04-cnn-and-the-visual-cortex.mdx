@@ -1,0 +1,56 @@
+---
+title: CNNs and the visual cortex
+shortTitle: The visual cortex
+intro: CNNs copy an idea from the brain. Experiments on cats showed that cells in the visual cortex each respond to an edge at one angle, and that bigger features are built from these edges.
+---
+
+## How light becomes vision
+
+Tap a box to see what each step does.
+
+<VisualPathwayFlow />
+
+- Light falls on the **retina**, which turns it into electrochemical signals
+- The **optic nerve** carries them to the **LGN** (lateral geniculate nucleus) in the thalamus, which does some early processing
+- The **optic radiation**, a wide band of nerve fibres, carries them on to the **primary visual cortex (V1)** at the back of the brain
+
+## The cat experiment
+
+In **1959**, the neuroscientists **David Hubel and Torsten Wiesel** placed a tiny electrode in the visual cortex of an anaesthetised cat. They showed bars of light at different angles on a screen in front of its open eyes and recorded what one cell did.
+
+- For a horizontal bar, the cell stayed quiet
+- As the bar turned, it began to fire, more and more
+- It fired most when the bar was vertical, and went quiet again as the bar turned back
+- Other cells did the same for **other** angles
+
+<OrientationCellsDemo />
+
+What to notice: at every angle, one of the four cells fires most, and each curve peaks at one angle only. Real cells are messier, but the idea is the same. They won the Nobel Prize for this work in 1981.
+
+## Simple cells and complex cells
+
+<TermList>
+  <Term name="Simple cells">Each one watches a small patch of what we see, its **receptive field**, and fires for an edge at **one angle** there. They are edge, or feature, detectors.</Term>
+  <Term name="Complex cells">Each one takes input from several simple cells that like the same angle, and fires for that edge **anywhere** in a bigger area.</Term>
+</TermList>
+
+<PoolingCellsExplorer />
+
+Why edges? Every shape, even a face, is made of edges. Later brain areas, such as V2, V4 and parts of the temporal lobe, combine edges into shapes, then faces and objects.
+
+## From the brain to CNNs
+
+| In the brain | In a CNN |
+| --- | --- |
+| Simple cell: an edge at one angle, in a small patch | A filter in a convolution layer |
+| Complex cell: the strongest response nearby | Max pooling |
+| Later areas: shapes, then objects | Deeper layers |
+
+- **1980:** Kunihiko Fukushima built the **Neocognitron** to read Japanese characters. Its layers of **S-cells and C-cells** were named after simple and complex cells. It learned without labels and did not work very well
+- **1989 to 1998:** Yann LeCun trained CNNs with **backpropagation**, using convolution and pooling, and LeNet read bank cheques
+- **2012:** **AlexNet** won the ImageNet image-recognition competition, and CNNs took off
+
+<Callout>
+  A CNN is inspired by the brain, not a copy of it. For example, later areas of the brain also send signals back to earlier ones, and
+  a CNN does not.
+</Callout>

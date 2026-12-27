@@ -160,6 +160,9 @@ import AdamFlow from './interactive/AdamFlow.astro';
 import AdamRace from './interactive/AdamRace.astro';
 import FilterSlideDemo from './interactive/FilterSlideDemo.astro';
 import WeightCountExplorer from './interactive/WeightCountExplorer.astro';
+import VisualPathwayFlow from './interactive/VisualPathwayFlow.astro';
+import OrientationCellsDemo from './interactive/OrientationCellsDemo.astro';
+import PoolingCellsExplorer from './interactive/PoolingCellsExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -170,6 +173,9 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  PoolingCellsExplorer,
+  OrientationCellsDemo,
+  VisualPathwayFlow,
   WeightCountExplorer,
   FilterSlideDemo,
   EdgeToDigitDiagram,

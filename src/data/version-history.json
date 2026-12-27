@@ -1,6 +1,20 @@
 [
   {
     "topicId": "what-is-a-cnn",
+    "version": 2,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "CNNs and the visual cortex",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 4: CNNs and the visual cortex, with a flowing diagram of the path from eye to visual cortex, a moving recreation of the Hubel and Wiesel experiment with four cells tuned to different angles, and an explorer of simple cells and a complex cell.",
+      "A table matching simple cells to filters, complex cells to max pooling and later brain areas to deeper layers, plus the history from the Neocognitron to LeNet and AlexNet.",
+      "Corrected: the cat experiments began in 1959, by neuroscientists, on an anaesthetised cat; complex cells respond to an edge anywhere in a bigger area rather than to shapes; the Neocognitron was not trained with backpropagation."
+    ]
+  },
+  {
+    "topicId": "what-is-a-cnn",
     "version": 1,
     "date": "2026-12-27",
     "author": "Claude",

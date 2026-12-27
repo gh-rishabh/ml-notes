@@ -1,0 +1,62 @@
+---
+/** How what we see travels from the eye to the visual cortex, as a flowing diagram. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'light', color: 'var(--colour-yellow)' },
+  { name: 'nerve signals', color: 'var(--colour-blue)' },
+  { name: 'edges found', color: 'var(--colour-green)' },
+];
+const boxes = [
+  {
+    name: 'Light',
+    x: 125,
+    y: 14,
+    color: 'var(--colour-yellow)',
+    says: 'Light from what you are looking at enters the eye.',
+  },
+  {
+    name: 'Retina',
+    x: 125,
+    y: 124,
+    color: 'var(--colour-pink-pale)',
+    says: 'A thin sheet at the back of the eye. It turns light into electrochemical signals.',
+  },
+  {
+    name: 'LGN',
+    x: 125,
+    y: 234,
+    color: 'var(--colour-sky)',
+    says: 'The lateral geniculate nucleus, in the thalamus. The optic nerve brings the signals here, and it does some early processing.',
+  },
+  {
+    name: 'V1 cortex',
+    x: 125,
+    y: 344,
+    color: 'var(--colour-mint)',
+    says: 'The primary visual cortex, at the back of the brain. Its simple and complex cells find edges at different angles.',
+  },
+  {
+    name: 'Later areas',
+    x: 125,
+    y: 454,
+    color: 'var(--colour-mint-pale)',
+    says: 'Areas such as V2, V4 and the temporal lobe combine edges into shapes, then faces and objects.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [190, 64], to: [190, 124], carries: 'light' },
+  { from: [190, 174], to: [190, 234], carries: 'nerve signals' },
+  { from: [190, 284], to: [190, 344], carries: 'nerve signals' },
+  { from: [190, 394], to: [190, 454], carries: 'edges found' },
+];
+---
+
+<FlowingDiagram
+  label="From top to bottom: light enters the eye, the retina turns it into nerve signals, the optic nerve carries them to the LGN in the thalamus, the optic radiation carries them on to the primary visual cortex V1, which finds edges, and later areas combine edges into shapes and objects."
+  height={518}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="Simplified: each eye's signals cross over partly on the way, and later areas also send signals back to earlier ones."
+/>

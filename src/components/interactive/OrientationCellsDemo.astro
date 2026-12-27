@@ -1,0 +1,341 @@
+---
+/**
+ * The Hubel and Wiesel experiment, simplified: a bar of light turns in front of four cells, each tuned to
+ * one angle, and a graph of each cell's firing against the angle builds up as it turns.
+ */
+import { PREFERRED_ANGLES } from '@/lib/visual-cells';
+
+const NAMES = ['horizontal', '/ diagonal', 'vertical', '\\ diagonal'];
+const CLASSES = ['cell-0', 'cell-1', 'cell-2', 'cell-3'];
+---
+
+<orientation-cells-demo
+  data-angles={JSON.stringify(PREFERRED_ANGLES)}
+  data-names={JSON.stringify(NAMES)}
+>
+  <svg
+    class="screen-and-cells"
+    viewBox="0 0 480 270"
+    role="img"
+    aria-label=""
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="80" y="26" text-anchor="middle">
+      screen
+    </text>
+    <rect class="screen" x="10" y="40" width="140" height="140"></rect>
+    <line class="bar" data-bar x1="80" y1="110" x2="80" y2="110"></line>
+    <text class="angle" data-angle x="80" y="214" text-anchor="middle"></text>
+    {NAMES.map((name, index) => (
+      <>
+        <text x="175" y={30 + index * 62}>
+          cell {index + 1}: {name}
+        </text>
+        <rect class="track" x="175" y={40 + index * 62} width="290" height="18" />
+        <rect
+          class={CLASSES[index]}
+          data-fire={index}
+          x="175"
+          y={40 + index * 62}
+          width="0"
+          height="18"
+        />
+      </>
+    ))}
+  </svg>
+  <svg
+    class="tuning"
+    viewBox="0 0 480 240"
+    role="img"
+    aria-label=""
+    font-size="23"
+    font-weight="600"
+  >
+    <path class="axis" d="M60 20 V180 H465"></path>
+    {CLASSES.map((className, index) => (
+      <path class={`curve ${className}-line`} data-curve={index} />
+    ))}
+    <text x="50" y="30" text-anchor="end">
+      full
+    </text>
+    <text x="50" y="186" text-anchor="end">
+      0
+    </text>
+    <text x="60" y="210">
+      0°
+    </text>
+    <text x="262" y="210" text-anchor="middle">
+      90°
+    </text>
+    <text x="465" y="210" text-anchor="end">
+      180°
+    </text>
+    <text x="262" y="236" text-anchor="middle">
+      bar angle
+    </text>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next angle
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    Simulated and simplified: each cell fires most at its own angle and less as the bar turns away
+    (a cos² curve). The lower graph shows each cell's firing for every angle so far: cell 1 solid,
+    cell 2 dotted, cell 3 dashed, cell 4 long dashes.
+  </small>
+</orientation-cells-demo>
+
+<script>
+  import { orientationResponse } from '@/lib/visual-cells';
+
+  const STEP = 5;
+  const toX = (angle: number) => 60 + (angle / 180) * 405;
+  const toY = (response: number) => 180 - response * 160;
+
+  class OrientationCellsDemo extends HTMLElement {
+    private angles = JSON.parse(this.dataset.angles!) as number[];
+    private names = JSON.parse(this.dataset.names!) as string[];
+    private angle = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.angle = Math.min(180, this.angle + 15);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.angle >= 180) this.angle = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.angle = reduceMotion ? 180 : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.angle >= 180;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(() => {
+        this.angle = Math.min(180, this.angle + STEP);
+        this.draw();
+        this.schedule();
+      }, 260);
+    }
+
+    private draw() {
+      const radians = (this.angle * Math.PI) / 180;
+      const bar = this.querySelector('[data-bar]')!;
+      bar.setAttribute('x1', String(80 - Math.cos(radians) * 55));
+      bar.setAttribute('y1', String(110 + Math.sin(radians) * 55));
+      bar.setAttribute('x2', String(80 + Math.cos(radians) * 55));
+      bar.setAttribute('y2', String(110 - Math.sin(radians) * 55));
+      this.querySelector('[data-angle]')!.textContent = `${this.angle}°`;
+
+      const responses = this.angles.map((preferred) => orientationResponse(this.angle, preferred));
+      responses.forEach((response, index) => {
+        this.querySelector(`[data-fire="${index}"]`)!.setAttribute(
+          'width',
+          String(Math.max(0, response * 290)),
+        );
+        const sofar = Array.from({ length: this.angle / STEP + 1 }, (_, step) => step * STEP);
+        this.querySelector(`[data-curve="${index}"]`)!.setAttribute(
+          'd',
+          sofar
+            .map(
+              (angle, point) =>
+                `${point === 0 ? 'M' : 'L'}${toX(angle).toFixed(1)} ${toY(orientationResponse(angle, this.angles[index]!)).toFixed(1)}`,
+            )
+            .join(' '),
+        );
+      });
+
+      const best = responses.indexOf(Math.max(...responses));
+      const strongest = Math.round(responses[best]! * 100);
+      if (this.angle >= 180) {
+        this.explanation.textContent =
+          'Done. Each curve peaks at one angle: every cell has its favourite edge direction and stays almost quiet at right angles to it. Together, the four cells cover every angle. CNN filters in the first layer learn edge detectors like these.';
+      } else {
+        this.explanation.textContent = `Bar at ${this.angle}°. Cell ${best + 1}, which likes ${this.names[best]} edges, fires most: ${strongest}% of its full rate.${
+          strongest === 100 ? ' This is its favourite angle.' : ''
+        }`;
+      }
+      const label = `Bar at ${this.angle} degrees. ${responses.map((response, index) => `Cell ${index + 1}: ${Math.round(response * 100)}%`).join(', ')}.`;
+      this.querySelector('.screen-and-cells')!.setAttribute('aria-label', label);
+      this.querySelector('.tuning')!.setAttribute(
+        'aria-label',
+        `Firing against bar angle, from 0° to ${this.angle}°. Cell 1 peaks at 0°, cell 2 at 45°, cell 3 at 90° and cell 4 at 135°.`,
+      );
+    }
+  }
+
+  customElements.define('orientation-cells-demo', OrientationCellsDemo);
+</script>
+
+<style>
+  orientation-cells-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 580px;
+    margin-inline: auto;
+    padding: 12px 12px 4px;
+  }
+
+  .tuning {
+    border-top: var(--line);
+  }
+
+  text {
+    fill: var(--colour-ink);
+  }
+
+  .tuning text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .screen {
+    fill: var(--colour-ink);
+  }
+
+  .bar {
+    stroke: var(--colour-yellow);
+    stroke-width: 12;
+    stroke-linecap: round;
+  }
+
+  .track {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+    stroke-width: 1;
+  }
+
+  .cell-0 {
+    fill: var(--colour-blue);
+  }
+
+  .cell-1 {
+    fill: var(--colour-green);
+  }
+
+  .cell-2 {
+    fill: var(--colour-pink-deep);
+  }
+
+  .cell-3 {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 1;
+  }
+
+  .axis {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 2.5;
+  }
+
+  .curve {
+    fill: none;
+    stroke-width: 4;
+  }
+
+  .cell-0-line {
+    stroke: var(--colour-blue);
+  }
+
+  .cell-1-line {
+    stroke: var(--colour-green);
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+  }
+
+  .cell-2-line {
+    stroke: var(--colour-pink-deep);
+    stroke-dasharray: 10 6;
+  }
+
+  .cell-3-line {
+    stroke: var(--colour-ink);
+    stroke-dasharray: 20 8;
+  }
+
+  .explanation {
+    min-height: 5.6em;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>
