@@ -1,0 +1,72 @@
+---
+/** The training loop as a flowing diagram, with the first student of the backpropagation note. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'student data', color: 'var(--colour-yellow)' },
+  { name: 'prediction', color: 'var(--colour-green)' },
+  { name: 'mistake', color: 'var(--colour-pink-deep)' },
+  { name: 'new weights', color: 'var(--colour-blue)' },
+];
+const boxes = [
+  {
+    name: 'One student',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-yellow)',
+    says: 'The CGPA and IQ of one student go in. We also know the real package: y = 3 LPA.',
+  },
+  {
+    name: 'Network',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-sky)',
+    says: 'It multiplies the inputs by its weights, adds the biases, and passes the result on.',
+  },
+  {
+    name: 'Prediction ŷ',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-mint)',
+    says: 'On the first try, the network says ŷ = 18. The true answer is 3.',
+  },
+  {
+    name: 'Loss',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-pink)',
+    says: 'It measures how wrong that is: (3 − 18)² = 225.',
+  },
+  {
+    name: 'Backprop',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-pink)',
+    says: 'It goes back through the network and finds how much each weight and bias caused the mistake.',
+  },
+  {
+    name: 'New weights',
+    x: 20,
+    y: 344,
+    color: 'var(--colour-sky)',
+    says: 'Every weight and bias moves a little, to make the loss smaller. Then the next student goes in.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 64], to: [85, 124], carries: 'student data' },
+  { from: [150, 149], to: [230, 149], carries: 'prediction' },
+  { from: [295, 174], to: [295, 234], carries: 'prediction' },
+  { from: [295, 284], to: [295, 344], carries: 'mistake' },
+  { from: [230, 369], to: [150, 369], carries: 'mistake' },
+  { from: [85, 344], to: [85, 174], carries: 'new weights' },
+];
+---
+
+<FlowingDiagram
+  label="A loop. One student goes into the network, which makes a prediction. The loss measures the mistake, backprop finds what to change, and the new weights go back into the network."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="Everything moves at once here, so you can see the whole loop. In real training the steps happen one after another."
+/>

@@ -1,0 +1,482 @@
+---
+/** The tiny 2-2-1 network predicts, sees its mistake, changes its weights, and tries again. */
+import { NOTE_NETWORK, formatWeight } from '@/lib/learning-demo';
+
+const TRY_COUNT = 4;
+const NODE_SIZE = 70;
+const nodes = [
+  { id: 'input-1', x: 45, y: 80 },
+  { id: 'input-2', x: 45, y: 215 },
+  { id: 'hidden-1', x: 240, y: 80, bias: 0 },
+  { id: 'hidden-2', x: 240, y: 215, bias: 1 },
+  { id: 'output', x: 435, y: 147, bias: 2 },
+];
+/** In the order of the weights in learning-demo.ts. labelAt is how far along the line its weight sits. */
+const wires = [
+  { from: 0, to: 2, labelAt: 0.5 },
+  { from: 1, to: 2, labelAt: 0.27 },
+  { from: 0, to: 3, labelAt: 0.27 },
+  { from: 1, to: 3, labelAt: 0.5 },
+  { from: 2, to: 4, labelAt: 0.5 },
+  { from: 3, to: 4, labelAt: 0.5 },
+].map(({ from, to, labelAt }, index) => {
+  const x1 = nodes[from]!.x + NODE_SIZE / 2;
+  const x2 = nodes[to]!.x - NODE_SIZE / 2;
+  const y1 = nodes[from]!.y;
+  const y2 = nodes[to]!.y;
+  return {
+    path: `M${x1} ${y1} L${x2} ${y2}`,
+    labelX: x1 + (x2 - x1) * labelAt,
+    labelY: y1 + (y2 - y1) * labelAt,
+    weight: formatWeight(NOTE_NETWORK.weights[index]!),
+  };
+});
+---
+
+<learning-network-demo>
+  <svg
+    viewBox="0 0 480 285"
+    role="img"
+    aria-label="Two inputs feed two hidden nodes, which feed one output. Signals go forward to a prediction. The mistake goes back, and the weights change. The prediction goes from 60% to 83% in 4 tries."
+  >
+    <g class="heading">
+      <text x="45" y="26">
+        input
+      </text>
+      <text x="240" y="26">
+        hidden
+      </text>
+      <text x="435" y="26">
+        ŷ
+      </text>
+    </g>
+    {wires.map((wire) => (
+      <>
+        <path class="wire" d={wire.path} />
+        <path class="signal" d={wire.path} pathLength="1" />
+      </>
+    ))}
+    {nodes.map((node) => (
+      <g class="node" data-node={node.id}>
+        <rect
+          x={node.x - NODE_SIZE / 2}
+          y={node.y - NODE_SIZE / 2}
+          width={NODE_SIZE}
+          height={NODE_SIZE}
+        />
+        <text x={node.x} y={node.y + 8} />
+        {node.bias !== undefined && (
+          <text class="bias" x={node.x} y={node.y + 58}>
+            b = {formatWeight(NOTE_NETWORK.biases[node.bias]!)}
+          </text>
+        )}
+      </g>
+    ))}
+    {wires.map((wire) => (
+      <g class="weight">
+        <rect x={wire.labelX - 31} y={wire.labelY - 14} width="62" height="28" />
+        <text x={wire.labelX} y={wire.labelY + 7}>
+          {wire.weight}
+        </text>
+      </g>
+    ))}
+  </svg>
+  <p class="explanation"></p>
+  <ol>
+    {Array.from({ length: TRY_COUNT }, (_, index) => (
+      <li>
+        try {index + 1} <b>–</b>
+      </li>
+    ))}
+  </ol>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+  </div>
+  <small>
+    Green goes forward. Pink is the mistake going back. Yellow weights have just changed. To keep it
+    small, it learns from one sample student only, with a learning rate of 0.5. A real network needs
+    many.
+  </small>
+</learning-network-demo>
+
+<script>
+  import { formatNumber } from '@/lib/format';
+  import { formatWeight, runTries, type LearningTry } from '@/lib/learning-demo';
+
+  /** What happens in one try, in order, with the seconds each step stays. */
+  const STEPS = [
+    ['input', 1.6],
+    ['to-hidden', 1],
+    ['hidden-sum', 2.8],
+    ['hidden-squash', 2],
+    ['to-output', 1],
+    ['output-sum', 2.2],
+    ['output-squash', 2.4],
+    ['mistake', 2.8],
+    ['back-to-hidden', 1],
+    ['back-to-input', 1],
+    ['update', 2.2],
+  ] as const;
+  type StepName = (typeof STEPS)[number][0] | 'finished';
+
+  const tries = runTries([1, 2], 1, 0.5, 4);
+  const moments: { tryIndex: number; step: StepName; seconds: number }[] = tries.flatMap(
+    (_, tryIndex) =>
+      // After the first try the reader knows the steps, so they go faster.
+      STEPS.map(([step, seconds]) => ({
+        tryIndex,
+        step,
+        seconds: tryIndex === 0 ? seconds : seconds * 0.55,
+      })),
+  );
+  moments.push({ tryIndex: tries.length - 1, step: 'finished', seconds: 5 });
+
+  const stepIndex = (step: StepName) => {
+    const index = STEPS.findIndex(([name]) => name === step);
+    return index === -1 ? STEPS.length : index;
+  };
+  const percent = (value: number) => `${Math.round(value * 100)}%`;
+  const inBrackets = (value: number) =>
+    value < 0 ? `(${formatWeight(value)})` : formatWeight(value);
+
+  function explain(step: StepName, tryIndex: number, current: LearningTry): string {
+    const [w1, w2] = current.before.weights;
+    const sums = current.hiddenSums.map((sum) => formatNumber(sum, 2));
+    const outputs = current.hidden.map((output) => formatNumber(output, 2));
+    const prediction = formatNumber(current.prediction, 2);
+    switch (step) {
+      case 'input':
+        return `Try ${tryIndex + 1}. One student goes in as two numbers: 1 and 2.`;
+      case 'to-hidden':
+        return 'The numbers move forward along the weights.';
+      case 'hidden-sum':
+        return `Multiply and add. Top node: ${formatWeight(w1)} × 1 + ${inBrackets(w2)} × 2 + ${inBrackets(current.before.biases[0])} = ${sums[0]}`;
+      case 'hidden-squash':
+        return `Squash each sum with sigmoid: ${sums[0]} becomes ${outputs[0]}, and ${sums[1]} becomes ${outputs[1]}.`;
+      case 'to-output':
+        return 'Their answers move forward again.';
+      case 'output-sum':
+        return `Multiply and add again: ${formatNumber(current.outputSum, 2)}`;
+      case 'output-squash':
+        return `Squash it: ${prediction}. The network says a ${percent(current.prediction)} chance of placement.`;
+      case 'mistake':
+        return `This student was placed, so the right answer is 1. The mistake is ${formatNumber(1 - current.prediction, 2)}.`;
+      case 'back-to-hidden':
+        return 'The mistake goes back to the hidden nodes.';
+      case 'back-to-input':
+        return 'Then it reaches the first weights.';
+      case 'update':
+        return 'Every weight and bias changes a little. Now try again.';
+      case 'finished':
+        return `After ${tries.length} tries, the prediction went from ${percent(tries[0]!.prediction)} to ${percent(current.prediction)}. The right answer is 100%.`;
+    }
+  }
+
+  class LearningNetworkDemo extends HTMLElement {
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.isPlaying = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!this.isPlaying) this.position = moments.length - 1;
+
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.goToNext();
+      });
+      this.playButton.addEventListener('click', () => {
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        if (this.isPlaying) this.goToNext();
+        else this.schedule();
+      });
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.draw();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private goToNext() {
+      this.position = (this.position + 1) % moments.length;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      this.playButton.textContent = this.isPlaying ? 'Pause' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(() => this.goToNext(), moments[this.position]!.seconds * 1000);
+    }
+
+    private draw() {
+      const { tryIndex, step } = moments[this.position]!;
+      const current = tries[tryIndex]!;
+      // The spaces around × must not break, or a sum splits across two lines.
+      this.explanation.textContent = explain(step, tryIndex, current).replaceAll(
+        ' × ',
+        '\u00a0×\u00a0',
+      );
+      this.drawSignals(step);
+      this.drawNodes(step, current);
+      this.drawWeights(step, current);
+
+      this.querySelectorAll('li').forEach((item, index) => {
+        const isKnown =
+          index < tryIndex || (index === tryIndex && stepIndex(step) >= stepIndex('output-squash'));
+        item.classList.toggle('known', isKnown);
+        item.querySelector('b')!.textContent = isKnown ? percent(tries[index]!.prediction) : '–';
+      });
+    }
+
+    private drawSignals(step: StepName) {
+      const now = stepIndex(step);
+      this.querySelectorAll('.signal').forEach((signal, index) => {
+        const isFirstLayer = index < 4;
+        const start = stepIndex(isFirstLayer ? 'to-hidden' : 'to-output');
+        const isForward = now >= start && now <= start + 2;
+        const isBack = step === (isFirstLayer ? 'back-to-input' : 'back-to-hidden');
+        signal.setAttribute('class', `signal${isForward ? ' forward' : isBack ? ' back' : ''}`);
+      });
+    }
+
+    private drawNodes(step: StepName, current: LearningTry) {
+      const now = stepIndex(step);
+      const isUpdated = now >= stepIndex('update');
+      const show = (id: string, state: string, value: string, bias?: number) => {
+        const node = this.querySelector(`[data-node="${id}"]`)!;
+        node.setAttribute('class', `node ${state}`);
+        node.querySelector('text')!.textContent = value;
+        if (bias !== undefined) {
+          node.querySelector('.bias')!.textContent = `b = ${formatWeight(bias)}`;
+        }
+      };
+      const { biases } = isUpdated ? current.after : current.before;
+
+      show('input-1', 'working', '1');
+      show('input-2', 'working', '2');
+      current.hidden.forEach((output, index) => {
+        const isSum = step === 'hidden-sum';
+        const isMistake = step === 'back-to-hidden' || step === 'back-to-input';
+        const isEmpty = now < stepIndex('hidden-sum');
+        show(
+          `hidden-${index + 1}`,
+          isEmpty ? '' : isSum ? 'working' : isMistake ? 'mistake' : 'ready',
+          isEmpty ? '' : formatNumber(isSum ? current.hiddenSums[index]! : output, 2),
+          biases[index],
+        );
+      });
+      const isSum = step === 'output-sum';
+      const isMistake = step === 'mistake' || step === 'back-to-hidden';
+      const isEmpty = now < stepIndex('output-sum');
+      show(
+        'output',
+        isEmpty ? '' : isSum ? 'working' : isMistake ? 'mistake' : 'ready',
+        isEmpty ? '' : formatNumber(isSum ? current.outputSum : current.prediction, 2),
+        biases[2],
+      );
+    }
+
+    private drawWeights(step: StepName, current: LearningTry) {
+      const isUpdated = stepIndex(step) >= stepIndex('update');
+      const { weights } = isUpdated ? current.after : current.before;
+      this.querySelectorAll('.weight').forEach((label, index) => {
+        label.classList.toggle('changed', step === 'update');
+        label.querySelector('text')!.textContent = formatWeight(weights[index]!);
+      });
+    }
+  }
+
+  customElements.define('learning-network-demo', LearningNetworkDemo);
+</script>
+
+<style>
+  learning-network-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 580px;
+    margin-inline: auto;
+    padding: 16px 12px 8px;
+  }
+
+  text {
+    fill: var(--colour-ink);
+    font-size: 23px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .heading text,
+  .bias {
+    fill: var(--colour-ink-soft);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .wire {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2.5;
+  }
+
+  /* The path is measured as 1 long, so an offset of 1 hides it before its start and -1 after its end. */
+  .signal {
+    stroke-width: 6;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    visibility: hidden;
+  }
+
+  .signal.forward {
+    visibility: visible;
+    stroke: var(--colour-green);
+    stroke-dashoffset: 0;
+    animation: go-forward 0.6s linear;
+  }
+
+  .signal.back {
+    visibility: visible;
+    stroke: var(--colour-pink-deep);
+    stroke-dashoffset: 0;
+    animation: go-back 0.5s linear;
+  }
+
+  @keyframes go-forward {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes go-back {
+    from {
+      stroke-dashoffset: -1;
+    }
+  }
+
+  .node rect {
+    fill: #eeefe9;
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+    transition: fill 0.25s;
+  }
+
+  .node.working rect {
+    fill: var(--colour-mint);
+  }
+
+  .node.ready rect {
+    fill: var(--colour-green);
+  }
+
+  .node.mistake rect {
+    fill: var(--colour-pink);
+  }
+
+  .weight rect {
+    fill: var(--colour-surface);
+    stroke: var(--colour-line-strong);
+    stroke-width: 1.5;
+  }
+
+  .weight.changed rect {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+  }
+
+  .weight text {
+    font-size: 19px;
+  }
+
+  .explanation {
+    min-height: 5.6em;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    border-top: var(--line);
+    list-style: none;
+  }
+
+  li {
+    padding: 8px 4px;
+    border-right: var(--line);
+    font-size: 16px;
+    text-align: center;
+  }
+
+  li:last-child {
+    border-right: 0;
+  }
+
+  li.known {
+    background: var(--colour-mint);
+  }
+
+  b {
+    display: block;
+    font-size: 21px;
+    font-weight: 600;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 700px) {
+    .explanation {
+      min-height: 0;
+    }
+  }
+</style>

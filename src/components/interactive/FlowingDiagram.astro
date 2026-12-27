@@ -1,0 +1,285 @@
+---
+/**
+ * Boxes joined by lines, with small squares that keep moving along the lines.
+ * Tapping a box shows one sentence about it. A note's own diagram passes in its boxes and lines.
+ */
+interface Box {
+  name: string;
+  /** Top left corner. Every box is 130 wide and 50 high, in a drawing 380 wide. */
+  x: number;
+  y: number;
+  color: string;
+  says: string;
+}
+
+interface Line {
+  from: [x: number, y: number];
+  to: [x: number, y: number];
+  /** Name of the thing that travels here, from the legend. */
+  carries: string;
+}
+
+interface Props {
+  label: string;
+  height: number;
+  boxes: Box[];
+  lines: Line[];
+  /** What each colour of square means. */
+  legend: { name: string; color: string }[];
+  /** What the diagram leaves out. */
+  caption: string;
+}
+
+const { label, height, boxes, lines, legend, caption } = Astro.props;
+const SPEED = 46;
+const SPACE_BETWEEN_SQUARES = 38;
+
+const drawnLines = lines.map(({ from, to, carries }) => {
+  const [x1, y1] = from;
+  const length = Math.hypot(to[0] - x1, to[1] - y1);
+  const [stepX, stepY] = [(to[0] - x1) / length, (to[1] - y1) / length];
+  const [tipX, tipY] = [to[0] - stepX * 4, to[1] - stepY * 4];
+  const [backX, backY] = [tipX - stepX * 10, tipY - stepY * 10];
+  const count = Math.max(1, Math.round(length / SPACE_BETWEEN_SQUARES));
+  const seconds = length / SPEED;
+  const squares = Array.from({ length: count }, (_, index) => {
+    const share = (index + 0.5) / count;
+    return {
+      // Where the square stands when animations are turned off.
+      stillX: x1 + (to[0] - x1) * share,
+      stillY: y1 + (to[1] - y1) * share,
+      delay: -seconds * share,
+    };
+  });
+  return {
+    path:
+      `M${x1} ${y1} L${tipX} ${tipY} M${backX - stepY * 7} ${backY + stepX * 7} ` +
+      `L${tipX} ${tipY} L${backX + stepY * 7} ${backY - stepX * 7}`,
+    from,
+    to,
+    seconds,
+    squares,
+    color: legend.find((item) => item.name === carries)!.color,
+  };
+});
+---
+
+<flowing-diagram>
+  <svg viewBox={`0 0 380 ${height}`} role="group" aria-label={label}>
+    {drawnLines.map((line) => (
+      <path class="line" d={line.path} />
+    ))}
+    {drawnLines.flatMap((line) =>
+      line.squares.map((square) => (
+        <rect
+          class="square"
+          x="-6"
+          y="-6"
+          width="12"
+          height="12"
+          fill={line.color}
+          style={[
+            `--start: ${line.from[0]}px, ${line.from[1]}px`,
+            `--end: ${line.to[0]}px, ${line.to[1]}px`,
+            `--still: ${square.stillX}px, ${square.stillY}px`,
+            `--seconds: ${line.seconds}s`,
+            `--delay: ${square.delay}s`,
+          ].join(';')}
+        />
+      )),
+    )}
+    {boxes.map((box) => (
+      <g class="box" role="button" tabindex="0" data-says={box.says}>
+        <rect x={box.x} y={box.y} width="130" height="50" fill={box.color} />
+        <text x={box.x + 65} y={box.y + 32}>
+          {box.name}
+        </text>
+      </g>
+    ))}
+  </svg>
+  <ul>
+    {legend.map((item) => (
+      <li>
+        <i style={`background: ${item.color}`} />
+        {item.name}
+      </li>
+    ))}
+  </ul>
+  <p class="explanation" aria-live="polite">
+    Tap any box to see what it does.
+  </p>
+  <button type="button">Pause</button>
+  <small>{caption}</small>
+</flowing-diagram>
+
+<script>
+  class FlowingDiagram extends HTMLElement {
+    connectedCallback() {
+      const boxes = [...this.querySelectorAll<SVGGElement>('.box')];
+      const explanation = this.querySelector('.explanation')!;
+      const button = this.querySelector('button')!;
+
+      const select = (selected: SVGGElement) => {
+        for (const box of boxes) box.classList.toggle('selected', box === selected);
+        explanation.textContent = selected.dataset.says!;
+      };
+      for (const box of boxes) {
+        box.addEventListener('click', () => select(box));
+        box.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          select(box);
+        });
+      }
+
+      button.addEventListener('click', () => {
+        button.textContent = this.classList.toggle('paused') ? 'Play' : 'Pause';
+      });
+      // Nobody sees the squares off the screen, so they rest there.
+      new IntersectionObserver(([entry]) => {
+        this.classList.toggle('off-screen', !entry!.isIntersecting);
+      }).observe(this);
+    }
+  }
+
+  customElements.define('flowing-diagram', FlowingDiagram);
+</script>
+
+<style>
+  flowing-diagram {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+    padding: 18px 14px 6px;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+  }
+
+  .square {
+    transform: translate(var(--still));
+    animation: flow var(--seconds) linear var(--delay) infinite;
+  }
+
+  .paused .square,
+  .off-screen .square {
+    animation-play-state: paused;
+  }
+
+  @keyframes flow {
+    0% {
+      transform: translate(var(--start));
+      opacity: 0;
+    }
+
+    12%,
+    88% {
+      opacity: 1;
+    }
+
+    100% {
+      transform: translate(var(--end));
+      opacity: 0;
+    }
+  }
+
+  .box {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .box rect {
+    stroke: var(--colour-ink);
+    stroke-width: 1.5;
+  }
+
+  .box.selected rect,
+  .box:focus-visible rect {
+    stroke-width: 4;
+  }
+
+  text {
+    fill: var(--colour-ink);
+    font-size: 19px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 18px;
+    margin: 0;
+    padding: 6px 16px 14px;
+    list-style: none;
+    font-size: 17px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  i {
+    width: 14px;
+    height: 14px;
+  }
+
+  .explanation {
+    min-height: 5.6em;
+    padding: 14px 20px;
+    background: var(--colour-mint);
+    line-height: 1.4;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    border: 0;
+    border-block: var(--line);
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 700px) {
+    .explanation {
+      min-height: calc(2.8em + 28px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .square {
+      animation: none;
+    }
+
+    button {
+      display: none;
+    }
+  }
+</style>

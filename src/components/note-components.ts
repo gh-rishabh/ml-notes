@@ -104,6 +104,7 @@ import ImpurityExplorer from './interactive/ImpurityExplorer.astro';
 import KFoldExplorer from './interactive/KFoldExplorer.astro';
 import KdTreeExplorer from './interactive/KdTreeExplorer.astro';
 import KernelLiftExplorer from './interactive/KernelLiftExplorer.astro';
+import LearningNetworkDemo from './interactive/LearningNetworkDemo.astro';
 import LearningRateExplorer from './interactive/LearningRateExplorer.astro';
 import LinearVsReluExplorer from './interactive/LinearVsReluExplorer.astro';
 import LogLossExplorer from './interactive/LogLossExplorer.astro';
@@ -132,6 +133,7 @@ import SoftMarginExplorer from './interactive/SoftMarginExplorer.astro';
 import StudentForestExplorer from './interactive/StudentForestExplorer.astro';
 import SvrTubeExplorer from './interactive/SvrTubeExplorer.astro';
 import ThresholdGainExplorer from './interactive/ThresholdGainExplorer.astro';
+import TrainingLoopFlow from './interactive/TrainingLoopFlow.astro';
 import TreeDepthExplorer from './interactive/TreeDepthExplorer.astro';
 import VanishingGradientExplorer from './interactive/VanishingGradientExplorer.astro';
 import WeightShrinkExplorer from './interactive/WeightShrinkExplorer.astro';
@@ -248,6 +250,7 @@ export const noteComponents = {
   KFoldExplorer,
   KdTreeExplorer,
   KernelLiftExplorer,
+  LearningNetworkDemo,
   LearningRateExplorer,
   LinearVsReluExplorer,
   LogLossExplorer,
@@ -276,6 +279,7 @@ export const noteComponents = {
   StudentForestExplorer,
   SvrTubeExplorer,
   ThresholdGainExplorer,
+  TrainingLoopFlow,
   TreeDepthExplorer,
   VanishingGradientExplorer,
   WeightShrinkExplorer,
