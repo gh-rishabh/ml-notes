@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "what-is-a-cnn",
+  "featuredTopicId": "convolution-operation",
   "subjects": [
     {
       "id": "machine-learning",
@@ -145,6 +145,10 @@
         {
           "id": "what-is-a-cnn",
           "name": "What is a CNN"
+        },
+        {
+          "id": "convolution-operation",
+          "name": "Convolution operation"
         },
         {
           "id": "cnn",

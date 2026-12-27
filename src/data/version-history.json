@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "convolution-operation",
+    "version": 1,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Convolution operation",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: images as numbers, with a drawing of a greyscale grid from 0 to 255 and the three channels of a colour image, and what an edge is.",
+      "Part 2: how convolution works, with a moving demo of a 3 × 3 filter sliding over a 6 × 6 image and showing every multiply-and-add, learned filters, the bias, and ReLU.",
+      "Part 3: the output shape n − m + 1, filters with the same depth as their input, many filters stacked into a volume, a drawing of both, and a calculator for shapes and parameters.",
+      "Corrected: the edge rows come out as 765 (3 × 255), not 255; each filter also has a bias, so a 3 × 3 × 3 filter has 28 parameters; a filter's depth always equals its input's depth; the size formula assumes stride 1 and no padding; CNNs strictly use cross-correlation."
+    ]
+  },
+  {
     "topicId": "what-is-a-cnn",
     "version": 2,
     "date": "2026-12-27",

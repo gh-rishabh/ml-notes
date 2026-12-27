@@ -1,0 +1,41 @@
+---
+title: How convolution works
+shortTitle: How it works
+intro: A small filter slides over the image. At each position it multiplies the numbers on top of each other and adds them up, giving one number of the feature map.
+---
+
+## The three steps
+
+A **filter** (also called a **kernel**) is a small grid of numbers, often 3 × 3. To use it:
+
+1. Place the filter on the top-left corner of the image.
+2. Multiply each filter number by the pixel under it, and add up all 9 products. That sum is one number in the **feature map**.
+3. Move one pixel to the right and repeat. At the end of a row, move one pixel down and start again from the left.
+
+<ConvolutionStepDemo />
+
+What to notice:
+
+- On the black-and-white image, the horizontal edge filter gives **765** in the two middle rows of the map, where black meets white, and **0** everywhere else. 765 = 3 × 255: the filter's +1 row sits on three white pixels and its −1 row on three black ones.
+- The vertical edge filter finds nothing in that image, because it has no vertical edge.
+- On the white stripe, the vertical edge filter gives +765 on one side of the stripe and −765 on the other. The sign tells you which way the brightness changes.
+
+The two images are tiny made-up samples, with only 0 and 255. Real images have many shades. If the pixels are scaled to 0 to 1, the 765 becomes 3.
+
+## Filters are learned
+
+Each filter finds one pattern: the horizontal edge filter finds horizontal edges, the vertical one finds vertical edges, and many other patterns are possible.
+
+In a CNN, **you don't choose the filter numbers**. They start random, and backpropagation learns them during training, exactly like the weights of an ANN. The network creates whatever filters the task needs.
+
+Each filter also has one **bias**, a number added to the sum, just like a neuron.
+
+## ReLU after convolution
+
+The feature map then goes through **ReLU**, which turns every negative number into 0. Only the matches the filter is looking for are kept. To also find the opposite edges, the network learns a second filter with the signs flipped.
+
+<Formula>ReLU(z) = max(0, z)</Formula>
+
+<Callout title="Convolution or cross-correlation?">
+  In maths, convolution flips the filter before sliding it. CNNs don't flip it, so strictly the operation is **cross-correlation**. Because the filter numbers are learned anyway, it makes no difference, and everyone still calls it convolution.
+</Callout>

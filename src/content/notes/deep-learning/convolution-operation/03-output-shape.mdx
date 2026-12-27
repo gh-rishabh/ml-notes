@@ -1,0 +1,37 @@
+---
+title: Output shape and many filters
+shortTitle: Output shape
+intro: An n × n image and an m × m filter give an (n − m + 1) × (n − m + 1) map. A colour image needs a filter with 3 layers, and k filters give k maps.
+---
+
+## The size of the feature map
+
+The filter can't hang over the edge of the image, so the map is smaller than the image:
+
+<Formula>output side = n − m + 1</Formula>
+
+Here n is the image side and m is the filter side. A 6 × 6 image with a 3 × 3 filter gives a 4 × 4 map, and a 28 × 28 image gives 26 × 26.
+
+This formula assumes the filter moves one pixel at a time and nothing is added around the image. **Padding** and **strides** change it.
+
+## Colour images
+
+On a colour image, the filter has **3 layers too**: 3 × 3 × 3, which is 27 weights. Each layer of the filter slides over its own channel, and all 27 products are added together into **one** number. So one filter still makes **one** map with a single channel.
+
+The rule: **a filter's depth always matches the input's depth**. In a deeper layer whose input has 32 maps, each 3 × 3 filter is 3 × 3 × 32.
+
+## Many filters
+
+One filter finds one pattern, so a convolution layer uses many. Each filter makes its own map, and the maps are stacked:
+
+<Formula>output = (n − m + 1) × (n − m + 1) × k</Formula>
+
+Here k is the number of filters. This stack, a **volume**, is the input to the next convolution layer.
+
+<FilterVolumeDiagram />
+
+## Try the sizes
+
+<ConvolutionShapeExplorer />
+
+Each filter has m × m × channels weights plus 1 bias. So ten 3 × 3 filters on a colour image have (27 + 1) × 10 = **280** parameters. The count does not depend on the image size, because the same filter is used at every position.

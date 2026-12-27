@@ -72,3 +72,36 @@ export function denseWeightCount(side: number, units: number): number {
 export function convolutionWeightCount(filters: number, size = 3): number {
   return filters * size * size;
 }
+
+/** A 6 × 6 greyscale image: the top half black (0), the bottom half white (255). */
+export const BLACK_OVER_WHITE: Grid = Array.from({ length: 6 }, (_, row) =>
+  Array<number>(6).fill(row < 3 ? 0 : 255),
+);
+
+/** The same size, with a white vertical stripe on black, to show what a vertical edge filter finds. */
+export const WHITE_STRIPE: Grid = Array.from({ length: 6 }, () => [0, 0, 255, 255, 0, 0]);
+
+/** Averages each 3 × 3 patch: every weight is 1/9. */
+export const BLUR_FILTER: Grid = Array.from({ length: 3 }, () => Array<number>(3).fill(1 / 9));
+
+/** Side of the feature map for an n × n image and an m × m filter, with no padding and a step of 1. */
+export function featureMapSize(imageSide: number, filterSide: number): number {
+  return imageSide - filterSide + 1;
+}
+
+/** Learned numbers in a convolution layer: each filter has m × m × channels weights and one bias. */
+export function convolutionParameterCount(
+  filterSide: number,
+  channels: number,
+  filters: number,
+): number {
+  return (filterSide * filterSide * channels + 1) * filters;
+}
+
+/** Convolution over several channels: one filter slice per channel, and all the products added into one map. */
+export function convolveChannels(channels: Grid[], filterSlices: Grid[]): Grid {
+  const maps = channels.map((channel, index) => convolve(channel, filterSlices[index]!));
+  return maps[0]!.map((row, r) =>
+    row.map((_, c) => maps.reduce((sum, map) => sum + map[r]![c]!, 0)),
+  );
+}

@@ -1,0 +1,494 @@
+---
+/**
+ * A 3 × 3 filter slides over a 6 × 6 image with real pixel values, and each step shows the multiply-and-add
+ * that makes one feature map number. The reader sees exactly where 765 comes from.
+ */
+import { BLACK_OVER_WHITE, EDGE_FILTERS, WHITE_STRIPE } from '@/lib/convolution';
+
+const IMAGES = {
+  halves: { name: 'Black top, white bottom', pixels: BLACK_OVER_WHITE },
+  stripe: { name: 'White stripe', pixels: WHITE_STRIPE },
+};
+const FILTERS = {
+  horizontal: { name: 'Horizontal edge filter', weights: EDGE_FILTERS.horizontal.weights },
+  vertical: { name: 'Vertical edge filter', weights: EDGE_FILTERS.vertical.weights },
+};
+const PIXEL = 34;
+---
+
+<convolution-step-demo
+  data-images={JSON.stringify(
+    Object.fromEntries(Object.entries(IMAGES).map(([key, image]) => [key, image.pixels])),
+  )}
+  data-filters={JSON.stringify(
+    Object.fromEntries(Object.entries(FILTERS).map(([key, filter]) => [key, filter.weights])),
+  )}
+>
+  <form autocomplete="off">
+    <fieldset>
+      <legend>Image</legend>
+      {Object.entries(IMAGES).map(([key, image], index) => (
+        <label class="choice">
+          <input type="radio" name="step-image" value={key} checked={index === 0} />
+          <span>{image.name}</span>
+        </label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Filter</legend>
+      {Object.entries(FILTERS).map(([key, filter], index) => (
+        <label class="choice">
+          <input type="radio" name="step-filter" value={key} checked={index === 0} />
+          <span>{filter.name}</span>
+        </label>
+      ))}
+    </fieldset>
+    <label class="choice relu">
+      <input type="checkbox" name="step-relu" />
+      <span>Apply ReLU: negative numbers become 0</span>
+    </label>
+  </form>
+  <svg viewBox="0 0 480 636" role="img" aria-label="" font-size="23" font-weight="600">
+    <text x="112" y="26" text-anchor="middle">
+      image 6 × 6
+    </text>
+    <g transform="translate(10 40)" data-image></g>
+    <g transform="translate(10 40)">
+      <rect class="window" data-window x="0" y="0" width={PIXEL * 3} height={PIXEL * 3}></rect>
+    </g>
+    <text x="370" y="26" text-anchor="middle">
+      filter 3 × 3
+    </text>
+    <g transform="translate(310 40)" data-filter></g>
+    <text x="370" y="200" text-anchor="middle" class="note">
+      0 = black
+    </text>
+    <text x="370" y="230" text-anchor="middle" class="note">
+      255 = white
+    </text>
+    <text x="240" y="290" text-anchor="middle">
+      feature map 4 × 4
+    </text>
+    <g transform="translate(80 304)" data-map></g>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    In the filter, green is +1, pink is −1 and white is 0. In the map, green is a positive match and
+    pink a negative one, and every cell shows its number. The orange squares show the window being
+    worked out and the map cell it fills, and grey cells are still waiting.
+  </small>
+</convolution-step-demo>
+
+<script>
+  import { convolve } from '@/lib/convolution';
+
+  type Grid = number[][];
+  const PIXEL = 34;
+  const WEIGHT = 40;
+  const MAP_CELL = 80;
+  const NS = 'http://www.w3.org/2000/svg';
+  const SLOW_STEPS = 3;
+
+  function square(x: number, y: number, size: number, className: string) {
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', String(x));
+    rect.setAttribute('y', String(y));
+    rect.setAttribute('width', String(size));
+    rect.setAttribute('height', String(size));
+    rect.setAttribute('class', className);
+    return rect;
+  }
+
+  function label(x: number, y: number, content: string, className: string) {
+    const text = document.createElementNS(NS, 'text');
+    text.setAttribute('x', String(x));
+    text.setAttribute('y', String(y));
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('class', className);
+    text.textContent = content;
+    return text;
+  }
+
+  const signed = (value: number) => String(value).replace('-', '−');
+
+  class ConvolutionStepDemo extends HTMLElement {
+    private images = JSON.parse(this.dataset.images!) as Record<string, Grid>;
+    private filters = JSON.parse(this.dataset.filters!) as Record<string, Grid>;
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', (event) => {
+        this.explanation.setAttribute('aria-live', 'polite');
+        if ((event.target as HTMLInputElement).name === 'step-relu') this.draw();
+        else this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(this.total, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.total) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private choice(name: string) {
+      return this.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value;
+    }
+
+    private get image() {
+      return this.images[this.choice('step-image')]!;
+    }
+
+    private get filter() {
+      return this.filters[this.choice('step-filter')]!;
+    }
+
+    private get usesRelu() {
+      return this.querySelector<HTMLInputElement>('input[name="step-relu"]')!.checked;
+    }
+
+    /** 16 window positions. The last position, `total`, means finished. */
+    private get total() {
+      return 16;
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.total : 0;
+      this.isPlaying = !reduceMotion;
+      this.drawStill();
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.total;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 3200 : 1100,
+      );
+    }
+
+    /** The image and the filter do not change while the window moves. */
+    private drawStill() {
+      this.querySelector('[data-image]')!.replaceChildren(
+        ...this.image.flatMap((row, r) =>
+          row.map((value, c) =>
+            square(c * PIXEL, r * PIXEL, PIXEL, value ? 'white-pixel' : 'black-pixel'),
+          ),
+        ),
+      );
+      this.querySelector('[data-filter]')!.replaceChildren(
+        ...this.filter.flatMap((row, r) =>
+          row.flatMap((weight, c) => [
+            square(
+              c * WEIGHT,
+              r * WEIGHT,
+              WEIGHT,
+              weight > 0 ? 'plus' : weight < 0 ? 'minus' : 'zero',
+            ),
+            label(c * WEIGHT + WEIGHT / 2, r * WEIGHT + 28, signed(weight), 'weight'),
+          ]),
+        ),
+      );
+    }
+
+    private draw() {
+      const raw = convolve(this.image, this.filter);
+      const map = this.usesRelu ? raw.map((row) => row.map((value) => Math.max(0, value))) : raw;
+      const shown = Math.min(this.position + 1, this.total);
+      const isFinished = this.position >= this.total;
+      this.querySelector('[data-map]')!.replaceChildren(
+        ...map.flatMap((row, r) =>
+          row.flatMap((value, c) => {
+            const isShown = isFinished || r * 4 + c < shown;
+            const className = !isShown
+              ? 'waiting'
+              : value > 0
+                ? 'positive'
+                : value < 0
+                  ? 'negative'
+                  : 'nothing';
+            return [
+              square(c * MAP_CELL, r * MAP_CELL, MAP_CELL, className),
+              ...(isShown
+                ? [
+                    label(
+                      c * MAP_CELL + MAP_CELL / 2,
+                      r * MAP_CELL + 48,
+                      signed(value),
+                      'map-value',
+                    ),
+                  ]
+                : []),
+            ];
+          }),
+        ),
+      );
+      if (!isFinished) {
+        const current = square(
+          (this.position % 4) * MAP_CELL,
+          Math.floor(this.position / 4) * MAP_CELL,
+          MAP_CELL,
+          'current',
+        );
+        this.querySelector('[data-map]')!.append(current);
+      }
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `The feature map, row by row: ${map.map((row) => row.map(signed).join(', ')).join('; ')}.`,
+      );
+
+      const window = this.querySelector('[data-window]')!;
+      if (isFinished) {
+        window.setAttribute('visibility', 'hidden');
+        this.explanation.textContent = this.summary(raw, map);
+        return;
+      }
+      const row = Math.floor(this.position / 4);
+      const column = this.position % 4;
+      window.setAttribute('visibility', 'visible');
+      window.setAttribute('x', String(column * PIXEL));
+      window.setAttribute('y', String(row * PIXEL));
+      const products: string[] = [];
+      this.filter.forEach((filterRow, i) =>
+        filterRow.forEach((weight, j) => {
+          const pixel = this.image[row + i]![column + j]!;
+          if (weight !== 0 && pixel !== 0) products.push(`${pixel} × ${signed(weight)}`);
+        }),
+      );
+      const value = raw[row]![column]!;
+      this.explanation.textContent = `Window at row ${row + 1}, column ${column + 1}. Multiply each pixel by the filter number on top of it, then add all 9. Products that are not 0: ${
+        products.length ? products.join(' + ') : 'none'
+      }. Sum = ${signed(value)}${this.usesRelu && value < 0 ? ', and ReLU makes it 0' : ''}.`;
+    }
+
+    private summary(raw: Grid, map: Grid) {
+      const values = raw.flat();
+      const positive = values.filter((value) => value > 0).length;
+      const negative = values.filter((value) => value < 0).length;
+      const strongest = Math.max(...values.map(Math.abs));
+      if (!positive && !negative)
+        return 'Done. Every number is 0: this image has no edge of the kind this filter looks for. Each filter finds one pattern and ignores the rest.';
+      const kept = map.flat().filter((value) => value !== 0).length;
+      const counts = negative
+        ? `${positive} cells are +${strongest} and ${negative} are −${strongest}`
+        : `${positive} cells are ${strongest}`;
+      return `Done. ${counts}. ${strongest} = 3 × 255: three white pixels sit under the filter's +1 side and only black under its −1 side. ${
+        negative
+          ? this.usesRelu
+            ? `ReLU turned the ${negative} negative cells into 0, so only ${kept} cells, one side of the stripe, are left.`
+            : 'The negative cells are the opposite edge, white to black. Turn on ReLU to keep only one side.'
+          : 'Rows that are all one colour give 0.'
+      }`;
+    }
+  }
+
+  customElements.define('convolution-step-demo', ConvolutionStepDemo);
+</script>
+
+<style>
+  convolution-step-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    padding: 8px 20px 12px;
+    border-bottom: var(--line);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    padding: 6px 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 12px 10px 6px;
+  }
+
+  text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .note {
+    font-size: 23px;
+    font-weight: 500;
+  }
+
+  .window {
+    fill: none;
+    stroke: #d85a30;
+    stroke-width: 5;
+  }
+
+  :global(convolution-step-demo .black-pixel) {
+    fill: var(--colour-ink);
+    stroke: var(--colour-line-strong);
+    stroke-width: 1;
+  }
+
+  :global(convolution-step-demo .white-pixel) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+    stroke-width: 1;
+  }
+
+  :global(convolution-step-demo .plus) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(convolution-step-demo .minus) {
+    fill: var(--colour-pink);
+    stroke: var(--colour-ink);
+  }
+
+  :global(convolution-step-demo .zero) {
+    fill: var(--colour-surface);
+    stroke: var(--colour-ink);
+  }
+
+  :global(convolution-step-demo .weight),
+  :global(convolution-step-demo .map-value) {
+    fill: var(--colour-ink);
+    font-size: 23px;
+  }
+
+  :global(convolution-step-demo .current) {
+    fill: none;
+    stroke: #d85a30;
+    stroke-width: 5;
+  }
+
+  :global(convolution-step-demo .waiting) {
+    fill: var(--colour-line);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(convolution-step-demo .positive) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(convolution-step-demo .negative) {
+    fill: var(--colour-pink);
+    stroke: var(--colour-ink);
+  }
+
+  :global(convolution-step-demo .nothing) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-ink);
+  }
+
+  .explanation {
+    min-height: 7em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

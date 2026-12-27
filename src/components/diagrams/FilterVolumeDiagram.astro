@@ -1,0 +1,103 @@
+---
+/** On a colour image the filter has 3 layers too, and makes one map. Several filters make a stack of maps. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 428"
+    role="img"
+    aria-label="Top row: a 6 by 6 by 3 colour image and a 3 by 3 by 3 filter give one 4 by 4 map, because the three channels' products are added together. Bottom row: 10 filters give 10 maps, stacked into a 4 by 4 by 10 volume, which goes into the next convolution layer."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="20" y="28" fill="var(--colour-ink)">
+      One filter
+    </text>
+    {[24, 12, 0].map((offset, index) => (
+      <rect
+        x={20 + offset}
+        y={66 - offset}
+        width="96"
+        height="96"
+        fill={['var(--colour-sky)', 'var(--colour-mint)', 'var(--colour-pink)'][index]}
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      />
+    ))}
+    <text x="80" y="200" text-anchor="middle" fill="var(--colour-ink-soft)">
+      6 × 6 × 3
+    </text>
+    <text x="166" y="120" text-anchor="middle" fill="var(--colour-ink)">
+      ∗
+    </text>
+    {[16, 8, 0].map((offset, index) => (
+      <rect
+        x={196 + offset}
+        y={86 - offset}
+        width="48"
+        height="48"
+        fill={['var(--colour-sky)', 'var(--colour-mint)', 'var(--colour-pink)'][index]}
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+        stroke-dasharray="5 3"
+      />
+    ))}
+    <text x="228" y="200" text-anchor="middle" fill="var(--colour-ink-soft)">
+      3 × 3 × 3
+    </text>
+    <text x="296" y="120" text-anchor="middle" fill="var(--colour-ink)">
+      =
+    </text>
+    <rect
+      x="330"
+      y="70"
+      width="64"
+      height="64"
+      fill="var(--colour-yellow)"
+      stroke="var(--colour-ink)"
+      stroke-width="3"
+    ></rect>
+    <text x="362" y="200" text-anchor="middle" fill="var(--colour-ink-soft)">
+      4 × 4
+    </text>
+    <path d="M10 226 H470" stroke="var(--colour-line)" stroke-width="1.5"></path>
+    <text x="20" y="262" fill="var(--colour-ink)">
+      10 filters
+    </text>
+    <text x="20" y="300" fill="var(--colour-ink-soft)" font-size="21" font-weight="500">
+      one map from each
+    </text>
+    <text x="20" y="330" fill="var(--colour-ink-soft)" font-size="21" font-weight="500">
+      filter, stacked
+    </text>
+    {Array.from({ length: 10 }, (_, index) => 9 - index).map((index) => (
+      <rect
+        x={250 + index * 10}
+        y={322 - index * 8}
+        width="64"
+        height="64"
+        fill="var(--colour-yellow)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      />
+    ))}
+    <text x="340" y="414" text-anchor="middle" fill="var(--colour-ink-soft)">
+      4 × 4 × 10
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+</style>

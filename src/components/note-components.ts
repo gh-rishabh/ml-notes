@@ -87,6 +87,8 @@ import AdaGradRateGraph from './diagrams/AdaGradRateGraph.astro';
 import GradientMemoryDiagram from './diagrams/GradientMemoryDiagram.astro';
 import CnnLayersDiagram from './diagrams/CnnLayersDiagram.astro';
 import EdgeToDigitDiagram from './diagrams/EdgeToDigitDiagram.astro';
+import ImageChannelsDiagram from './diagrams/ImageChannelsDiagram.astro';
+import FilterVolumeDiagram from './diagrams/FilterVolumeDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -163,6 +165,8 @@ import WeightCountExplorer from './interactive/WeightCountExplorer.astro';
 import VisualPathwayFlow from './interactive/VisualPathwayFlow.astro';
 import OrientationCellsDemo from './interactive/OrientationCellsDemo.astro';
 import PoolingCellsExplorer from './interactive/PoolingCellsExplorer.astro';
+import ConvolutionStepDemo from './interactive/ConvolutionStepDemo.astro';
+import ConvolutionShapeExplorer from './interactive/ConvolutionShapeExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -173,6 +177,10 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  ImageChannelsDiagram,
+  FilterVolumeDiagram,
+  ConvolutionStepDemo,
+  ConvolutionShapeExplorer,
   PoolingCellsExplorer,
   OrientationCellsDemo,
   VisualPathwayFlow,

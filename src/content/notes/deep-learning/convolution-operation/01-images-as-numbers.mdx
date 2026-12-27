@@ -1,0 +1,30 @@
+---
+title: Images as numbers
+shortTitle: Images as numbers
+intro: To a computer an image is a grid of numbers. A greyscale image has one grid, and a colour image has three.
+---
+
+## Greyscale images
+
+A greyscale image is a 2D grid of **pixels**. Each pixel is one number for how bright it is, from **0 (black)** to **255 (white)**. The numbers in between are shades of grey.
+
+An MNIST digit is 28 × 28 pixels, so it is a grid of 784 numbers. Before training, the numbers are usually divided by 255, so they run from 0 to 1.
+
+<ImageChannelsDiagram />
+
+MNIST digits are stored as a light digit on a dark background, so the ink has high values and the background is 0.
+
+## Colour images
+
+A colour image has three grids, called **channels**: one for red, one for green and one for blue (**RGB**). Each channel is a grid of 0 to 255, just like a greyscale image.
+
+So a colour image's shape is **height × width × 3**. For example, 228 × 228 × 3. A greyscale image is height × width × 1.
+
+<TermList>
+  <Term name="Pixel">One small square of the image, stored as a number.</Term>
+  <Term name="Channel">One grid of numbers. Greyscale has 1, RGB has 3.</Term>
+</TermList>
+
+## What an edge is
+
+An **edge** is a place where the brightness changes sharply, such as where a black area meets a white one. Edges are the first features a CNN looks for, and the convolution operation in the next part finds them.

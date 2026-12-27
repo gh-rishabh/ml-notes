@@ -1,0 +1,172 @@
+---
+/** Choose the image size, channels, filter size and number of filters, and see the output shape and parameter count. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<convolution-shape-explorer>
+  <form autocomplete="off">
+    <RangeSlider id="shape-image" name="Image size n" min={7} max={64} step={1} value={28} />
+    <fieldset>
+      <legend>Channels</legend>
+      <label class="choice">
+        <input type="radio" name="shape-channels" value="1" checked />
+        <span>1, greyscale</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="shape-channels" value="3" />
+        <span>3, colour (RGB)</span>
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Filter size m</legend>
+      {[3, 5, 7].map((side) => (
+        <label class="choice">
+          <input type="radio" name="shape-filter" value={side} checked={side === 3} />
+          <span>
+            {side} × {side}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+    <RangeSlider id="shape-filters" name="Number of filters" min={1} max={64} step={1} value={1} />
+  </form>
+  <div class="tiles">
+    <p>
+      <span>Input</span>
+      <strong data-show="input"></strong>
+    </p>
+    <p>
+      <span>Each filter</span>
+      <strong data-show="filter"></strong>
+    </p>
+    <p>
+      <span>Output</span>
+      <strong data-show="output"></strong>
+    </p>
+    <p>
+      <span>Parameters</span>
+      <strong data-show="parameters"></strong>
+    </p>
+  </div>
+  <p class="result" aria-live="polite"></p>
+</convolution-shape-explorer>
+
+<script>
+  import { convolutionParameterCount, featureMapSize } from '@/lib/convolution';
+
+  class ConvolutionShapeExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private number(selector: string) {
+      return Number(this.querySelector<HTMLInputElement>(selector)!.value);
+    }
+
+    private show(name: string, content: string) {
+      this.querySelector(`[data-show="${name}"]`)!.textContent = content;
+    }
+
+    private update() {
+      const side = this.number('#shape-image');
+      const channels = this.number('input[name="shape-channels"]:checked');
+      const filterSide = this.number('input[name="shape-filter"]:checked');
+      const filters = this.number('#shape-filters');
+      this.querySelector('output[for="shape-image"]')!.textContent = String(side);
+      this.querySelector('output[for="shape-filters"]')!.textContent = String(filters);
+      const outputSide = featureMapSize(side, filterSide);
+      const weights = filterSide * filterSide * channels;
+      const parameters = convolutionParameterCount(filterSide, channels, filters);
+      this.show('input', `${side} × ${side} × ${channels}`);
+      this.show('filter', `${filterSide} × ${filterSide} × ${channels}`);
+      this.show('output', `${outputSide} × ${outputSide} × ${filters}`);
+      this.show('parameters', parameters.toLocaleString('en-GB'));
+      const channelWords =
+        channels === 1
+          ? 'The image has 1 channel, so each filter has depth 1'
+          : 'The image has 3 channels, so each filter has depth 3 too, and its 3 slices are added into one map';
+      this.querySelector('.result')!.textContent =
+        `${channelWords}. ${side} − ${filterSide} + 1 = ${outputSide}, so each filter makes one ${outputSide} × ${outputSide} map, and ${filters} ${
+          filters === 1 ? 'filter makes' : 'filters make'
+        } a stack ${filters} deep. Each filter has ${weights} weights and 1 bias, so ${weights + 1} × ${filters} = ${parameters.toLocaleString('en-GB')} parameters, whatever the image size.`;
+    }
+  }
+
+  customElements.define('convolution-shape-explorer', ConvolutionShapeExplorer);
+</script>
+
+<style>
+  convolution-shape-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--colour-line);
+    border-bottom: var(--line);
+  }
+
+  .tiles p {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 20px;
+    background: var(--colour-surface);
+  }
+
+  .tiles span {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .tiles strong {
+    font-size: 22px;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>
