@@ -1,6 +1,16 @@
 [
   {
     "topicId": "padding-and-strides",
+    "version": 2,
+    "date": "2026-12-27",
+    "author": "Claude",
+    "title": "Fix the stride demo's colour key",
+    "request": "",
+    "removed": ["The key said waiting map cells are grey."],
+    "added": ["The key now says waiting map cells are white, which is how they are drawn."]
+  },
+  {
+    "topicId": "padding-and-strides",
     "version": 1,
     "date": "2026-12-27",
     "author": "Claude",
