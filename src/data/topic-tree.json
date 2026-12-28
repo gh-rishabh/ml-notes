@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "why-rnns",
+  "featuredTopicId": "rnn-forward-propagation",
   "subjects": [
     {
       "id": "machine-learning",
@@ -165,6 +165,10 @@
         {
           "id": "why-rnns",
           "name": "Why RNNs are needed"
+        },
+        {
+          "id": "rnn-forward-propagation",
+          "name": "RNN architecture and forward propagation"
         },
         {
           "id": "cnn",

@@ -1,0 +1,106 @@
+---
+/** The RNN cell in short: the word and the old state go in, the new state comes out, and the last state gives ŷ. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label="The RNN cell as a box. The current word x t comes in from below and the previous state h t minus 1 from the left. Inside, the box works out tanh of x t times W i plus h t minus 1 times W h plus b. The new state h t leaves on the right and goes to the next step. After the last step, the state goes up into the output: y hat equals sigmoid of h times W o plus b o."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="rnn-cell-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    <rect
+      x="70"
+      y="20"
+      width="340"
+      height="56"
+      fill="var(--colour-mint)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+    <text x="240" y="56" text-anchor="middle" fill="var(--colour-ink)">
+      ŷ = σ(hₜ·Wₒ + bₒ)
+    </text>
+    <path
+      d="M240 130 V80"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+      stroke-dasharray="6 4"
+      marker-end="url(#rnn-cell-arrow)"
+    ></path>
+    <text x="252" y="112" fill="var(--colour-ink-soft)" font-weight="500">
+      after the last step
+    </text>
+    <rect
+      x="80"
+      y="134"
+      width="320"
+      height="84"
+      fill="var(--colour-sky)"
+      stroke="var(--colour-blue)"
+      stroke-width="3"
+    ></rect>
+    <text x="240" y="168" text-anchor="middle" fill="var(--colour-ink)">
+      hₜ = tanh(xₜ·Wᵢ
+    </text>
+    <text x="240" y="200" text-anchor="middle" fill="var(--colour-ink)">
+      + hₜ₋₁·Wₕ + b)
+    </text>
+    <path
+      d="M10 176 H76"
+      stroke="var(--colour-blue)"
+      stroke-width="4"
+      marker-end="url(#rnn-cell-arrow)"
+    ></path>
+    <text x="14" y="160" fill="var(--colour-blue)">
+      hₜ₋₁
+    </text>
+    <path
+      d="M404 176 H470"
+      stroke="var(--colour-blue)"
+      stroke-width="4"
+      marker-end="url(#rnn-cell-arrow)"
+    ></path>
+    <text x="440" y="160" text-anchor="middle" fill="var(--colour-blue)">
+      hₜ
+    </text>
+    <path
+      d="M240 300 V222"
+      stroke="var(--colour-ink)"
+      stroke-width="3"
+      marker-end="url(#rnn-cell-arrow)"
+    ></path>
+    <text x="254" y="290" fill="var(--colour-ink)">
+      xₜ, the word
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+</style>

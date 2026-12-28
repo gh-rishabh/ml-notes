@@ -1,0 +1,37 @@
+---
+title: The RNN cell in short
+shortTitle: The RNN cell
+intro: An RNN cell takes two inputs, the current word and the old state. It multiplies each by its weights, adds them, applies tanh, and passes the new state on.
+---
+
+## Two formulas
+
+<RnnCellDiagram />
+
+At every time step t:
+
+<Formula>hₜ = tanh(xₜ·Wᵢ + hₜ₋₁·Wₕ + b)</Formula>
+
+After the last time step T:
+
+<Formula>ŷ = σ(h<sub>T</sub>·Wₒ + bₒ)</Formula>
+
+<TermList>
+  <Term name="xₜ">The word at step t, as a vector.</Term>
+  <Term name="hₜ₋₁">The state from the step before. h₀ is all zeros.</Term>
+  <Term name="Wᵢ, Wₕ, b">Input weights, recurrent weights and bias, the same at every step.</Term>
+  <Term name="Wₒ, bₒ">Output weights and bias, used once at the end.</Term>
+</TermList>
+
+## The activation functions
+
+- **Hidden layer:** tanh is the default in Keras. It keeps every state between −1 and 1. With ReLU, a state could keep growing from step to step, because the same weights multiply it again and again.
+- **Output layer:** sigmoid for two classes, softmax for many classes, and no activation (linear) for predicting a number.
+
+Because the same weights are used at every step, the last state holds a little of every earlier word, in order. That is how the RNN keeps the meaning of the sequence.
+
+## Good to know
+
+- **The loop runs across time steps.** Unfolded, an RNN is a deep feed-forward network with one layer per time step, all sharing the same weights.
+- **An output at every step is possible.** This example predicts once, after the last word. An RNN can also give an output at every step, with `return_sequences=True` in Keras.
+- **Memory fades.** In theory the last state can hold information from any earlier step. In practice a simple RNN loses information from far back, roughly beyond 10 steps, mainly because of vanishing gradients during training. LSTM and GRU were made to fix this.

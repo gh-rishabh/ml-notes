@@ -1,0 +1,121 @@
+---
+/** The example RNN: 5 inputs, a recurrent layer of 3 units whose output comes back at the next step, and 1 output. */
+const INPUTS = Array.from({ length: 5 }, (_, index) => 60 + index * 56);
+const HIDDEN = Array.from({ length: 3 }, (_, index) => 116 + index * 56);
+const OUTPUT = 172;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 400"
+    role="img"
+    aria-label="The example RNN. 5 input nodes, one per number of a one-hot word, all connect to 3 hidden units. The hidden units connect to 1 output node with sigmoid. A loop from the hidden layer back into itself, through the recurrent weights W h, carries each step's output to the next time step."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="rnn-architecture-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--colour-blue)"></path>
+      </marker>
+    </defs>
+    <text x="40" y="26" text-anchor="middle" fill="var(--colour-ink-soft)">
+      input
+    </text>
+    <text x="220" y="26" text-anchor="middle" fill="var(--colour-ink-soft)">
+      hidden
+    </text>
+    <text x="400" y="26" text-anchor="middle" fill="var(--colour-ink-soft)">
+      output
+    </text>
+    {INPUTS.flatMap((y) =>
+      HIDDEN.map((hidden) => (
+        <path d={`M58 ${y} L198 ${hidden}`} stroke="var(--colour-line-strong)" stroke-width="1.5" />
+      )),
+    )}
+    {HIDDEN.map((y) => (
+      <path d={`M242 ${y} L378 ${OUTPUT}`} stroke="var(--colour-line-strong)" stroke-width="1.5" />
+    ))}
+    {INPUTS.map((y) => (
+      <rect
+        x="22"
+        y={y - 18}
+        width="36"
+        height="36"
+        fill="var(--colour-yellow)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      />
+    ))}
+    <rect
+      x="184"
+      y="84"
+      width="72"
+      height="176"
+      fill="none"
+      stroke="var(--colour-blue)"
+      stroke-width="2"
+      stroke-dasharray="6 4"
+    ></rect>
+    {HIDDEN.map((y) => (
+      <rect
+        x="198"
+        y={y - 22}
+        width="44"
+        height="44"
+        fill="var(--colour-sky)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      />
+    ))}
+    <rect
+      x="378"
+      y={OUTPUT - 22}
+      width="44"
+      height="44"
+      fill="var(--colour-mint)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+    <path
+      d="M220 262 V312 H130 V172 H180"
+      stroke="var(--colour-blue)"
+      stroke-width="4"
+      marker-end="url(#rnn-architecture-arrow)"
+    ></path>
+    <text x="40" y="380" text-anchor="middle" fill="var(--colour-ink-soft)">
+      5
+    </text>
+    <text x="220" y="350" text-anchor="middle" fill="var(--colour-blue)">
+      back at the next step
+    </text>
+    <text x="220" y="380" text-anchor="middle" fill="var(--colour-ink-soft)">
+      3 units, tanh
+    </text>
+    <text x="400" y="380" text-anchor="middle" fill="var(--colour-ink-soft)">
+      1, sigmoid
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

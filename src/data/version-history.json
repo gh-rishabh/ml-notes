@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "rnn-forward-propagation",
+    "version": 1,
+    "date": "2026-12-28",
+    "author": "Claude",
+    "title": "RNN architecture and forward propagation",
+    "request": "add",
+    "removed": [],
+    "added": [
+      "Part 1: input and architecture, with the input shape (time steps, input features), how an RNN differs from an ANN, a drawing of the 5-3-1 network with its recurrent loop, and a parameter calculator (31 for the example).",
+      "Part 2: unfolding through time, with a moving demo that works out every state of a small RNN with real numbers for three sample reviews, and weight sharing.",
+      "Part 3: the RNN cell in short, with a drawing of the cell, the two formulas, the activation functions, and what an RNN can and can't remember.",
+      "Corrected: the starting state is a vector of zeros, not random; 'about 10 steps' is only a rough rule of thumb, because memory fades through vanishing gradients; the loop runs across time steps, so an unfolded RNN is a deep feed-forward network with shared weights; an RNN can also give an output at every step."
+    ]
+  },
+  {
     "topicId": "why-rnns",
     "version": 1,
     "date": "2026-12-28",

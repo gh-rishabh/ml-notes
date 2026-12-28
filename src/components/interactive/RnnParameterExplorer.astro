@@ -1,0 +1,113 @@
+---
+/** Trainable parameters of a simple RNN layer and a 1-neuron output, for any number of input features and units. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<rnn-parameter-explorer>
+  <form autocomplete="off">
+    <RangeSlider
+      id="rnn-features"
+      name="Input features (vocabulary size)"
+      min={1}
+      max={20}
+      step={1}
+      value={5}
+    />
+    <RangeSlider id="rnn-units" name="Hidden units" min={1} max={16} step={1} value={3} />
+  </form>
+  <dl>
+    <dt data-name="input"></dt>
+    <dd data-value="input"></dd>
+    <dt data-name="recurrent"></dt>
+    <dd data-value="recurrent"></dd>
+    <dt>b, hidden biases</dt>
+    <dd data-value="bias"></dd>
+    <dt data-name="output"></dt>
+    <dd data-value="output"></dd>
+    <dt>bₒ, output bias</dt>
+    <dd data-value="outputBias"></dd>
+    <dt class="total">Total</dt>
+    <dd class="total" data-value="total"></dd>
+  </dl>
+  <p class="result" aria-live="polite"></p>
+</rnn-parameter-explorer>
+
+<script>
+  import { rnnParameterCount } from '@/lib/rnn-forward';
+
+  class RnnParameterExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const features = Number(this.querySelector<HTMLInputElement>('#rnn-features')!.value);
+      const units = Number(this.querySelector<HTMLInputElement>('#rnn-units')!.value);
+      this.querySelector('output[for="rnn-features"]')!.textContent = String(features);
+      this.querySelector('output[for="rnn-units"]')!.textContent = String(units);
+      const count = rnnParameterCount(features, units);
+      this.querySelector('[data-name="input"]')!.textContent =
+        `Wᵢ, input to hidden: ${features} × ${units}`;
+      this.querySelector('[data-name="recurrent"]')!.textContent =
+        `Wₕ, hidden to hidden: ${units} × ${units}`;
+      this.querySelector('[data-name="output"]')!.textContent =
+        `Wₒ, hidden to output: ${units} × 1`;
+      (Object.keys(count) as (keyof typeof count)[]).forEach((key) => {
+        this.querySelector(`[data-value="${key}"]`)!.textContent = String(count[key]);
+      });
+      this.querySelector('.result')!.textContent =
+        `${count.input + count.recurrent + count.output} weights and ${
+          count.bias + count.outputBias
+        } biases: ${count.total} parameters. The recurrent weights grow with the square of the units: ${units} units need ${count.recurrent}. And the count doesn't depend on how long the text is, because every time step uses the same weights.`;
+    }
+  }
+
+  customElements.define('rnn-parameter-explorer', RnnParameterExplorer);
+</script>
+
+<style>
+  rnn-parameter-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin: 0;
+    padding: 8px 20px;
+  }
+
+  dt,
+  dd {
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: var(--line);
+  }
+
+  dd {
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .total {
+    border-bottom: 0;
+    font-weight: 700;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

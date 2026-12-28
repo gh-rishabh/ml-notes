@@ -94,6 +94,8 @@ import ZeroPaddingDiagram from './diagrams/ZeroPaddingDiagram.astro';
 import FeatureLocationDiagram from './diagrams/FeatureLocationDiagram.astro';
 import GlobalPoolingDiagram from './diagrams/GlobalPoolingDiagram.astro';
 import SequentialDataDiagram from './diagrams/SequentialDataDiagram.astro';
+import RnnArchitectureDiagram from './diagrams/RnnArchitectureDiagram.astro';
+import RnnCellDiagram from './diagrams/RnnCellDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -182,6 +184,8 @@ import LeNetWalkthrough from './interactive/LeNetWalkthrough.astro';
 import OneHotPaddingExplorer from './interactive/OneHotPaddingExplorer.astro';
 import RnnReadingDemo from './interactive/RnnReadingDemo.astro';
 import TextPaddingCostExplorer from './interactive/TextPaddingCostExplorer.astro';
+import RnnForwardStepDemo from './interactive/RnnForwardStepDemo.astro';
+import RnnParameterExplorer from './interactive/RnnParameterExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -192,6 +196,10 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  RnnArchitectureDiagram,
+  RnnCellDiagram,
+  RnnForwardStepDemo,
+  RnnParameterExplorer,
   SequentialDataDiagram,
   OneHotPaddingExplorer,
   RnnReadingDemo,

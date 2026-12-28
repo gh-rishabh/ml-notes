@@ -1,0 +1,29 @@
+---
+title: Forward propagation, unfolded through time
+shortTitle: Unfolding
+intro: To follow an RNN, draw it once per time step. At each step the same layer takes the new word and the state from the step before, and after the last word it makes the prediction.
+---
+
+## Unfolding through time
+
+The recurrent layer is used again and again, once per word. Drawing one copy per time step makes this easy to follow. This is called **unfolding through time**.
+
+- **t = 1:** the first word goes in. There is no state yet, so the state h<sub>0</sub> is a vector of zeros, here [0, 0, 0].
+- **t = 2:** the second word goes in, **and** the state h<sub>1</sub> from step 1 comes in through the recurrent weights.
+- The same happens for every later word.
+- **After the last word**, the final state goes to the output layer.
+
+<RnnForwardStepDemo />
+
+What to notice:
+
+- At t = 1, only the word counts, because h<sub>0</sub> is all zeros.
+- From t = 2 on, every step has two inputs: the word, and the state from the step before.
+- Every state stays between −1 and 1, because of tanh.
+- "movie was good" and "movie was bad" share the same first two states, and only the last word makes them differ.
+
+The weights in this demo are a small made-up sample, not trained ones. So the predictions are not real verdicts yet: for example, "movie was not good" still comes out above 0.5. Training the network with backpropagation is what sets the weights so the answers become right.
+
+## The same weights every step
+
+The input changes at every step, but the weights W<sub>i</sub>, W<sub>h</sub> and b stay the same. This is called **weight sharing** or parameter sharing. It is why the number of parameters doesn't depend on the length of the text, and why the network can read a review of any length.
