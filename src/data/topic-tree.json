@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "lenet-5",
+  "featuredTopicId": "why-rnns",
   "subjects": [
     {
       "id": "machine-learning",
@@ -161,6 +161,10 @@
         {
           "id": "lenet-5",
           "name": "CNN architecture and LeNet-5"
+        },
+        {
+          "id": "why-rnns",
+          "name": "Why RNNs are needed"
         },
         {
           "id": "cnn",

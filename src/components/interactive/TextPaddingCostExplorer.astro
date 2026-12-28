@@ -1,0 +1,131 @@
+---
+/** Inputs and first-layer weights an ANN needs for padded one-hot text, and how much of a short text is padding. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<text-padding-cost-explorer>
+  <form autocomplete="off">
+    <RangeSlider
+      id="text-vocabulary"
+      name="Words in the vocabulary"
+      min={1000}
+      max={50000}
+      step={1000}
+      value={10000}
+    />
+    <RangeSlider
+      id="text-longest"
+      name="Longest text, in words"
+      min={10}
+      max={500}
+      step={10}
+      value={100}
+    />
+    <RangeSlider id="text-hidden" name="Hidden neurons" min={1} max={256} step={1} value={10} />
+    <RangeSlider id="text-this" name="Words in this text" min={1} max={100} step={1} value={5} />
+  </form>
+  <div class="tiles">
+    <p>
+      <span>Inputs</span>
+      <strong data-show="inputs"></strong>
+    </p>
+    <p>
+      <span>First-layer weights</span>
+      <strong data-show="weights"></strong>
+    </p>
+  </div>
+  <p class="result" aria-live="polite"></p>
+</text-padding-cost-explorer>
+
+<script>
+  import { annInputSize, firstLayerWeights, paddingShare } from '@/lib/sequence-input';
+
+  const shown = (value: number) => value.toLocaleString('en-IN');
+
+  class TextPaddingCostExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private slider(id: string) {
+      return this.querySelector<HTMLInputElement>(`#${id}`)!;
+    }
+
+    private update() {
+      const vocabulary = Number(this.slider('text-vocabulary').value);
+      const longest = Number(this.slider('text-longest').value);
+      const hidden = Number(this.slider('text-hidden').value);
+      const thisText = this.slider('text-this');
+      thisText.max = String(longest);
+      const words = Math.min(Number(thisText.value), longest);
+      for (const [id, value] of [
+        ['text-vocabulary', vocabulary],
+        ['text-longest', longest],
+        ['text-hidden', hidden],
+        ['text-this', words],
+      ] as const)
+        this.querySelector(`output[for="${id}"]`)!.textContent = shown(value);
+      const inputs = annInputSize(vocabulary, longest);
+      const weights = firstLayerWeights(inputs, hidden);
+      const share = paddingShare(words, longest) * 100;
+      this.querySelector('[data-show="inputs"]')!.textContent = shown(inputs);
+      this.querySelector('[data-show="weights"]')!.textContent = shown(weights);
+      this.querySelector('.result')!.textContent =
+        `${shown(vocabulary)} numbers per word × ${longest} word slots = ${shown(inputs)} inputs. × ${hidden} hidden ${
+          hidden === 1 ? 'neuron' : 'neurons'
+        } = ${shown(weights)} weights. A ${words}-word text fills ${words} of the ${longest} slots, so ${
+          share < 1 && share > 0 ? share.toFixed(1) : Math.round(share)
+        }% of its input is padding zeros. A text longer than ${longest} words can't go in at all.`;
+    }
+  }
+
+  customElements.define('text-padding-cost-explorer', TextPaddingCostExplorer);
+</script>
+
+<style>
+  text-padding-cost-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--colour-line);
+    border-bottom: var(--line);
+  }
+
+  .tiles p {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 20px;
+    background: var(--colour-surface);
+  }
+
+  .tiles span {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .tiles strong {
+    font-size: 22px;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

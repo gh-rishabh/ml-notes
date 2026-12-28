@@ -1,0 +1,42 @@
+---
+title: How an RNN reads, and where it is used
+shortTitle: How an RNN reads
+intro: An RNN reads one item at a time with the same cell, and carries a memory from each step to the next. That handles any length and keeps the order.
+---
+
+## One word at a time
+
+An RNN doesn't take the whole sentence at once. It reads **one word per step**, and at each step it uses:
+
+- the new word, and
+- a **memory** of everything it has read so far.
+
+It then makes a new memory and passes it to the next step. Every step uses the **same cell with the same weights**.
+
+<RnnReadingDemo />
+
+What to notice:
+
+- The same cell reads every word, so a 4-word and a 200-word text need the same weights, just more steps. No padding is needed to fit the network.
+- After "not", the memory knows a "not" came first, so "good" can be read as negative.
+- What the RNN learns about a word or phrase works at every position, because every step shares the weights.
+
+## Where RNNs are used
+
+- **Sentiment analysis:** is a review positive or negative? A shop could score all the reviews of a product.
+- **Sentence completion:** suggestions for the rest of a sentence while you type an email.
+- **Next-word prediction:** the suggestions on a phone keyboard.
+- **Image captioning:** writing a description of a photo, which can help blind people.
+- **Machine translation:** turning a sentence into another language.
+- **Time series and speech:** forecasting values, and classifying sounds.
+
+Many of these tools started with RNNs and now use a newer kind of model, the **Transformer**. For example, question answering about a paragraph uses BERT, a Transformer. RNNs are still worth learning: they brought in the main ideas, and they are still used for some time series and small on-device models.
+
+## What comes next
+
+1. The simple RNN, and how to build it in Keras
+2. Backpropagation through time
+3. Vanishing and exploding gradients in RNNs
+4. LSTM and GRU, which fix those problems
+5. Types of RNN
+6. Deep RNNs and bidirectional RNNs

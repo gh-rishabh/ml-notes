@@ -1,0 +1,202 @@
+---
+/** Pick a sentence and see it as one-hot rows, padded with zeros to 5 rows so an ANN always gets 60 inputs. */
+import { SAMPLE_SENTENCES } from '@/lib/sequence-input';
+---
+
+<one-hot-padding-explorer>
+  <fieldset>
+    <legend>Sentence</legend>
+    {SAMPLE_SENTENCES.map((sentence, index) => (
+      <label class="choice">
+        <input type="radio" name="one-hot-sentence" value={index} checked={index === 0} />
+        <span>"{sentence.join(' ')}"</span>
+      </label>
+    ))}
+  </fieldset>
+  <svg viewBox="0 0 480 172" role="img" aria-label="" font-size="23" font-weight="600">
+    <g data-grid></g>
+  </svg>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    Each row is one word slot, and each of the 12 columns is one word of the vocabulary. A green 1
+    marks the word in that slot. Grey dashed rows are padding: all zeros.
+  </small>
+</one-hot-padding-explorer>
+
+<script>
+  import { SAMPLE_SENTENCES, paddedInput, vocabulary } from '@/lib/sequence-input';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const LEFT = 118;
+  const CELL = 30;
+  const WORDS = vocabulary(SAMPLE_SENTENCES);
+  const SLOTS = Math.max(...SAMPLE_SENTENCES.map((sentence) => sentence.length));
+
+  function add(
+    parent: Element,
+    tag: string,
+    attributes: Record<string, string | number>,
+    content?: string,
+  ) {
+    const element = document.createElementNS(NS, tag);
+    Object.entries(attributes).forEach(([name, value]) =>
+      element.setAttribute(name, String(value)),
+    );
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+  }
+
+  class OneHotPaddingExplorer extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const sentence =
+        SAMPLE_SENTENCES[Number(this.querySelector<HTMLInputElement>('input:checked')!.value)]!;
+      const rows = paddedInput(sentence, WORDS, SLOTS);
+      const grid = this.querySelector('[data-grid]')!;
+      grid.replaceChildren();
+      rows.forEach((row, r) => {
+        const word = sentence[r];
+        add(
+          grid,
+          'text',
+          {
+            x: LEFT - 12,
+            y: 8 + r * (CELL + 2) + 23,
+            'text-anchor': 'end',
+            class: word ? 'word' : 'pad',
+          },
+          word ?? 'padding',
+        );
+        row.forEach((value, c) => {
+          add(grid, 'rect', {
+            x: LEFT + c * CELL,
+            y: 4 + r * (CELL + 2),
+            width: CELL,
+            height: CELL,
+            class: value ? 'one' : word ? 'zero' : 'padding',
+          });
+          add(
+            grid,
+            'text',
+            {
+              x: LEFT + c * CELL + CELL / 2,
+              y: 4 + r * (CELL + 2) + 23,
+              'text-anchor': 'middle',
+              class: value ? 'one-text' : 'zero-text',
+            },
+            String(value),
+          );
+        });
+      });
+      const padding = SLOTS - sentence.length;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `"${sentence.join(' ')}" as ${sentence.length} one-hot rows of ${WORDS.length} numbers${padding ? `, plus ${padding} rows of padding zeros` : ''}: ${SLOTS * WORDS.length} inputs.`,
+      );
+      this.querySelector('.result')!.textContent =
+        `${sentence.length} words × ${WORDS.length} = ${sentence.length * WORDS.length} numbers. An ANN needs the same number every time, so every sentence is padded to the longest, ${SLOTS} words: ${SLOTS} × ${WORDS.length} = ${SLOTS * WORDS.length} inputs. ${
+          padding
+            ? `Here ${padding * WORDS.length} of the ${SLOTS * WORDS.length} inputs are padding.`
+            : 'This is the longest sentence, so it needs no padding.'
+        }`;
+    }
+  }
+
+  customElements.define('one-hot-padding-explorer', OneHotPaddingExplorer);
+</script>
+
+<style>
+  one-hot-padding-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: grid;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 12px 10px 4px;
+  }
+
+  :global(one-hot-padding-explorer .word) {
+    fill: var(--colour-ink);
+  }
+
+  :global(one-hot-padding-explorer .pad) {
+    fill: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  :global(one-hot-padding-explorer .one) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(one-hot-padding-explorer .zero) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(one-hot-padding-explorer .padding) {
+    fill: var(--colour-line);
+    stroke: var(--colour-line-strong);
+    stroke-dasharray: 4 3;
+  }
+
+  :global(one-hot-padding-explorer .one-text) {
+    fill: var(--colour-ink);
+  }
+
+  :global(one-hot-padding-explorer .zero-text) {
+    fill: var(--colour-ink-soft);
+    font-weight: 400;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

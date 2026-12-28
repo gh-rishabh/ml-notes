@@ -1,0 +1,26 @@
+---
+title: Sequential data
+shortTitle: Sequential data
+intro: A recurrent neural network, or RNN, is a kind of neural network made for sequential data, where the order of the items matters.
+---
+
+## Three kinds of neural network
+
+<TermList>
+  <Term name="ANN (artificial neural network)">For tabular data, such as marks, IQ and gender to predict a placement. The order of the columns doesn't matter.</Term>
+  <Term name="CNN (convolutional neural network)">For grid-like data, such as images and video.</Term>
+  <Term name="RNN (recurrent neural network)">For sequential data, where order matters, such as text.</Term>
+</TermList>
+
+## What sequential data is
+
+In **sequential data**, items come one after another, and the order changes the meaning.
+
+<SequentialDataDiagram />
+
+- **Text:** we read word by word and keep the context of what came before. "Hey, my name is Nitish" means something only in that order.
+- **Time series:** sales or a share price over the years. What happened before shapes what comes next.
+- **Audio:** speech is a sound wave over time.
+- **DNA:** a long sequence of bases, A, T, G and C.
+
+We live surrounded by sequential data, which is why RNNs became so useful, especially for language tasks (**NLP**, natural language processing).

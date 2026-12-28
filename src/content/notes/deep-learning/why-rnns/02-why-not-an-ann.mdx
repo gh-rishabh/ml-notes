@@ -1,0 +1,40 @@
+---
+title: Why an ANN struggles with text
+shortTitle: Why not an ANN
+intro: An ANN needs inputs of one fixed size that all arrive at once. Text comes in different lengths, one word after another, which causes four problems.
+---
+
+## First, text becomes numbers
+
+A neural network can't read words, so each word must become numbers. The simplest way is **one-hot encoding**:
+
+1. Find every different word in all the texts: the **vocabulary**.
+2. Turn each word into a list as long as the vocabulary, with a 1 at that word's place and 0 everywhere else.
+
+The three sample sentences below use 12 different words, so each word is a list of 12 numbers.
+
+<OneHotPaddingExplorer />
+
+The sentences are a tiny made-up sample. Real vocabularies have tens of thousands of words, and real systems use short lists of numbers called **embeddings** instead of one-hot lists.
+
+## Problem 1: the input size changes
+
+A 5-word sentence gives 5 × 12 = 60 numbers, a 4-word one 48 and a 3-word one 36. But an ANN has a fixed number of inputs, so it can't take all three.
+
+## Problem 2: padding wastes work
+
+One fix is **zero padding**: fill every shorter sentence with rows of zeros up to the longest one. That works, but it gets very expensive.
+
+<TextPaddingCostExplorer />
+
+With a vocabulary of 10,000 words and texts up to 100 words, the ANN needs **10,00,000 inputs** (10 lakh). With only 10 hidden neurons, that is **1,00,00,000 weights** (1 crore). A 5-word text is 95% padding, so most of that work multiplies zeros.
+
+## Problem 3: a longer text at prediction time
+
+If the network was built for 100 words and someone sends a 200-word review, it simply doesn't fit.
+
+## Problem 4: no memory, nothing shared across positions
+
+All the words go in at the same moment. The network does know which slot each word is in, but it learns every slot **separately**. Learning that "not good" in slots 3 and 4 is negative teaches it nothing about "not good" in slots 7 and 8. It has no running memory of what came before, so it misses meaning that depends on order.
+
+These four problems led to a new kind of network made for sequences: the RNN.

@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "why-rnns",
+    "version": 1,
+    "date": "2026-12-28",
+    "author": "Claude",
+    "title": "Why RNNs are needed",
+    "request": "yes",
+    "removed": [],
+    "added": [
+      "Part 1: sequential data, with a drawing of text, a time series, audio and DNA, and how RNNs differ from ANNs and CNNs.",
+      "Part 2: why an ANN struggles with text, with an explorer of one-hot sentences padded with zeros, a calculator of inputs and weights for padded text, and the four problems.",
+      "Part 3: how an RNN reads, with a moving demo of one cell reading 'movie was not good' word by word with a memory, where RNNs are used, and what comes next.",
+      "Corrected: a padded ANN does know each word's position, but learns every position separately; padding is still used with RNNs, so the real problem is the fixed length and the weights tied to it; many of the applications now use Transformers; the example vocabulary is only a sample, and real systems use embeddings."
+    ]
+  },
+  {
     "topicId": "lenet-5",
     "version": 1,
     "date": "2026-12-27",
