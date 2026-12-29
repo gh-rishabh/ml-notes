@@ -1,0 +1,482 @@
+---
+/**
+ * The example RNN neuron by neuron at one time step: the 5 inputs of the word and the 3 hidden outputs from the step
+ * before all feed each of the 3 hidden neurons, and their outputs are passed back for the next step.
+ */
+import { SAMPLE_REVIEWS } from '@/lib/rnn-forward';
+
+const REVIEW = SAMPLE_REVIEWS[0]!;
+---
+
+<rnn-neuron-explorer>
+  <fieldset>
+    <legend>Time step, for "{REVIEW.join(' ')}"</legend>
+    {REVIEW.map((word, index) => (
+      <label class="choice">
+        <input type="radio" name="rnn-neuron-step" value={index + 1} checked={index === 0} />
+        <span>
+          t = {index + 1}, "{word}"
+        </span>
+      </label>
+    ))}
+  </fieldset>
+  <svg viewBox="0 0 480 520" role="img" aria-label="" font-size="23" font-weight="600">
+    <g data-drawing></g>
+    <defs>
+      <marker
+        id="rnn-neuron-blue"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" class="blue-head"></path>
+      </marker>
+      <marker
+        id="rnn-neuron-back"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" class="back-head"></path>
+      </marker>
+    </defs>
+  </svg>
+  <p class="explanation" aria-live="polite"></p>
+  <small>
+    Tap a hidden neuron (or focus it and press Enter) to see its sum. Grey lines are the input
+    weights from the word, and only the line from the word's 1 carries anything. Blue lines are the
+    recurrent weights from the step before. The dashed line shows the hidden outputs being kept and
+    used as the left-hand inputs at the next step. The weights are a small made-up sample, not
+    trained ones.
+  </small>
+</rnn-neuron-explorer>
+
+<script>
+  import { RNN_VOCABULARY, SAMPLE_REVIEWS, SAMPLE_RNN_WEIGHTS, runRnn } from '@/lib/rnn-forward';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const REVIEW = SAMPLE_REVIEWS[0]!;
+  const RUN = runRnn(REVIEW);
+  const ROWS = [150, 240, 330];
+  const PREVIOUS_X = 62;
+  const HIDDEN_X = 262;
+  const OUTPUT = { x: 420, y: 240 };
+  const INPUTS = RNN_VOCABULARY.map((_, index) => ({ x: 80 + index * 80, y: 446 }));
+  const shown = (value: number) => (value < 0 ? '−' : '') + Math.abs(value).toFixed(2);
+
+  function add(
+    parent: Element,
+    tag: string,
+    attributes: Record<string, string | number>,
+    content?: string,
+  ) {
+    const element = document.createElementNS(NS, tag);
+    Object.entries(attributes).forEach(([name, value]) =>
+      element.setAttribute(name, String(value)),
+    );
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+    return element;
+  }
+
+  class RnnNeuronExplorer extends HTMLElement {
+    private selected = 0;
+
+    connectedCallback() {
+      this.querySelector('fieldset')!.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+
+    private get step() {
+      return Number(this.querySelector<HTMLInputElement>('input:checked')!.value);
+    }
+
+    private draw() {
+      const t = this.step;
+      const word = REVIEW[t - 1]!;
+      const wordIndex = RNN_VOCABULARY.indexOf(word);
+      const previous = RUN.states[t - 1]!;
+      const current = RUN.states[t]!;
+      const isLast = t === REVIEW.length;
+      const drawing = this.querySelector('[data-drawing]')!;
+      drawing.replaceChildren();
+
+      add(
+        drawing,
+        'text',
+        { x: PREVIOUS_X, y: 30, 'text-anchor': 'middle', class: 'heading blue-text' },
+        `from t = ${t - 1}`,
+      );
+      add(
+        drawing,
+        'text',
+        { x: HIDDEN_X, y: 30, 'text-anchor': 'middle', class: 'heading' },
+        `hidden, t = ${t}`,
+      );
+      add(
+        drawing,
+        'text',
+        { x: OUTPUT.x, y: 196, 'text-anchor': 'middle', class: `heading ${isLast ? '' : 'faded'}` },
+        'output',
+      );
+
+      INPUTS.forEach((input, i) =>
+        ROWS.forEach((row) =>
+          add(drawing, 'line', {
+            x1: input.x,
+            y1: input.y - 24,
+            x2: HIDDEN_X,
+            y2: row + 40,
+            class: i === wordIndex ? 'input-line live' : 'input-line',
+          }),
+        ),
+      );
+      ROWS.forEach((from, k) =>
+        ROWS.forEach((to, j) =>
+          add(drawing, 'line', {
+            x1: PREVIOUS_X + 38,
+            y1: from,
+            x2: HIDDEN_X - 44,
+            y2: to,
+            class: `recurrent-line ${j === this.selected ? 'chosen' : ''} ${t === 1 ? 'empty' : ''}`,
+            'marker-end': 'url(#rnn-neuron-blue)',
+          }),
+        ),
+      );
+      ROWS.forEach((row) =>
+        add(drawing, 'line', {
+          x1: HIDDEN_X + 40,
+          y1: row,
+          x2: OUTPUT.x - 34,
+          y2: OUTPUT.y,
+          class: `output-line ${isLast ? 'live' : ''}`,
+        }),
+      );
+      add(drawing, 'path', {
+        d: `M${HIDDEN_X} ${ROWS[0]! - 40} V70 H${PREVIOUS_X} V${ROWS[0]! - 42}`,
+        class: 'pass-back',
+        'marker-end': 'url(#rnn-neuron-back)',
+      });
+      add(
+        drawing,
+        'text',
+        { x: (PREVIOUS_X + HIDDEN_X) / 2, y: 60, 'text-anchor': 'middle', class: 'back-text' },
+        isLast ? 'last step' : 'kept for next step',
+      );
+
+      ROWS.forEach((row, k) => {
+        add(drawing, 'circle', {
+          cx: PREVIOUS_X,
+          cy: row,
+          r: 38,
+          class: t === 1 ? 'previous zero' : 'previous',
+        });
+        add(
+          drawing,
+          'text',
+          { x: PREVIOUS_X, y: row + 8, 'text-anchor': 'middle', class: 'value' },
+          shown(previous[k]!),
+        );
+      });
+      ROWS.forEach((row, j) => {
+        const neuron = add(drawing, 'g', {
+          tabindex: 0,
+          role: 'button',
+          class: 'neuron',
+          'aria-label': `Hidden neuron ${j + 1}, output ${shown(current[j]!)}`,
+        });
+        neuron.addEventListener('click', () => this.choose(j));
+        neuron.addEventListener('keydown', (event) => {
+          const key = (event as KeyboardEvent).key;
+          if (key === 'Enter' || key === ' ') {
+            event.preventDefault();
+            this.choose(j);
+          }
+        });
+        add(neuron, 'circle', {
+          cx: HIDDEN_X,
+          cy: row,
+          r: 40,
+          class: j === this.selected ? 'hidden chosen' : 'hidden',
+        });
+        add(
+          neuron,
+          'text',
+          { x: HIDDEN_X, y: row + 8, 'text-anchor': 'middle', class: 'value' },
+          shown(current[j]!),
+        );
+      });
+      INPUTS.forEach((input, i) => {
+        add(drawing, 'circle', {
+          cx: input.x,
+          cy: input.y,
+          r: 24,
+          class: i === wordIndex ? 'one' : 'zero-input',
+        });
+        add(
+          drawing,
+          'text',
+          { x: input.x, y: input.y + 8, 'text-anchor': 'middle', class: 'value' },
+          i === wordIndex ? '1' : '0',
+        );
+        add(
+          drawing,
+          'text',
+          { x: input.x, y: input.y + 58, 'text-anchor': 'middle', class: 'word' },
+          RNN_VOCABULARY[i]!,
+        );
+      });
+      add(drawing, 'circle', {
+        cx: OUTPUT.x,
+        cy: OUTPUT.y,
+        r: 34,
+        class: isLast ? 'output' : 'output faded',
+      });
+      add(
+        drawing,
+        'text',
+        {
+          x: OUTPUT.x,
+          y: OUTPUT.y + 8,
+          'text-anchor': 'middle',
+          class: `value ${isLast ? '' : 'faded'}`,
+        },
+        isLast ? RUN.prediction.toFixed(2) : '—',
+      );
+
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Time step ${t}, the word "${word}". The previous hidden outputs ${previous.map(shown).join(', ')} and the one-hot word feed 3 hidden neurons, which give ${current.map(shown).join(', ')}.${isLast ? ` The output neuron gives ${RUN.prediction.toFixed(2)}.` : ''}`,
+      );
+      this.explain(t, word, wordIndex, previous, current, isLast);
+    }
+
+    private choose(neuron: number) {
+      this.selected = neuron;
+      this.draw();
+    }
+
+    private explain(
+      t: number,
+      word: string,
+      wordIndex: number,
+      previous: number[],
+      current: number[],
+      isLast: boolean,
+    ) {
+      const j = this.selected;
+      const weights = SAMPLE_RNN_WEIGHTS;
+      const fromState = previous
+        .map((value, k) => `${shown(value)} × ${shown(weights.recurrent[k]![j]!)}`)
+        .join(' + ');
+      const after = isLast
+        ? `This is the last word, so the 3 hidden outputs go to the output neuron: sigmoid(${shown(RUN.outputSum)}) = ${RUN.prediction.toFixed(2)}.`
+        : `This ${shown(current[j]!)} is kept, and at t = ${t + 1} it becomes an input to all 3 hidden neurons.`;
+      this.querySelector('.explanation')!.textContent =
+        `Hidden neuron ${j + 1} at t = ${t}. From the word: only "${word}" is 1, so it adds its input weight ${shown(
+          weights.input[wordIndex]![j]!,
+        )}. From the step before: ${fromState}${t === 1 ? ', all 0 at t = 1' : ''}. Plus the bias ${shown(weights.bias[j]!)}: z = ${shown(
+          RUN.sums[t - 1]![j]!,
+        )}, and tanh(z) = ${shown(current[j]!)}. ${after}`;
+    }
+  }
+
+  customElements.define('rnn-neuron-explorer', RnnNeuronExplorer);
+</script>
+
+<style>
+  rnn-neuron-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: grid;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 12px 10px 6px;
+  }
+
+  :global(rnn-neuron-explorer .heading),
+  :global(rnn-neuron-explorer .value),
+  :global(rnn-neuron-explorer .word) {
+    fill: var(--colour-ink);
+  }
+
+  :global(rnn-neuron-explorer .word) {
+    font-weight: 500;
+  }
+
+  :global(rnn-neuron-explorer .blue-text) {
+    fill: var(--colour-blue);
+  }
+
+  :global(rnn-neuron-explorer .faded) {
+    fill: var(--colour-ink-soft);
+    opacity: 0.5;
+  }
+
+  :global(rnn-neuron-explorer .input-line) {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+  }
+
+  :global(rnn-neuron-explorer .input-line.live) {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 3;
+  }
+
+  :global(rnn-neuron-explorer .recurrent-line) {
+    stroke: var(--colour-blue);
+    stroke-width: 2;
+    opacity: 0.45;
+  }
+
+  :global(rnn-neuron-explorer .recurrent-line.chosen) {
+    stroke-width: 4;
+    opacity: 1;
+  }
+
+  :global(rnn-neuron-explorer .recurrent-line.empty) {
+    opacity: 0.2;
+  }
+
+  :global(rnn-neuron-explorer .output-line) {
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+  }
+
+  :global(rnn-neuron-explorer .output-line.live) {
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  :global(rnn-neuron-explorer .pass-back) {
+    fill: none;
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+    stroke-dasharray: 8 5;
+  }
+
+  :global(rnn-neuron-explorer .back-text) {
+    fill: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  :global(rnn-neuron-explorer .blue-head) {
+    fill: var(--colour-blue);
+  }
+
+  :global(rnn-neuron-explorer .back-head) {
+    fill: var(--colour-ink);
+  }
+
+  :global(rnn-neuron-explorer .previous) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-blue);
+    stroke-width: 3;
+    stroke-dasharray: 6 4;
+  }
+
+  :global(rnn-neuron-explorer .previous.zero) {
+    fill: var(--colour-line);
+  }
+
+  :global(rnn-neuron-explorer .neuron) {
+    cursor: pointer;
+  }
+
+  :global(rnn-neuron-explorer .neuron:focus-visible) {
+    outline: none;
+  }
+
+  :global(rnn-neuron-explorer .neuron:focus-visible .hidden) {
+    stroke-width: 6;
+  }
+
+  :global(rnn-neuron-explorer .hidden) {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+    stroke-width: 3;
+  }
+
+  :global(rnn-neuron-explorer .hidden.chosen) {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  :global(rnn-neuron-explorer .one) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+    stroke-width: 2;
+  }
+
+  :global(rnn-neuron-explorer .zero-input) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  :global(rnn-neuron-explorer .output) {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+    stroke-width: 3;
+  }
+
+  :global(rnn-neuron-explorer .output.faded) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+  }
+
+  .explanation {
+    min-height: 8em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

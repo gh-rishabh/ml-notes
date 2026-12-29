@@ -1,0 +1,31 @@
+---
+title: Many-to-many
+shortTitle: Many-to-many
+intro: Many-to-many takes a sequence in and gives a sequence out. Either every input gets its own output at the same step, or the whole input is read first and then the output is written.
+---
+
+## Same length
+
+When the output has exactly one item for every input, the RNN gives an output **at every step**.
+
+- **Part-of-speech tagging:** every word gets its part of speech. "Ram is eating" becomes noun, helping verb, verb.
+- **Named entity recognition (NER):** every word is tagged as part of a name, place, time or nothing. In "let's meet at 7 PM at the airport", "7 PM" is a time and "airport" a place. Chatbots use this to understand requests.
+
+An entity can be more than one word, like "7 PM", so each word is tagged as the **beginning** or **inside** of an entity, or outside one.
+
+A plain RNN only knows the words before the current one. But the right tag can depend on what comes **after**: "book" is a verb in "book a ticket" and a noun in "read a book". Bidirectional RNNs, which also read from the end, fix this.
+
+In Keras, `return_sequences=True` makes the RNN give a state at every step, and a Dense layer then turns each state into a tag.
+
+## Variable length: encoder and decoder
+
+In **machine translation**, the output can have a different number of words from the input, and the words can come in a different order.
+
+<TranslationOrderDiagram />
+
+"Hey my name is Nitish" has 5 words, but its Hindi translation has 4, and the verb "है" moves to the end. Translating word by word would get the grammar and the meaning wrong. So the network:
+
+1. reads the **whole** input sentence first, giving no output, and only then
+2. starts writing the translation, one word per step, until it writes an end word.
+
+The reading part is the **encoder**, and the writing part is the **decoder**. This **encoder–decoder** design is also called a **sequence-to-sequence** model, and it is the base of later models for translation.

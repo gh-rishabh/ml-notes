@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "rnn-forward-propagation",
+  "featuredTopicId": "types-of-rnn",
   "subjects": [
     {
       "id": "machine-learning",
@@ -169,6 +169,10 @@
         {
           "id": "rnn-forward-propagation",
           "name": "RNN architecture and forward propagation"
+        },
+        {
+          "id": "types-of-rnn",
+          "name": "Types of RNN"
         },
         {
           "id": "cnn",

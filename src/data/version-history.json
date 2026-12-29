@@ -1,5 +1,32 @@
 [
   {
+    "topicId": "types-of-rnn",
+    "version": 1,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Types of RNN",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: the shapes of an RNN, with a moving demo of every type unrolled step by step (many-to-one, one-to-many, many-to-many of the same length, encoder–decoder and one-to-one) and a summary table.",
+      "Part 2: many-to-one and one-to-many, with sentiment and rating prediction, and a flowing diagram of image captioning with a CNN and an RNN decoder.",
+      "Part 3: many-to-many, with tagging every word (part of speech and named entities) and a drawing of how translation changes the length and order of words, leading to the encoder–decoder.",
+      "Corrected: the translation example has 5 English words and 4 Hindi words, and the verb moves; the decoder feeds each word it writes back in and stops at an end word; the image is first turned into numbers by a CNN; tagging can need the words after the current one, which bidirectional RNNs handle."
+    ]
+  },
+  {
+    "topicId": "rnn-forward-propagation",
+    "version": 2,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Show the hidden layer neuron by neuron",
+    "request": "first show me herer hiddlen layer generated the output it pass the back to the next time can you first show me here proper neuron diagram",
+    "removed": [],
+    "added": [
+      "Part 1: a neuron-by-neuron explorer of one time step. The 5 inputs of the word and the 3 hidden outputs from the step before feed each hidden neuron, the outputs are kept for the next step, and tapping a neuron shows its sum with real numbers."
+    ]
+  },
+  {
     "topicId": "website",
     "version": 22,
     "date": "2026-12-29",

@@ -1,0 +1,31 @@
+---
+title: The shapes of an RNN
+shortTitle: The shapes
+intro: RNNs are named by how many inputs go in and how many outputs come out. There are three real types, many-to-one, one-to-many and many-to-many, plus one-to-one, which is not really an RNN.
+---
+
+## Why the types matter
+
+The same RNN cell can be wired in different ways, depending on the task. Training works slightly differently for each way, so it helps to know the types before learning backpropagation for RNNs.
+
+<RnnTypesDemo />
+
+What to notice:
+
+- **Many-to-one:** words go in at every step, but only the last step gives an output.
+- **One-to-many:** one input at the first step, and an output at every step.
+- **Many-to-many, same length:** an output at every step, right next to its input.
+- **Encoder–decoder:** no output at all until the whole input has been read.
+- **One-to-one:** a single step with no state passed on.
+
+## The types in short
+
+| Type | Input | Output | Example |
+| --- | --- | --- | --- |
+| Many-to-one | A sequence | One value | Sentiment of a review |
+| One-to-many | One value | A sequence | A caption for an image |
+| Many-to-many, same length | A sequence | A sequence of the same length | A tag for every word |
+| Many-to-many, variable length | A sequence | A sequence of any length | Translation |
+| One-to-one | One value | One value | Is this image a cat? |
+
+**One-to-one** has no time steps and no recurrence. It is the ordinary ANN or CNN seen before, so technically there are three types of RNN, and many-to-many comes in two forms.

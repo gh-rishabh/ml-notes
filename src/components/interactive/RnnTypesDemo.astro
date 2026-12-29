@@ -1,0 +1,448 @@
+---
+/**
+ * The RNN types unrolled, with time running down the page: what goes in and what comes out at each step.
+ * The reader picks a type and watches where the inputs enter, where the outputs leave and where the state passes on.
+ */
+import { RNN_TYPES } from '@/lib/rnn-types';
+---
+
+<rnn-types-demo>
+  <fieldset>
+    <legend>Type</legend>
+    {RNN_TYPES.map((type, index) => (
+      <label class="choice">
+        <input type="radio" name="rnn-type" value={type.id} checked={index === 0} />
+        <span>
+          {type.name}: {type.task.toLowerCase()}
+        </span>
+      </label>
+    ))}
+  </fieldset>
+  <svg viewBox="0 0 480 240" role="img" aria-label="" font-size="23" font-weight="600">
+    <text x="86" y="26" text-anchor="middle" class="heading">
+      input
+    </text>
+    <text x="240" y="26" text-anchor="middle" class="heading">
+      time step
+    </text>
+    <text x="397" y="26" text-anchor="middle" class="heading">
+      output
+    </text>
+    <g data-steps></g>
+    <defs>
+      <marker
+        id="rnn-types-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" class="arrow-head"></path>
+      </marker>
+    </defs>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    Time runs down the page, one row per step. Yellow is the step happening now, blue steps are done
+    and grey ones are waiting. Every box in a column is the same RNN with the same weights, and the
+    blue arrows carry its state down to the next step. An empty side means nothing goes in or comes
+    out at that step.
+  </small>
+</rnn-types-demo>
+
+<script>
+  import { RNN_TYPES, type RnnType } from '@/lib/rnn-types';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const ROW = 56;
+  const TOP = 42;
+  const SLOW_STEPS = 2;
+
+  function add(
+    parent: Element,
+    tag: string,
+    attributes: Record<string, string | number>,
+    content?: string,
+  ) {
+    const element = document.createElementNS(NS, tag);
+    Object.entries(attributes).forEach(([name, value]) =>
+      element.setAttribute(name, String(value)),
+    );
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+  }
+
+  class RnnTypesDemo extends HTMLElement {
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.addEventListener('input', () => {
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.restart();
+      });
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(this.total, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.total) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private get type(): RnnType {
+      const id = this.querySelector<HTMLInputElement>('input:checked')!.value;
+      return RNN_TYPES.find((type) => type.id === id)!;
+    }
+
+    /** One step per time step. The last position, `total`, means finished. */
+    private get total() {
+      return this.type.inputs.length;
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.total : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.total;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 2800 : 2200,
+      );
+    }
+
+    private boxName(type: RnnType, step: number) {
+      if (!type.isRecurrent) return 'ANN';
+      if (type.encoderSteps === undefined) return 'RNN';
+      return step < type.encoderSteps ? 'encoder' : 'decoder';
+    }
+
+    private draw() {
+      const type = this.type;
+      const isFinished = this.position >= this.total;
+      const group = this.querySelector('[data-steps]')!;
+      group.replaceChildren();
+      type.inputs.forEach((input, step) => {
+        const y = TOP + step * ROW;
+        const state =
+          isFinished || step < this.position
+            ? 'done'
+            : step === this.position
+              ? 'current'
+              : 'waiting';
+        const output = type.outputs[step];
+        if (input) {
+          add(group, 'rect', {
+            x: 16,
+            y: y + 6,
+            width: 140,
+            height: 42,
+            class: `input-box ${state}`,
+          });
+          add(
+            group,
+            'text',
+            { x: 86, y: y + 35, 'text-anchor': 'middle', class: `label ${state}` },
+            input,
+          );
+          add(group, 'path', {
+            d: `M158 ${y + 27} H176`,
+            class: `link ${state}`,
+            'marker-end': 'url(#rnn-types-arrow)',
+          });
+        }
+        add(group, 'rect', { x: 180, y: y + 4, width: 120, height: 46, class: `cell ${state}` });
+        add(
+          group,
+          'text',
+          { x: 240, y: y + 35, 'text-anchor': 'middle', class: `label ${state}` },
+          this.boxName(type, step),
+        );
+        if (output) {
+          add(group, 'path', {
+            d: `M302 ${y + 27} H320`,
+            class: `link ${state}`,
+            'marker-end': 'url(#rnn-types-arrow)',
+          });
+          add(group, 'rect', {
+            x: 324,
+            y: y + 6,
+            width: 146,
+            height: 42,
+            class: `output-box ${state}`,
+          });
+          add(
+            group,
+            'text',
+            { x: 397, y: y + 35, 'text-anchor': 'middle', class: `label ${state}` },
+            output,
+          );
+        }
+        if (type.isRecurrent && step < this.total - 1) {
+          const carried = isFinished || step < this.position;
+          add(group, 'path', {
+            d: `M240 ${y + 50} V${y + ROW + 2}`,
+            class: `state ${carried ? 'carried' : ''}`,
+            'marker-end': 'url(#rnn-types-arrow)',
+          });
+        }
+      });
+      this.querySelector('svg')!.setAttribute('viewBox', `0 0 480 ${TOP + this.total * ROW + 6}`);
+      const ins = type.inputs.filter(Boolean);
+      const outs = type.outputs.filter(Boolean);
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `${type.name}, ${type.task}: ${ins.length} ${ins.length === 1 ? 'input' : 'inputs'} (${ins.join(', ')}) and ${outs.length} ${outs.length === 1 ? 'output' : 'outputs'} (${outs.join(', ')}) over ${this.total} ${this.total === 1 ? 'step' : 'steps'}.`,
+      );
+      this.explanation.textContent = isFinished
+        ? this.summary(type)
+        : this.stepText(type, this.position);
+    }
+
+    private stepText(type: RnnType, step: number) {
+      if (!type.isRecurrent) return this.summary(type);
+      const input = type.inputs[step];
+      const output = type.outputs[step];
+      const stateIn =
+        step === 0
+          ? 'The state starts as zeros.'
+          : 'The state from the step before comes down from above.';
+      const handOver =
+        type.encoderSteps !== undefined && step === type.encoderSteps - 1
+          ? ' The whole English sentence has now been read, so the decoder starts writing next.'
+          : '';
+      return `Step ${step + 1} of ${this.total}. ${input ? `In: "${input}".` : 'Nothing new goes in.'} ${stateIn} ${
+        output ? `Out: "${output}".` : 'No output yet.'
+      }${handOver}`;
+    }
+
+    private summary(type: RnnType) {
+      const ins = type.inputs.filter(Boolean).length;
+      const outs = type.outputs.filter(Boolean).length;
+      const shape = `${ins} ${ins === 1 ? 'input' : 'inputs'} in, ${outs} ${outs === 1 ? 'output' : 'outputs'} out.`;
+      switch (type.id) {
+        case 'many-to-one':
+          return `${shape} A sequence goes in, and one answer comes out after the last word. Rating prediction (1 to 5 stars) works the same way.`;
+        case 'one-to-many':
+          return `${shape} One input goes in once, and a word comes out at every step. Music generation from one starting note works the same way.`;
+        case 'many-to-many-same':
+          return `${shape} Every word gets its own output at the same step. Named entity recognition works the same way.`;
+        case 'encoder-decoder':
+          return `${shape} The encoder reads all 5 English words before the decoder writes anything, and the 4 Hindi words come out in a different order.`;
+        default:
+          return `${shape} One step, and no state passed on: this is an ordinary ANN or CNN, not really an RNN.`;
+      }
+    }
+  }
+
+  customElements.define('rnn-types-demo', RnnTypesDemo);
+</script>
+
+<style>
+  rnn-types-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: grid;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    padding: 14px 10px 6px;
+  }
+
+  .heading {
+    fill: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  .arrow-head {
+    fill: var(--colour-ink-soft);
+  }
+
+  :global(rnn-types-demo .label) {
+    fill: var(--colour-ink);
+  }
+
+  :global(rnn-types-demo .label.waiting) {
+    fill: var(--colour-ink-soft);
+    opacity: 0.55;
+  }
+
+  :global(rnn-types-demo .input-box) {
+    fill: var(--colour-mint-pale);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(rnn-types-demo .output-box) {
+    fill: var(--colour-mint-pale);
+    stroke: var(--colour-line-strong);
+  }
+
+  :global(rnn-types-demo .input-box.done),
+  :global(rnn-types-demo .input-box.current) {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+  }
+
+  :global(rnn-types-demo .output-box.done),
+  :global(rnn-types-demo .output-box.current) {
+    fill: var(--colour-green);
+    stroke: var(--colour-ink);
+  }
+
+  :global(rnn-types-demo .cell) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  :global(rnn-types-demo .cell.done) {
+    fill: var(--colour-sky);
+    stroke: var(--colour-blue);
+  }
+
+  :global(rnn-types-demo .cell.current) {
+    fill: var(--colour-yellow);
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  :global(rnn-types-demo .link) {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  :global(rnn-types-demo .link.done),
+  :global(rnn-types-demo .link.current) {
+    stroke: var(--colour-ink);
+  }
+
+  :global(rnn-types-demo .state) {
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  :global(rnn-types-demo .state.carried) {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  .explanation {
+    min-height: 6em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

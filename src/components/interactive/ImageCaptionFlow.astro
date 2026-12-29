@@ -1,0 +1,63 @@
+---
+/** Image captioning as a flowing diagram: a CNN turns the image into numbers, and an RNN decoder writes one word at a time, feeding each word back in. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'image', color: 'var(--colour-yellow)' },
+  { name: 'image as numbers', color: 'var(--colour-green)' },
+  { name: 'words', color: 'var(--colour-blue)' },
+];
+const boxes = [
+  {
+    name: 'Image',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-yellow)',
+    says: 'The input: one picture, which is not a sequence.',
+  },
+  {
+    name: 'CNN',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-mint)',
+    says: 'A CNN reads the picture and turns it into one list of numbers that describes what is in it.',
+  },
+  {
+    name: 'RNN decoder',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-sky)',
+    says: 'Gets the image numbers once, at the start. Then, step by step, it writes the next word of the caption.',
+  },
+  {
+    name: 'Next word',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-sky)',
+    says: 'The word just written, such as "man". It goes into the caption, and back into the decoder for the next step.',
+  },
+  {
+    name: 'Caption',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-paper)',
+    says: '"a man playing cricket". Writing stops when the decoder writes a special end word.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 64], to: [85, 124], carries: 'image' },
+  { from: [150, 149], to: [230, 149], carries: 'image as numbers' },
+  { from: [270, 174], to: [270, 234], carries: 'words' },
+  { from: [320, 234], to: [320, 174], carries: 'words' },
+  { from: [295, 284], to: [295, 344], carries: 'words' },
+];
+---
+
+<FlowingDiagram
+  label="Image captioning. An image goes into a CNN, which turns it into numbers. The numbers go once into an RNN decoder. The decoder writes the next word, which goes both into the caption and back into the decoder for the next step."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="The two arrows between the decoder and the next word show the loop: each word written becomes an input for the next step."
+/>

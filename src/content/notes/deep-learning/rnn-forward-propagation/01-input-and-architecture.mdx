@@ -27,6 +27,23 @@ We write **x<sub>ij</sub>** for word j of review i. So x<sub>12</sub> is the sec
 - **Hidden (recurrent) layer:** 3 units with tanh, fully connected to the inputs. The outputs of all 3 units also go back into all 3 units at the next step, through a 3 × 3 matrix of **recurrent weights**, W<sub>h</sub>.
 - **Output:** 1 node with sigmoid, because the answer is positive or negative.
 
+## Inside the hidden layer, neuron by neuron
+
+Each of the 3 hidden neurons gets **8 inputs and a bias**: the 5 numbers of the current word, and the 3 outputs the hidden layer gave at the step before, including its own. It adds them up with their weights and applies tanh:
+
+<Formula>zⱼ = (x₁·Wᵢ₁ⱼ + … + x₅·Wᵢ₅ⱼ) + (h₁·Wₕ₁ⱼ + h₂·Wₕ₂ⱼ + h₃·Wₕ₃ⱼ) + bⱼ</Formula>
+
+The first bracket is the word, the second is the step before, and then hⱼ = tanh(zⱼ). The 3 outputs are kept and come back in at the next step.
+
+<RnnNeuronExplorer />
+
+What to notice:
+
+- At t = 1 the 3 inputs from the step before are all 0, so the blue lines carry nothing.
+- The 3 hidden outputs at t = 1 (0.24, −0.34 and 0.10) are exactly the 3 left-hand inputs at t = 2.
+- Only one input is 1, so from the word each neuron just picks up one input weight.
+- The output neuron is only used after the last word.
+
 ## Counting the parameters
 
 <RnnParameterExplorer />

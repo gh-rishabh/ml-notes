@@ -1,0 +1,27 @@
+---
+title: Many-to-one and one-to-many
+shortTitle: One and many
+intro: Many-to-one reads a whole sequence and gives one answer. One-to-many takes one input and writes a whole sequence, one item per step.
+---
+
+## Many-to-one
+
+A **sequence** goes in, one item per step, and **one value** comes out after the last item.
+
+- **Sentiment analysis:** a review goes in word by word, and the output is 1 (positive) or 0 (negative).
+- **Rating prediction:** a review goes in, and the output is 1 to 5 stars. This can be one number (a linear output) or 5 classes (softmax).
+
+This is the type built in the forward propagation topic. In Keras it is the default: `SimpleRNN` returns only the last state.
+
+## One-to-many
+
+**One** input that is not a sequence goes in, and a **sequence** comes out.
+
+- **Image captioning:** a photo of someone batting goes in, and "a man playing cricket" comes out.
+- **Music generation:** one starting note goes in, and a stream of notes comes out.
+
+The RNN never sees the raw pixels. A CNN first turns the image into one list of numbers, and that goes into the RNN.
+
+<ImageCaptionFlow />
+
+Tap a box to see what it does. Each word the decoder writes is fed back in as the input for the next step, so "a" helps it choose "man", and "a man" helps it choose "playing". Writing stops when it writes a special **end word**.

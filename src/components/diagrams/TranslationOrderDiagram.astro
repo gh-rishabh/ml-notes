@@ -1,0 +1,91 @@
+---
+/** "hey my name is Nitish" has 5 words, its Hindi translation 4, and the verb moves to the end. */
+const ENGLISH = ['hey', 'my', 'name', 'is', 'Nitish'];
+const HINDI = ['मेरा', 'नाम', 'नीतीश', 'है'];
+/** For each English word, the Hindi word it becomes, or null if it has none. */
+const MATCH = [null, 0, 1, 3, 2];
+const englishX = (index: number) => 10 + index * 93;
+const hindiX = (index: number) => 30 + index * 108;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 290"
+    role="img"
+    aria-label="Translation changes length and order. The 5 English words hey, my, name, is, Nitish become 4 Hindi words, मेरा नाम नीतीश है. 'hey' has no Hindi word here, and 'is' moves from fourth place to the end, so its line crosses the line from 'Nitish'."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="26" fill="var(--colour-ink-soft)" font-weight="500">
+      English: 5 words
+    </text>
+    {ENGLISH.map((word, index) => (
+      <>
+        <rect
+          x={englishX(index)}
+          y="40"
+          width="84"
+          height="48"
+          fill="var(--colour-mint)"
+          stroke="var(--colour-ink)"
+        />
+        <text x={englishX(index) + 42} y="71" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+      </>
+    ))}
+    {MATCH.map((target, index) =>
+      target === null ? (
+        <text
+          x={englishX(index) + 42}
+          y="128"
+          text-anchor="middle"
+          fill="var(--colour-ink-soft)"
+          font-weight="500"
+        >
+          no word
+        </text>
+      ) : (
+        <path
+          d={`M${englishX(index) + 42} 90 L${hindiX(target) + 50} 192`}
+          stroke={target === 3 ? 'var(--colour-ink)' : 'var(--colour-blue)'}
+          stroke-width="3"
+          stroke-dasharray={target === 3 ? '8 5' : undefined}
+        />
+      ),
+    )}
+    {HINDI.map((word, index) => (
+      <>
+        <rect
+          x={hindiX(index)}
+          y="194"
+          width="100"
+          height="48"
+          fill="var(--colour-sky)"
+          stroke="var(--colour-ink)"
+        />
+        <text x={hindiX(index) + 50} y="226" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+      </>
+    ))}
+    <text x="10" y="276" fill="var(--colour-ink-soft)" font-weight="500">
+      Hindi: 4 words, the verb at the end
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

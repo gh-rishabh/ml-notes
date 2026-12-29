@@ -96,6 +96,7 @@ import GlobalPoolingDiagram from './diagrams/GlobalPoolingDiagram.astro';
 import SequentialDataDiagram from './diagrams/SequentialDataDiagram.astro';
 import RnnArchitectureDiagram from './diagrams/RnnArchitectureDiagram.astro';
 import RnnCellDiagram from './diagrams/RnnCellDiagram.astro';
+import TranslationOrderDiagram from './diagrams/TranslationOrderDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -186,6 +187,9 @@ import RnnReadingDemo from './interactive/RnnReadingDemo.astro';
 import TextPaddingCostExplorer from './interactive/TextPaddingCostExplorer.astro';
 import RnnForwardStepDemo from './interactive/RnnForwardStepDemo.astro';
 import RnnParameterExplorer from './interactive/RnnParameterExplorer.astro';
+import ImageCaptionFlow from './interactive/ImageCaptionFlow.astro';
+import RnnNeuronExplorer from './interactive/RnnNeuronExplorer.astro';
+import RnnTypesDemo from './interactive/RnnTypesDemo.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -196,6 +200,10 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  TranslationOrderDiagram,
+  ImageCaptionFlow,
+  RnnNeuronExplorer,
+  RnnTypesDemo,
   RnnArchitectureDiagram,
   RnnCellDiagram,
   RnnForwardStepDemo,
