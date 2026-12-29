@@ -1,0 +1,35 @@
+---
+title: Memory is a summary of the story
+shortTitle: Memory as a story
+intro: The memory of a GRU is a short list of numbers that sums up everything read so far. Each new sentence changes those numbers a little.
+---
+
+## In one line
+
+If a friend asks "what is the story about so far?", you do not repeat every sentence. You give a short summary. A GRU's memory, called h, is that summary, written as numbers.
+
+## The story
+
+Here is a story of seven sentences, read one at a time. To make it easy to picture, imagine the memory has 4 numbers, each one tracking one part of the story:
+
+- **power:** how strong the kings are
+- **conflict:** how much fighting there is
+- **tragedy:** how much sadness there is, because someone died
+- **revenge:** how much someone has paid back
+
+Watch the numbers change, sentence by sentence:
+
+<GruStoryDemo />
+
+What to notice:
+
+- Each sentence changes only what it is about. Sentence 2 has no death in it, so tragedy stays at 0.
+- The memory is never made again from nothing. Each sentence starts from the memory before it and adjusts it.
+- At the end, just four numbers are enough to answer "happy or sad ending?".
+
+## Good to know
+
+- **A real GRU has many more numbers**, often 64 or 128, and nobody chooses what they mean: training finds what is useful. We cannot read them like this. The four meanings here are only a picture to explain the idea.
+- **hₜ₋₁ and hₜ:** the small t is the step number. hₜ₋₁ means "the memory before this sentence" and hₜ means "the memory after it".
+- **The memory is also the output.** At every step, a GRU gives out its new memory hₜ.
+- The next part shows exactly how sentence 4 changes [0.60, 0.60, 0.70, 0.10] into [0.61, 0.32, 0.22, 0.12].

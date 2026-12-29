@@ -1,0 +1,41 @@
+---
+title: 'The update gate: old or new?'
+shortTitle: Update gate
+intro: The update gate decides, for every memory number, how much the new input should change it. Near 0 the old memory is kept, and near 1 it is replaced.
+---
+
+## In one line
+
+Think of a slider between two speakers: one plays the old memory, the other plays the new guess. The update gate z sets the slider. At 0 you hear only the old memory, and at 1 only the guess.
+
+## Try it
+
+This is the conflict number from the story: the old value is 0.60 and the guess is 0.20.
+
+<GruUpdateGateExplorer />
+
+What to notice:
+
+- **A plot twist** in a murder mystery changes everything you thought, so z is close to 1: trust the new.
+- **A song in a film** adds nothing to the plot, so z is close to 0: keep the old.
+- When z is close to 0, the old value passes on almost unchanged, even over many sentences.
+
+## Why this gives a GRU a long memory
+
+A plain RNN rewrites its whole memory at every step, so old information fades quickly. During training, the signal from far back shrinks to almost nothing. This is the **vanishing gradient** problem.
+
+In a GRU, when z is close to 0 for a number, the new memory is almost a copy of the old one: hₜ ≈ hₜ₋₁. Both the information and the training signal can travel a long way. The network learns by itself when to do this.
+
+## One gate, two jobs
+
+An LSTM has a forget gate that decides what to remove, and a separate input gate that decides what to add. A GRU's update gate does both at once:
+
+- 1 − z is **how much to keep**
+- z is **how much to add**
+
+Whatever share is forgotten is exactly the share taken from the guess. This is the main trick that lets a GRU work with one gate fewer.
+
+## Good to know
+
+- **Books and code do not agree on which side z is.** This page uses hₜ = (1 − z) ⊙ hₜ₋₁ + z ⊙ h̃ₜ. The 2014 paper and Keras use hₜ = z ⊙ hₜ₋₁ + (1 − z) ⊙ h̃ₜ, where z means "how much to keep". It is the same idea with the label swapped.
+- **z is learned.** During training, backpropagation changes the update gate's weights, so that it opens for the words that matter.

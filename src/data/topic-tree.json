@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "how-an-lstm-works",
+  "featuredTopicId": "gated-recurrent-unit",
   "subjects": [
     {
       "id": "machine-learning",
@@ -189,6 +189,10 @@
         {
           "id": "how-an-lstm-works",
           "name": "How an LSTM works"
+        },
+        {
+          "id": "gated-recurrent-unit",
+          "name": "Gated recurrent unit (GRU)"
         },
         {
           "id": "cnn",

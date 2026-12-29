@@ -1,0 +1,45 @@
+---
+title: Why a GRU
+shortTitle: Why a GRU
+intro: An LSTM remembers well, but it is big and slow to train. A GRU does the same job with one memory and two gates, so it is smaller and faster.
+---
+
+**Read first:** this topic builds on [What is an LSTM](/notes/deep-learning/what-is-an-lstm/why-an-lstm/) and [How an LSTM works](/notes/deep-learning/how-an-lstm-works/inside-the-cell/).
+
+## In one line
+
+A GRU (gated recurrent unit) is a simpler LSTM.
+
+Think of an LSTM as a student reading a story with two things on the desk: a notebook for the whole story, and a sticky note for what just happened. A GRU keeps only **one notebook**, and two simple rules for changing it.
+
+## The picture
+
+<GruVsLstmDiagram />
+
+- **LSTM:** two memory lines, c (long term) and h (short term), and three gates: f (forget), i (input) and o (output).
+- **GRU:** one memory line, h, and two gates: r (reset) and z (update).
+
+A **gate** works like a tap. It is a number from 0 to 1: 0 means closed, nothing gets through, and 1 means fully open.
+
+## Why fewer parts matter
+
+Fewer parts means fewer numbers for the network to learn. These numbers are called **parameters**. With a memory of 4 numbers and inputs of 3 numbers:
+
+<BarComparison
+  bars={[
+    { name: 'GRU', value: 96 },
+    { name: 'LSTM', value: 128 },
+  ]}
+/>
+
+Parameters for a memory of 4 numbers and inputs of 3 numbers. Part 5 shows how to count them.
+
+- A GRU trains **faster** and needs **less memory** on the computer.
+- Its accuracy is **about the same**. On some data a GRU does better, and on other data an LSTM does: the only way to know is to try both.
+
+## A little history
+
+- **1997:** the LSTM (Hochreiter and Schmidhuber).
+- **2014:** the GRU (Cho and others), first used to translate sentences.
+
+Both fix the same weakness of a plain RNN: it forgets things from long ago.

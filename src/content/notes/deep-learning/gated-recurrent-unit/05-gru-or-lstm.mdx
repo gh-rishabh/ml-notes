@@ -1,0 +1,60 @@
+---
+title: GRU or LSTM?
+shortTitle: GRU or LSTM
+intro: A GRU has 3 small layers inside and an LSTM has 4, so a GRU is a quarter smaller. Which one does better depends on the data, so try both.
+---
+
+## Counting the numbers to learn
+
+Each small layer inside the cell reads the old memory and the word together. A GRU has 3 of these layers (reset gate, update gate and candidate), and an LSTM has 4 (forget gate, input gate, candidate and output gate).
+
+<GruParameterExplorer />
+
+With a memory of 4 numbers and a word of 3 numbers, each layer has 32 parameters, so a GRU has 96 and an LSTM has 128.
+
+In general, with h numbers in the memory and d in the word:
+
+<Formula>GRU: 3 × (h × (h + d) + h)</Formula>
+
+<Formula>LSTM: 4 × (h × (h + d) + h)</Formula>
+
+## Side by side
+
+<SideBySide
+  left="LSTM"
+  right="GRU"
+  rows={[
+    { name: 'Gates', left: '3: forget, input, output', right: '2: reset, update' },
+    { name: 'Memory', left: '2 lines: cell state c and hidden state h', right: '1 line: hidden state h' },
+    { name: 'Output', left: 'A filtered copy of the memory', right: 'The whole memory' },
+    { name: 'Parameters', left: '4 small layers', right: '3 small layers, a quarter fewer' },
+    { name: 'Speed', left: 'Slower to train', right: 'Faster to train' },
+    { name: 'Accuracy', left: 'Sometimes better on long, hard tasks', right: 'About the same, often good with less data' },
+  ]}
+/>
+
+## Which one should I use?
+
+1. **Start with a GRU.** It is smaller and quick to train.
+2. **If the results need to be better, try an LSTM** on the same data.
+3. **Keep whichever does better** on your validation data. Studies that compared the two, such as Chung and others in 2014, found that neither one wins everywhere.
+
+## Good to know
+
+- **Keras shows a bigger number for a GRU.** For 4 units and 3 inputs, `model.summary()` shows 108, not 96. By default (`reset_after=True`), Keras applies the reset gate after the multiplication and keeps a second set of biases in each layer: 3 × (h × (h + d) + 2h). With `reset_after=False` you get the 96 above.
+
+```python
+from tensorflow import keras
+
+# Words of 3 numbers each,
+# a memory of 4 numbers,
+# one output: happy or sad.
+model = keras.Sequential([
+    keras.Input(shape=(None, 3)),
+    # 108 parameters:
+    keras.layers.GRU(4),
+    keras.layers.Dense(
+        1, activation="sigmoid"
+    ),
+])
+```

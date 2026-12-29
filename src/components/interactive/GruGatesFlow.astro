@@ -1,0 +1,81 @@
+---
+/** One GRU step as a flowing diagram: two gates and a guess turn the old memory and the word into the new memory. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'old memory', color: 'var(--colour-blue)' },
+  { name: 'new guess', color: 'var(--colour-yellow)' },
+  { name: 'how much to change', color: 'var(--colour-lilac)' },
+  { name: 'new memory', color: 'var(--colour-green)' },
+];
+const boxes = [
+  {
+    name: 'Word + old h',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-sky)',
+    says: 'The current word xₜ and the memory so far hₜ₋₁. Both gates read these two together.',
+  },
+  {
+    name: 'Reset gate',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-yellow)',
+    says: 'Decides which parts of the old memory matter for the new word, and turns the others down before the guess is made.',
+  },
+  {
+    name: 'Update gate',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-yellow)',
+    says: 'Decides, for each number, how much to trust the new guess instead of the old memory.',
+  },
+  {
+    name: 'Candidate',
+    x: 20,
+    y: 234,
+    color: 'var(--colour-mint)',
+    says: 'A guess at the new memory h̃ₜ, made from the reset memory and the new word.',
+  },
+  {
+    name: 'Mix',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-paper)',
+    says: 'Mixes the old memory with the guess, in the shares the update gate chose.',
+  },
+  {
+    name: 'New h',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-sky)',
+    says: 'The new memory hₜ. It is the output of this step too.',
+  },
+  {
+    name: 'Next step',
+    x: 20,
+    y: 344,
+    color: 'var(--colour-paper)',
+    says: 'The new memory becomes the old memory of the next word.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 64], to: [85, 124], carries: 'old memory' },
+  { from: [150, 50], to: [230, 136], carries: 'old memory' },
+  { from: [150, 64], to: [230, 234], carries: 'old memory' },
+  { from: [85, 174], to: [85, 234], carries: 'old memory' },
+  { from: [295, 174], to: [295, 234], carries: 'how much to change' },
+  { from: [150, 259], to: [230, 259], carries: 'new guess' },
+  { from: [295, 284], to: [295, 344], carries: 'new memory' },
+  { from: [230, 369], to: [150, 369], carries: 'new memory' },
+];
+---
+
+<FlowingDiagram
+  label="One GRU step. The word and the old memory go into the reset gate and the update gate, and the old memory also goes straight to the mix. The reset gate turns parts of the old memory down, and the candidate makes a guess from it. The update gate says how much to change, and the mix blends the old memory with the guess. The new memory is the output and goes on to the next step."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="Two inputs come in (the word and the old memory), and one memory leaves. There is no separate long-term line as in an LSTM."
+/>

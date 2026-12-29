@@ -1,0 +1,256 @@
+---
+/** The memory of a GRU as four numbers, changing sentence by sentence through a short story. */
+import { MEMORY_ASPECTS } from '@/lib/gru-cell';
+---
+
+<gru-story-demo>
+  <p class="sentence" data-show="sentence"></p>
+  <div class="bars" role="img" aria-label="">
+    {MEMORY_ASPECTS.map((aspect) => (
+      <div class="row" data-row>
+        <span class="name">{aspect}</span>
+        <span class="track">
+          <span class="fill" data-fill />
+          <span class="before" data-before />
+        </span>
+        <span class="number" data-number />
+        <span class="change" data-change />
+      </div>
+    ))}
+  </div>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next sentence
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    Yellow bars just changed (with ▲ up or ▼ down), blue bars stayed the same. The black line shows
+    where the number was before this sentence. The four meanings and the numbers are a made-up
+    picture to explain the idea: a real network learns its own numbers, and we cannot read them this
+    easily.
+  </small>
+</gru-story-demo>
+
+<script>
+  import { GRU_STORY, MEMORY_ASPECTS } from '@/lib/gru-cell';
+
+  const SLOW_STEPS = 1;
+  const EMPTY = [0, 0, 0, 0];
+  const ENDING =
+    ' Read together, the memory says: lots of power and fighting, some sadness, the villain gone and revenge complete. A model asked "happy or sad ending?" can answer from these four numbers alone.';
+  const shown = (value: number) => value.toFixed(2);
+
+  class GruStoryDemo extends HTMLElement {
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(GRU_STORY.length - 1, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= GRU_STORY.length - 1) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? GRU_STORY.length - 1 : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= GRU_STORY.length - 1;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 6000 : 5200,
+      );
+    }
+
+    private draw() {
+      const step = GRU_STORY[this.position]!;
+      const before = this.position === 0 ? EMPTY : GRU_STORY[this.position - 1]!.memory;
+      this.querySelector('[data-show="sentence"]')!.textContent =
+        `Sentence ${this.position + 1} of ${GRU_STORY.length}: “${step.sentence}”`;
+      this.querySelectorAll<HTMLElement>('[data-row]').forEach((row, index) => {
+        const value = step.memory[index]!;
+        const old = before[index]!;
+        const difference = Number((value - old).toFixed(2));
+        row.classList.toggle('changed', difference !== 0);
+        row.querySelector<HTMLElement>('[data-fill]')!.style.width = `${value * 100}%`;
+        row.querySelector<HTMLElement>('[data-before]')!.style.left = `${old * 100}%`;
+        row.querySelector('[data-number]')!.textContent = shown(value);
+        row.querySelector('[data-change]')!.textContent =
+          difference > 0 ? '▲' : difference < 0 ? '▼' : '=';
+      });
+      this.querySelector('.bars')!.setAttribute(
+        'aria-label',
+        `Memory after sentence ${this.position + 1}: ${MEMORY_ASPECTS.map(
+          (aspect, index) => `${aspect} ${shown(step.memory[index]!)}`,
+        ).join(', ')}.`,
+      );
+      this.explanation.textContent =
+        step.why + (this.position === GRU_STORY.length - 1 ? ENDING : '');
+    }
+  }
+
+  customElements.define('gru-story-demo', GruStoryDemo);
+</script>
+
+<style>
+  gru-story-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .sentence {
+    min-height: 4.4em;
+    margin: 0;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .bars {
+    display: grid;
+    gap: 12px;
+    padding: 16px 20px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 5.2em 1fr 2.6em 1.2em;
+    gap: 10px;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .track {
+    position: relative;
+    height: 28px;
+    border: 1px solid var(--colour-line-strong);
+    background: var(--colour-paper);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--colour-sky);
+    transition: width 0.6s ease;
+  }
+
+  .row.changed .fill {
+    background: var(--colour-yellow);
+  }
+
+  .before {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    margin-left: -1px;
+    background: var(--colour-ink);
+  }
+
+  .number {
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .change {
+    color: var(--colour-ink-soft);
+    text-align: center;
+  }
+
+  .explanation {
+    min-height: 6.5em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+title: One step in four moves
+shortTitle: Four moves
+intro: Every GRU step makes four small moves. Turn down old memory that does not matter now, guess a new memory, decide how much to trust the guess, and mix the two.
+---
+
+## In one line
+
+Changing the memory is like changing your opinion when you hear news:
+
+1. Set aside what has nothing to do with the news. This is the **reset gate**.
+2. Make a new guess based on the news. This is the **candidate**.
+3. Decide how much the news should change your mind. This is the **update gate**.
+4. Settle on a mix of the old opinion and the guess.
+
+## The map
+
+<GruGatesFlow />
+
+## The four moves with real numbers
+
+This is sentence 4 of the story: "Vikram had a son, Vikram Junior, who grew up as strong as his father."
+
+<GruStepDemo />
+
+What to notice:
+
+- The reset gate turns conflict and tragedy down (0.2 and 0.1), because the sentence is not about fighting or death. It keeps power and revenge.
+- The guess is not used as it is, because it is based on one sentence only.
+- The update gate is different for every number. Power keeps mostly its old value (z = 0.1), and tragedy takes mostly the new one (z = 0.8).
+- Every × here means **multiply number by number**: the first with the first, the second with the second, and so on.
+
+## The same moves as formulas
+
+Each formula has a line under it that says it in words.
+
+**Move 1, reset gate**
+
+<Formula>rₜ = σ(W<sub>r</sub> · [hₜ₋₁, xₜ] + b<sub>r</sub>)</Formula>
+
+Read this as: join the old memory hₜ₋₁ and the new word xₜ into one list. Put it through a small layer with weights W<sub>r</sub> and biases b<sub>r</sub>. Then squeeze each number between 0 and 1 with the sigmoid function, σ.
+
+**Move 2, candidate (the guess)**
+
+<Formula>h̃ₜ = tanh(W<sub>h</sub> · [rₜ ⊙ hₜ₋₁, xₜ] + b<sub>h</sub>)</Formula>
+
+Read this as: multiply the old memory by the reset gate, number by number (that is what ⊙ means). Join the result with the word, put it through another small layer, and squeeze each number between −1 and 1 with tanh.
+
+**Move 3, update gate**
+
+<Formula>zₜ = σ(W<sub>z</sub> · [hₜ₋₁, xₜ] + b<sub>z</sub>)</Formula>
+
+Read this as: the same as the reset gate, but with its own weights, so it learns a different job.
+
+**Move 4, mix**
+
+<Formula>hₜ = (1 − zₜ) ⊙ hₜ₋₁ + zₜ ⊙ h̃ₜ</Formula>
+
+Read this as: keep 1 − z of the old memory, take z of the guess, and add the two.
+
+## Good to know
+
+- rₜ, zₜ, h̃ₜ and hₜ are all the **same size as the memory**. The word xₜ can be any size.
+- **Sizes:** with a memory of 4 numbers and a word of 3 numbers, each small layer reads 4 + 3 = 7 numbers and gives out 4. So it has 7 × 4 = 28 weights and 4 biases.
+- The reset memory, rₜ ⊙ hₜ₋₁, is used **only to make the guess**. The mix in move 4 uses the full old memory.

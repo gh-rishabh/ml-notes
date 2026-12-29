@@ -1,5 +1,23 @@
 [
   {
+    "topicId": "gated-recurrent-unit",
+    "version": 1,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Gated recurrent unit (GRU)",
+    "request": "Let's do one thing this will practice we will do it later what explaination you have added 1 by 1 for now add GRU",
+    "removed": [],
+    "added": [
+      "Part 1: why a GRU, with a drawing of an LSTM's two memory lines and three gates next to a GRU's one line and two gates, and a bar comparing their parameters (96 vs 128).",
+      "Part 2: memory as a summary of the story, with a moving step-by-step view of a seven-sentence story where four memory numbers (power, conflict, tragedy, revenge) change sentence by sentence.",
+      "Part 3: one step in four moves, with a flowing diagram of the reset gate, update gate, candidate and mix, a moving step-by-step view that works out sentence 4 with real numbers, and every formula read out in words.",
+      "Part 4: the update gate, with a slider and three examples (a song in a film, the story, a plot twist), why it gives a GRU a long memory, and how one gate does the forget and input jobs of an LSTM.",
+      "Part 5: GRU or LSTM, with a parameter calculator, a side-by-side table and advice on which to try first.",
+      "Written in an easier style: an everyday comparison at the start of each part, pictures before formulas, and every symbol explained in words.",
+      "Corrected: 0.7 × 0.1 is 0.07; papers and Keras put z on the old memory, the opposite way round; Keras's GRU shows 108 parameters, not 96, because of reset_after=True."
+    ]
+  },
+  {
     "topicId": "how-an-lstm-works",
     "version": 1,
     "date": "2026-12-29",

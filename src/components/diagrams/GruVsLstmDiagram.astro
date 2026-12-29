@@ -1,0 +1,113 @@
+---
+/** An LSTM cell carries two memory lines and has three gates; a GRU cell carries one line and has two. */
+const LSTM_GATES = ['f', 'i', 'o'];
+const GRU_GATES = ['r', 'z'];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 416"
+    role="img"
+    aria-label="Top: an LSTM cell. Two memory lines pass through it, a thick one for long-term memory c and a dashed one for short-term memory h, and it has three gates, f, i and o. Bottom: a GRU cell. One memory line, h, passes through it, and it has only two gates, r and z."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="30" fill="var(--colour-ink)">
+      LSTM: 2 lines, 3 gates
+    </text>
+    <rect
+      x="150"
+      y="56"
+      width="180"
+      height="116"
+      fill="var(--colour-mint-pale)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+    <path d="M10 78 H470" stroke="var(--colour-green)" stroke-width="9"></path>
+    <path
+      d="M10 150 H470"
+      stroke="var(--colour-blue)"
+      stroke-width="3"
+      stroke-dasharray="8 5"
+    ></path>
+    <text x="30" y="66" fill="var(--colour-ink)">
+      c
+    </text>
+    <text x="30" y="138" fill="var(--colour-ink)">
+      h
+    </text>
+    {LSTM_GATES.map((gate, index) => (
+      <>
+        <rect
+          x={164 + index * 52}
+          y="92"
+          width="44"
+          height="44"
+          fill="var(--colour-yellow)"
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+          stroke-dasharray="5 3"
+        />
+        <text x={186 + index * 52} y="122" text-anchor="middle" fill="var(--colour-ink)">
+          {gate}
+        </text>
+      </>
+    ))}
+    <text x="10" y="206" fill="var(--colour-ink-soft)" font-weight="500">
+      c: long term · h: short term
+    </text>
+
+    <text x="10" y="258" fill="var(--colour-ink)">
+      GRU: 1 line, 2 gates
+    </text>
+    <rect
+      x="150"
+      y="280"
+      width="180"
+      height="90"
+      fill="var(--colour-sky)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+    <path d="M10 298 H470" stroke="var(--colour-blue)" stroke-width="9"></path>
+    <text x="30" y="286" fill="var(--colour-ink)">
+      h
+    </text>
+    {GRU_GATES.map((gate, index) => (
+      <>
+        <rect
+          x={190 + index * 56}
+          y="314"
+          width="44"
+          height="44"
+          fill="var(--colour-yellow)"
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+          stroke-dasharray="5 3"
+        />
+        <text x={212 + index * 56} y="344" text-anchor="middle" fill="var(--colour-ink)">
+          {gate}
+        </text>
+      </>
+    ))}
+    <text x="10" y="404" fill="var(--colour-ink-soft)" font-weight="500">
+      h does both jobs
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

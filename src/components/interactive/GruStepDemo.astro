@@ -1,0 +1,322 @@
+---
+/**
+ * One GRU step on the story's memory, move by move: reset gate, reset memory, guess, update gate,
+ * the two parts of the mix and the new memory.
+ */
+import { GRU_STORY, MEMORY_ASPECTS, SAMPLE_GRU_STEP, gruStepFromGates } from '@/lib/gru-cell';
+
+const { previous, resetGate, candidate, updateGate } = SAMPLE_GRU_STEP;
+const step = gruStepFromGates(previous, resetGate, candidate, updateGate);
+const shown = (value: number) => value.toFixed(2);
+const list = (values: number[]) => `[${values.map(shown).join(', ')}]`;
+const percent = (value: number) => `${Math.round(value * 100)}%`;
+const times = (left: number[], right: number[], result: number[]) =>
+  MEMORY_ASPECTS.map(
+    (aspect, index) =>
+      `${shown(left[index]!)} × ${shown(right[index]!)} = ${shown(result[index]!)} for ${aspect}`,
+  ).join(', ');
+
+const stages: { label: string; values: number[]; kind: 'plain' | 'gate' | 'key'; say: string }[] = [
+  {
+    label: 'old h',
+    values: previous,
+    kind: 'plain',
+    say: `The memory after three sentences is ${list(previous)}: power, conflict, tragedy, revenge. The new sentence is “${GRU_STORY[3]!.sentence}”`,
+  },
+  {
+    label: 'reset r',
+    values: resetGate,
+    kind: 'gate',
+    say: `Move 1, the reset gate. For this sentence, keep ${percent(resetGate[0]!)} of power and ${percent(resetGate[3]!)} of revenge, but only ${percent(resetGate[1]!)} of conflict and ${percent(resetGate[2]!)} of tragedy: nothing in the sentence is about fighting or death.`,
+  },
+  {
+    label: 'r × old h',
+    values: step.resetMemory,
+    kind: 'plain',
+    say: `Multiply number by number: ${times(resetGate, previous, step.resetMemory)}. This reset memory is used only to make the guess. The old memory itself is not changed.`,
+  },
+  {
+    label: 'guess h̃',
+    values: candidate,
+    kind: 'plain',
+    say: `Move 2, the candidate. A small tanh layer reads the reset memory and the new sentence, and guesses a new memory: ${list(candidate)}. It is based mostly on this one sentence, so it is not trusted completely.`,
+  },
+  {
+    label: 'update z',
+    values: updateGate,
+    kind: 'gate',
+    say: `Move 3, the update gate. For each number it decides how much to trust the guess: only ${shown(updateGate[0]!)} for power (keep the old value), but ${shown(updateGate[1]!)} for conflict and ${shown(updateGate[2]!)} for tragedy (take the new value), and ${shown(updateGate[3]!)} for revenge.`,
+  },
+  {
+    label: 'old part',
+    values: step.oldPart,
+    kind: 'plain',
+    say: `Move 4, the mix. First keep 1 − z of the old memory: ${times(step.keepShare, previous, step.oldPart)}.`,
+  },
+  {
+    label: 'new part',
+    values: step.newPart,
+    kind: 'plain',
+    say: `Then take z of the guess: ${times(updateGate, candidate, step.newPart)}.`,
+  },
+  {
+    label: 'new h',
+    values: step.hidden,
+    kind: 'key',
+    say: `Add the two parts: the new memory is ${list(step.hidden)}. Power went up a little, conflict and tragedy went down, and revenge grew. This is the output of the step, and the memory for the next sentence.`,
+  },
+];
+const summary = `One GRU step: old memory ${list(previous)}, reset gate ${list(resetGate)}, reset memory ${list(step.resetMemory)}, guess ${list(candidate)}, update gate ${list(updateGate)}, old part ${list(step.oldPart)}, new part ${list(step.newPart)}, new memory ${list(step.hidden)}.`;
+---
+
+<gru-step-demo>
+  <table aria-label={summary}>
+    <thead>
+      <tr>
+        <th scope="col">
+          <span class="visually-hidden">row</span>
+        </th>
+        {MEMORY_ASPECTS.map((aspect) => (
+          <th scope="col">{aspect}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {stages.map((stage) => (
+        <tr data-stage data-say={stage.say} class={stage.kind}>
+          <th scope="row">{stage.label}</th>
+          {stage.values.map((value) => (
+            <td data-value={shown(value)}>{shown(value)}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    The yellow row is being worked out now, rows above it are done and grey rows with dots are
+    waiting. Gate rows (reset r and update z) have a dashed edge: they hold numbers from 0 to 1 that
+    say how much passes. The new memory has a thick green edge. The gates and the guess are picked
+    to tell the story; in a trained GRU each one comes from a small layer with learned weights.
+  </small>
+</gru-step-demo>
+
+<script>
+  const SLOW_STEPS = 2;
+
+  class GruStepDemo extends HTMLElement {
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private rows = [...this.querySelectorAll<HTMLElement>('[data-stage]')];
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(this.rows.length - 1, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.rows.length - 1) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.rows.length - 1 : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.rows.length - 1;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 6400 : 5600,
+      );
+    }
+
+    private draw() {
+      const isFinished = this.position >= this.rows.length - 1;
+      this.rows.forEach((row, index) => {
+        const state =
+          index < this.position || isFinished
+            ? 'done'
+            : index === this.position
+              ? 'current'
+              : 'waiting';
+        row.dataset.state = state;
+        row.querySelectorAll<HTMLElement>('td').forEach((cell) => {
+          cell.textContent = state === 'waiting' ? '·' : cell.dataset.value!;
+        });
+      });
+      this.explanation.textContent = `Step ${this.position + 1} of ${this.rows.length}. ${
+        this.rows[this.position]!.dataset.say
+      }`;
+    }
+  }
+
+  customElements.define('gru-step-demo', GruStepDemo);
+</script>
+
+<style>
+  gru-step-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px 5px;
+    padding: 8px 4px;
+    font-variant-numeric: tabular-nums;
+    table-layout: fixed;
+  }
+
+  thead th {
+    color: var(--colour-ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  thead th:first-child {
+    width: 25%;
+  }
+
+  tbody th {
+    padding: 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    height: 40px;
+    border: 1.5px solid var(--colour-ink);
+    background: var(--colour-sky);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  tr.gate td {
+    border-style: dashed;
+    background: var(--colour-paper);
+  }
+
+  tr.key td {
+    border-width: 4px;
+    background: var(--colour-green);
+  }
+
+  tr[data-state='current'] th {
+    background: var(--colour-yellow);
+  }
+
+  tr[data-state='current'] td {
+    box-shadow: 0 0 0 3px var(--colour-yellow);
+  }
+
+  tr[data-state='waiting'] th {
+    color: var(--colour-ink-soft);
+    opacity: 0.55;
+  }
+
+  tr[data-state='waiting'] td {
+    border: 1px solid var(--colour-line-strong);
+    background: var(--colour-line);
+    color: var(--colour-ink-soft);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .explanation {
+    min-height: 8em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+/** Parameters in a GRU layer for any size, next to an LSTM of the same size and Keras's GRU count. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<gru-parameter-explorer>
+  <form autocomplete="off">
+    <RangeSlider id="gru-units" name="Units (size of h)" min={1} max={128} step={1} value={4} />
+    <RangeSlider
+      id="gru-inputs"
+      name="Input features (size of x)"
+      min={1}
+      max={100}
+      step={1}
+      value={3}
+    />
+  </form>
+  <div class="tiles">
+    <p>
+      <span>Each small layer</span>
+      <strong data-show="layer"></strong>
+    </p>
+    <p>
+      <span>GRU: 3 layers</span>
+      <strong data-show="gru"></strong>
+    </p>
+    <p>
+      <span>LSTM: 4 layers</span>
+      <strong data-show="lstm"></strong>
+    </p>
+    <p>
+      <span>GRU in Keras</span>
+      <strong data-show="keras"></strong>
+    </p>
+  </div>
+  <p class="result" aria-live="polite"></p>
+</gru-parameter-explorer>
+
+<script>
+  import { gruParameterCount } from '@/lib/gru-cell';
+
+  const shown = (value: number) => value.toLocaleString('en-IN');
+
+  class GruParameterExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const units = Number(this.querySelector<HTMLInputElement>('#gru-units')!.value);
+      const inputs = Number(this.querySelector<HTMLInputElement>('#gru-inputs')!.value);
+      this.querySelector('output[for="gru-units"]')!.textContent = String(units);
+      this.querySelector('output[for="gru-inputs"]')!.textContent = String(inputs);
+      const { perLayer, gru, lstm, kerasGru } = gruParameterCount(units, inputs);
+      this.querySelector('[data-show="layer"]')!.textContent = shown(perLayer);
+      this.querySelector('[data-show="gru"]')!.textContent = shown(gru);
+      this.querySelector('[data-show="lstm"]')!.textContent = shown(lstm);
+      this.querySelector('[data-show="keras"]')!.textContent = shown(kerasGru);
+      this.querySelector('.result')!.textContent =
+        `Each small layer reads ${units} + ${inputs} = ${units + inputs} numbers, so it has ${units} × ${
+          units + inputs
+        } weights and ${units} biases: ${shown(perLayer)}. A GRU has 3 of them (reset gate, update gate, candidate), so ${shown(
+          gru,
+        )}. An LSTM has 4, so ${shown(lstm)}: the GRU saves ${shown(lstm - gru)}, a quarter. Keras shows ${shown(
+          kerasGru,
+        )} for its GRU, because by default it keeps a second set of ${units} biases in each layer.`;
+    }
+  }
+
+  customElements.define('gru-parameter-explorer', GruParameterExplorer);
+</script>
+
+<style>
+  gru-parameter-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--colour-line);
+    border-bottom: var(--line);
+  }
+
+  .tiles p {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 20px;
+    background: var(--colour-surface);
+  }
+
+  .tiles span {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .tiles strong {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>
