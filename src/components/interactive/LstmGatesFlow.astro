@@ -1,0 +1,87 @@
+---
+/** One LSTM step as a flowing diagram: the gates edit the long-term memory and make the new short-term memory. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'short-term', color: 'var(--colour-blue)' },
+  { name: 'long-term', color: 'var(--colour-green)' },
+  { name: 'new information', color: 'var(--colour-yellow)' },
+];
+const boxes = [
+  {
+    name: 'Word + old h',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-sky)',
+    says: 'The current word xₜ and the short-term memory hₜ₋₁ from the step before. Every gate looks at these.',
+  },
+  {
+    name: 'Old c',
+    x: 230,
+    y: 14,
+    color: 'var(--colour-mint)',
+    says: 'The long-term memory cₜ₋₁ coming in from the step before.',
+  },
+  {
+    name: 'Input gate',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-yellow)',
+    says: 'Decides what new information from the current word to add to the long-term memory.',
+  },
+  {
+    name: 'Forget gate',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-yellow)',
+    says: 'Decides what to remove from the long-term memory, based on the current word and the short-term memory.',
+  },
+  {
+    name: 'New c',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-mint)',
+    says: 'The updated long-term memory cₜ: old things removed, new things added.',
+  },
+  {
+    name: 'Output gate',
+    x: 20,
+    y: 234,
+    color: 'var(--colour-yellow)',
+    says: 'Reads the new long-term memory, together with the current word, and decides what to output.',
+  },
+  {
+    name: 'New h',
+    x: 20,
+    y: 344,
+    color: 'var(--colour-sky)',
+    says: 'The output hₜ, which is also the short-term memory for the next step.',
+  },
+  {
+    name: 'Next step',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-paper)',
+    says: 'The new long-term memory cₜ goes on to the next step.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 64], to: [85, 124], carries: 'short-term' },
+  { from: [150, 54], to: [230, 134], carries: 'short-term' },
+  { from: [295, 64], to: [295, 124], carries: 'long-term' },
+  { from: [295, 174], to: [295, 234], carries: 'long-term' },
+  { from: [150, 164], to: [230, 244], carries: 'new information' },
+  { from: [230, 259], to: [150, 259], carries: 'long-term' },
+  { from: [85, 284], to: [85, 344], carries: 'short-term' },
+  { from: [295, 284], to: [295, 344], carries: 'long-term' },
+];
+---
+
+<FlowingDiagram
+  label="One LSTM step. The current word and the old short-term memory go into the input gate and the forget gate. The old long-term memory goes into the forget gate, which removes things, and the input gate adds new information, giving the new long-term memory. The output gate reads it and makes the new short-term memory, while the new long-term memory goes on to the next step."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="Three inputs come in (the word, the old short-term memory and the old long-term memory), and two leave: the new long-term and short-term memories."
+/>

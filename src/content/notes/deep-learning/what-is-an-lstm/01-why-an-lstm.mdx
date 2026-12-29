@@ -1,0 +1,30 @@
+---
+title: Why an LSTM
+shortTitle: Why an LSTM
+intro: A plain RNN carries all its memory on one line, so old information gets pushed out. An LSTM adds a second line just for long-term memory.
+---
+
+## The problem with one memory line
+
+An LSTM (long short-term memory) is a kind of RNN cell that remembers things for much longer. It is used a lot in industry, and it was a big step on the way to today's language models.
+
+A plain RNN keeps all its memory in **one line**, the hidden state, passed from step to step. That single line has two jobs at once:
+
+- holding the **short-term** context: what just happened
+- holding the **long-term** context: what mattered long ago
+
+Because of vanishing gradients, the short-term part always wins. Take this sentence:
+
+> Maharashtra is a beautiful state. It has 25 cities, beautiful forests and Mumbai … The language spoken there is \_\_\_.
+
+The answer, Marathi, depends on the very first word. A plain RNN has forgotten "Maharashtra" by the time it gets to the end.
+
+## The LSTM idea: a second line
+
+An LSTM keeps the short-term line and adds a **second line** just for long-term memory, called the **cell state**.
+
+<TwoMemoryLinesDiagram />
+
+Whatever is put on the long-term line travels with it to the end of the sequence, however long that is, **unless the network decides to remove it**. That is the main idea behind an LSTM.
+
+The two lines also need to talk to each other: when something new and important comes in, it should be copied to the long-term line, and when something stops mattering, it should be removed. The parts that do this are called **gates**, and they are why an LSTM cell looks so much busier than a plain RNN cell.

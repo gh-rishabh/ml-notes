@@ -1,0 +1,27 @@
+---
+title: Memory like a reader
+shortTitle: Like a reader
+intro: When you read a story, you keep the important things in long-term memory, drop what stops mattering, and answer questions from what you kept. An LSTM does the same.
+---
+
+## How you judge a story
+
+Imagine being told a story and then asked whether it was a good story. You don't remember every word. You read piece by piece, and as you go you decide what to keep in long-term memory:
+
+- "1,000 years ago" and "Pratapgarh" set the scene, so they stay.
+- King Vikram is the hero, so he goes in, and comes out again when he dies.
+- The same happens to Vikram Junior.
+- Vikram Super Junior wins, so he stays to the end.
+
+At the end you answer from what is left in long-term memory.
+
+<LstmMemoryStoryDemo />
+
+What to notice:
+
+- At each step, something can be **removed** from the long-term memory, something can be **added**, or both.
+- What stays in it travels to the end: "1,000 years ago" and "Pratapgarh" are still there at the last step.
+- The plain RNN's single line keeps only the most recent things, so by the end it has lost the setting.
+- In "He or she?", the memory swaps Ankita and girl for Nitish and boy, so the next answer changes from "she" to "he".
+
+The story and the add-and-remove steps are a picture of the idea. A real LSTM doesn't store words: its long-term memory is a list of numbers, and it keeps a fraction of each number rather than all or none of a word.

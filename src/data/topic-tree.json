@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "problems-with-rnns",
+  "featuredTopicId": "what-is-an-lstm",
   "subjects": [
     {
       "id": "machine-learning",
@@ -181,6 +181,10 @@
         {
           "id": "problems-with-rnns",
           "name": "Problems with RNNs"
+        },
+        {
+          "id": "what-is-an-lstm",
+          "name": "What is an LSTM"
         },
         {
           "id": "cnn",

@@ -99,6 +99,7 @@ import RnnCellDiagram from './diagrams/RnnCellDiagram.astro';
 import TranslationOrderDiagram from './diagrams/TranslationOrderDiagram.astro';
 import GradientClippingDiagram from './diagrams/GradientClippingDiagram.astro';
 import LongDependencyDiagram from './diagrams/LongDependencyDiagram.astro';
+import TwoMemoryLinesDiagram from './diagrams/TwoMemoryLinesDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -196,6 +197,8 @@ import BlameDistanceExplorer from './interactive/BlameDistanceExplorer.astro';
 import BlamePathsDemo from './interactive/BlamePathsDemo.astro';
 import BpttTrainingFlow from './interactive/BpttTrainingFlow.astro';
 import GradientFlowExplorer from './interactive/GradientFlowExplorer.astro';
+import LstmGatesFlow from './interactive/LstmGatesFlow.astro';
+import LstmMemoryStoryDemo from './interactive/LstmMemoryStoryDemo.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -206,6 +209,9 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  TwoMemoryLinesDiagram,
+  LstmGatesFlow,
+  LstmMemoryStoryDemo,
   GradientClippingDiagram,
   LongDependencyDiagram,
   GradientFlowExplorer,

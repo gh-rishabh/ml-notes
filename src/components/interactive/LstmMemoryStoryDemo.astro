@@ -1,0 +1,356 @@
+---
+/**
+ * The LSTM idea, step by step: a story is read one piece at a time, the forget gate removes things from the
+ * long-term memory, the input gate adds things, and the output gate answers. A plain RNN's single memory is shown
+ * beside it, keeping only the most recent things.
+ */
+import { KINGDOM_STORY, PRONOUN_SENTENCES } from '@/lib/lstm-story';
+---
+
+<lstm-memory-story-demo
+  data-examples={JSON.stringify({ story: KINGDOM_STORY, pronoun: PRONOUN_SENTENCES })}
+>
+  <fieldset>
+    <legend>Example</legend>
+    <label class="choice">
+      <input type="radio" name="lstm-example" value="story" checked />
+      <span>The Pratapgarh story</span>
+    </label>
+    <label class="choice">
+      <input type="radio" name="lstm-example" value="pronoun" />
+      <span>He or she?</span>
+    </label>
+  </fieldset>
+  <div class="panel">
+    <p class="panel-title" data-step-title></p>
+    <p class="sentence" data-sentence></p>
+  </div>
+  <div class="gates">
+    <p class="gate" data-gate="forget"></p>
+    <p class="gate" data-gate="input"></p>
+    <p class="gate" data-gate="output"></p>
+  </div>
+  <div class="panel">
+    <p class="panel-title">LSTM long-term memory (cell state)</p>
+    <ul class="memory" data-memory aria-live="polite"></ul>
+  </div>
+  <div class="panel">
+    <p class="panel-title">A plain RNN's one memory line</p>
+    <ul class="memory plain" data-plain></ul>
+  </div>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    In the memory, a green item marked + was just added by the input gate, and a pink crossed-out
+    item marked × was just removed by the forget gate. A yellow gate is the one acting at this step.
+    The plain RNN is pictured as keeping only the two most recent things. This shows the idea only:
+    a real cell state is a list of numbers, and the gates keep a fraction of each number rather than
+    whole words.
+  </small>
+</lstm-memory-story-demo>
+
+<script>
+  import { memoryAfter, recentOnly, type MemoryStep } from '@/lib/lstm-story';
+
+  const SLOW_STEPS = 2;
+
+  class LstmMemoryStoryDemo extends HTMLElement {
+    private examples = JSON.parse(this.dataset.examples!) as Record<string, MemoryStep[]>;
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+
+    connectedCallback() {
+      this.querySelector('fieldset')!.addEventListener('input', () => this.restart());
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.position = Math.min(this.last, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.last) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private get steps() {
+      return this.examples[this.querySelector<HTMLInputElement>('input:checked')!.value]!;
+    }
+
+    /** The index of the last step; reaching it means finished. */
+    private get last() {
+      return this.steps.length - 1;
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.last : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.last;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 4200 : 3600,
+      );
+    }
+
+    private item(text: string, state: 'kept' | 'added' | 'removed' | 'empty') {
+      const element = document.createElement('li');
+      element.className = state;
+      element.textContent = text;
+      return element;
+    }
+
+    private draw() {
+      const steps = this.steps;
+      const step = steps[this.position]!;
+      const before = memoryAfter(steps, this.position);
+      const removes = step.removes ?? [];
+      const adds = step.adds ?? [];
+      this.querySelector('[data-step-title]')!.textContent =
+        `Step ${this.position + 1} of ${steps.length}: what comes in`;
+      this.querySelector('[data-sentence]')!.textContent = step.text;
+
+      const gates: Record<string, [string, boolean]> = {
+        forget: [
+          removes.length
+            ? `Forget gate: removes ${removes.join(', ')}`
+            : 'Forget gate: keeps everything',
+          removes.length > 0,
+        ],
+        input: [
+          adds.length ? `Input gate: adds ${adds.join(', ')}` : 'Input gate: adds nothing',
+          adds.length > 0,
+        ],
+        output: [
+          step.answer ? `Output gate: ${step.answer}` : 'Output gate: nothing to answer yet',
+          Boolean(step.answer),
+        ],
+      };
+      Object.entries(gates).forEach(([name, [text, isActive]]) => {
+        const gate = this.querySelector(`[data-gate="${name}"]`)!;
+        gate.textContent = text;
+        gate.classList.toggle('active', isActive);
+      });
+
+      const memory = this.querySelector('[data-memory]')!;
+      memory.replaceChildren(
+        ...before.map((entry) => this.item(entry, removes.includes(entry) ? 'removed' : 'kept')),
+        ...adds.map((entry) => this.item(entry, 'added')),
+      );
+      if (!memory.children.length) memory.append(this.item('empty', 'empty'));
+
+      const plain = recentOnly(steps, this.position + 1);
+      const lost = memoryAfter(steps, this.position + 1).filter((entry) => !plain.includes(entry));
+      this.querySelector('[data-plain]')!.replaceChildren(
+        ...(plain.length
+          ? plain.map((entry) => this.item(entry, 'kept'))
+          : [this.item('empty', 'empty')]),
+        ...(lost.length && this.position === this.last
+          ? [this.item(`forgotten: ${lost.join(', ')}`, 'empty')]
+          : []),
+      );
+    }
+  }
+
+  customElements.define('lstm-memory-story-demo', LstmMemoryStoryDemo);
+</script>
+
+<style>
+  lstm-memory-story-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    padding: 14px 20px;
+    border: 0;
+    border-bottom: var(--line);
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  .panel {
+    padding: 12px 20px;
+    border-bottom: var(--line);
+  }
+
+  .panel-title {
+    margin: 0 0 6px;
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .sentence {
+    min-height: 3em;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .gates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--colour-line);
+    border-bottom: var(--line);
+  }
+
+  .gate {
+    min-height: 6.5em;
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--colour-surface);
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .gate.active {
+    background: var(--colour-yellow);
+    color: var(--colour-ink);
+    font-weight: 600;
+  }
+
+  .memory {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :global(lstm-memory-story-demo .memory li) {
+    padding: 6px 12px;
+    border: 2px solid var(--colour-blue);
+    background: var(--colour-sky);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  :global(lstm-memory-story-demo .memory li.added) {
+    border-color: var(--colour-ink);
+    background: var(--colour-green);
+  }
+
+  :global(lstm-memory-story-demo .memory li.added::before) {
+    content: '+ ';
+  }
+
+  :global(lstm-memory-story-demo .memory li.removed) {
+    border-color: var(--colour-pink-deep);
+    background: var(--colour-pink-pale);
+    text-decoration: line-through;
+  }
+
+  :global(lstm-memory-story-demo .memory li.removed::before) {
+    content: '× ';
+  }
+
+  :global(lstm-memory-story-demo .memory li.empty) {
+    border: 2px dashed var(--colour-line-strong);
+    background: var(--colour-paper);
+    color: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  :global(lstm-memory-story-demo .memory.plain li:not(.empty)) {
+    border-color: var(--colour-line-strong);
+    background: var(--colour-line);
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

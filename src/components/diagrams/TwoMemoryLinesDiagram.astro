@@ -1,0 +1,98 @@
+---
+/** A plain RNN carries one memory line; an LSTM adds a second line just for long-term memory. */
+const STEPS = [0, 1, 2, 3];
+const cellX = (step: number) => 30 + step * 112;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 400"
+    role="img"
+    aria-label="Top: a plain RNN, four time steps joined by one memory line that must hold both short-term and long-term memory. Bottom: an LSTM, four time steps joined by two lines: a thick top line for long-term memory, the cell state, and a thin bottom line for short-term memory, the hidden state."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="28" fill="var(--colour-ink)">
+      Plain RNN: one line
+    </text>
+    <path d="M10 92 H470" stroke="var(--colour-blue)" stroke-width="3"></path>
+    {STEPS.map((step) => (
+      <rect
+        x={cellX(step)}
+        y="64"
+        width="84"
+        height="56"
+        fill="var(--colour-sky)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      />
+    ))}
+    {STEPS.map((step) => (
+      <path
+        d={`M${cellX(step)} 92 H${cellX(step) + 84}`}
+        stroke="var(--colour-blue)"
+        stroke-width="3"
+      />
+    ))}
+    <text x="10" y="154" fill="var(--colour-ink-soft)" font-weight="500">
+      short and long term, all on one line
+    </text>
+    <text x="10" y="216" fill="var(--colour-ink)">
+      LSTM: two lines
+    </text>
+    <path d="M10 252 H470" stroke="var(--colour-green)" stroke-width="9"></path>
+    <path
+      d="M10 316 H470"
+      stroke="var(--colour-blue)"
+      stroke-width="3"
+      stroke-dasharray="8 5"
+    ></path>
+    {STEPS.map((step) => (
+      <rect
+        x={cellX(step)}
+        y="234"
+        width="84"
+        height="100"
+        fill="var(--colour-mint-pale)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      />
+    ))}
+    {STEPS.map((step) => (
+      <path
+        d={`M${cellX(step)} 252 H${cellX(step) + 84}`}
+        stroke="var(--colour-green)"
+        stroke-width="9"
+      />
+    ))}
+    {STEPS.map((step) => (
+      <path
+        d={`M${cellX(step)} 316 H${cellX(step) + 84}`}
+        stroke="var(--colour-blue)"
+        stroke-width="3"
+        stroke-dasharray="8 5"
+      />
+    ))}
+    <text x="10" y="364" fill="var(--colour-ink-soft)" font-weight="500">
+      thick: long term, the cell state
+    </text>
+    <text x="10" y="392" fill="var(--colour-ink-soft)" font-weight="500">
+      dashed: short term, the hidden state
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>

@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "what-is-an-lstm",
+    "version": 1,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "What is an LSTM",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why an LSTM, with a drawing of a plain RNN's one memory line next to an LSTM's two lines, long-term (cell state) and short-term (hidden state).",
+      "Part 2: memory like a reader, with a moving demo of the Pratapgarh story and a he-or-she example, where the forget gate removes things from long-term memory, the input gate adds things and the output gate answers.",
+      "Part 3: the three gates, and one LSTM step as a box with three inputs and two outputs, shown as a flowing diagram.",
+      "Corrected: gates keep a fraction between 0 and 1, not yes or no; LSTMs greatly reduce vanishing gradients but not exploding ones; the hidden state is also the output at each step; the forget gate was added in 2000, after the first LSTM of 1997."
+    ]
+  },
+  {
     "topicId": "problems-with-rnns",
     "version": 1,
     "date": "2026-12-29",

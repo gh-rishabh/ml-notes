@@ -1,0 +1,34 @@
+---
+title: The three gates
+shortTitle: The gates
+intro: Three gates manage the memory. The forget gate removes, the input gate adds, and the output gate decides what to pass on. Three things come into an LSTM step and two come out.
+---
+
+## What each gate does
+
+<TermList>
+  <Term name="Forget gate">Looks at the current word and the short-term memory, and decides what to remove from the long-term memory. Vikram dies, so drop Vikram.</Term>
+  <Term name="Input gate">Decides what new information from the current word to add to the long-term memory. Vikram Junior arrives, so add him.</Term>
+  <Term name="Output gate">Reads the long-term memory and the current word, and makes the output, which is also the short-term memory for the next step.</Term>
+</TermList>
+
+Each gate gives a number between 0 and 1 for every part of the memory: 0 means remove it completely, 1 means keep it completely, and 0.3 means keep 30%. So the gates make soft, partial decisions, not just yes or no.
+
+## The LSTM step as a box
+
+You can think of one LSTM step like a computer: input, processing, output.
+
+- **In:** the long-term memory c<sub>t−1</sub>, the short-term memory h<sub>t−1</sub>, and the current word x<sub>t</sub>.
+- **Inside:** first update the long-term memory, removing old things and adding new ones, then make the new short-term memory.
+- **Out:** the new long-term memory c<sub>t</sub> and the new short-term memory h<sub>t</sub>, which both go on to the next step.
+
+<LstmGatesFlow />
+
+Tap a box to see what it does. How each gate works inside, with its formula, is the next step.
+
+## Good to know
+
+- **Long-term and short-term is an intuition.** The hidden state h<sub>t</sub> is also what the LSTM outputs at each step, and a prediction is made from it with an ordinary Dense layer.
+- **LSTMs greatly reduce vanishing gradients.** The long-term memory is changed mainly by adding and by gated multiplying, so the learning signal can travel back many steps. Exploding gradients can still happen, so gradient clipping is still used.
+- **History:** the LSTM was introduced by Sepp Hochreiter and Jürgen Schmidhuber in 1997. The forget gate was added later, in 2000.
+- **After LSTMs:** before 2017, LSTMs were the main tool for language tasks. Transformers then replaced the step-by-step memory with attention, but the ideas of sequences, memory and encoder–decoder came through RNNs and LSTMs.
