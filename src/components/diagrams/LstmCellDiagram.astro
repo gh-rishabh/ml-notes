@@ -1,0 +1,258 @@
+---
+/**
+ * The whole LSTM cell in the familiar layout: the long-term memory line across the top, four small layers
+ * reading hₜ₋₁ and xₜ, and the pointwise operations. `focus` draws one gate in full and fades the rest.
+ */
+type Focus = 'all' | 'forget' | 'input' | 'update' | 'output';
+
+interface Props {
+  focus?: Focus;
+}
+
+const { focus = 'all' } = Astro.props;
+const shown = (...groups: Exclude<Focus, 'all'>[]) =>
+  focus === 'all' || groups.includes(focus as Exclude<Focus, 'all'>) ? '' : 'faded';
+
+const TITLES: Record<Focus, string> = {
+  all: 'The whole LSTM cell',
+  forget: '1. Forget gate: remove',
+  input: '2. Input gate: add',
+  update: '3. Update the memory',
+  output: '4. Output gate: answer',
+};
+const DESCRIPTIONS: Record<Focus, string> = {
+  all: 'The whole LSTM cell. The long-term memory c runs along the top, from c t minus 1 on the left to c t on the right, through one multiply and one add. The old hidden state h t minus 1 comes in at the bottom left and is joined with the input x t. The joined vector feeds four small layers: sigmoid f, sigmoid i, tanh c tilde and sigmoid o. The new hidden state h t leaves at the bottom right.',
+  forget:
+    'The forget gate highlighted. The joined h t minus 1 and x t go into a sigmoid layer, f, whose output goes up to the multiply on the memory line, where it scales the old memory down. The rest of the cell is faded.',
+  input:
+    'The input gate highlighted. The joined h t minus 1 and x t go into a sigmoid layer, i, and a tanh layer, c tilde, the candidate. The two are multiplied, and the result goes up to the add on the memory line. The rest of the cell is faded.',
+  update:
+    'The memory update highlighted. On the top line, the old memory c t minus 1 is multiplied by the forget gate, then the filtered candidate is added, giving the new memory c t. The rest of the cell is faded.',
+  output:
+    'The output gate highlighted. The new memory is copied down from the top line and squeezed by tanh. A sigmoid layer, o, reads the joined h t minus 1 and x t, and multiplies the squeezed memory, giving the new hidden state h t, which leaves at the bottom right. The rest of the cell is faded.',
+};
+const FRAMES: Record<
+  Exclude<Focus, 'all'>,
+  { x: number; y: number; width: number; height: number }
+> = {
+  forget: { x: 84, y: 78, width: 70, height: 180 },
+  input: { x: 154, y: 132, width: 146, height: 126 },
+  update: { x: 92, y: 76, width: 196, height: 50 },
+  output: { x: 304, y: 82, width: 160, height: 320 },
+};
+const LAYERS = [
+  { x: 90, width: 56, name: 'σ', gate: 'f', group: 'forget' as const },
+  { x: 160, width: 56, name: 'σ', gate: 'i', group: 'input' as const },
+  { x: 228, width: 64, name: 'tanh', gate: 'c̃', group: 'input' as const },
+  { x: 312, width: 56, name: 'σ', gate: 'o', group: 'output' as const },
+];
+const frame = focus === 'all' ? undefined : FRAMES[focus];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 410"
+    role="img"
+    aria-label={DESCRIPTIONS[focus]}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id={`lstm-cell-arrow-${focus}`}
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="12"
+        markerHeight="12"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+
+    <text x="10" y="30" fill="var(--colour-ink)">
+      {TITLES[focus]}
+    </text>
+    <rect
+      x="34"
+      y="56"
+      width="428"
+      height="274"
+      fill="var(--colour-paper)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+
+    <!-- The joined input along the bottom, and its line up into each layer -->
+    <g stroke="var(--colour-blue)" stroke-width="3">
+      <path d="M0 300 H340"></path>
+      <path d="M70 410 V300"></path>
+      {LAYERS.map((layer) => (
+        <path d={`M${layer.x + layer.width / 2} 300 V244`} class={shown(layer.group)} />
+      ))}
+    </g>
+    <text x="4" y="290" fill="var(--colour-ink)">
+      hₜ₋₁
+    </text>
+    <text x="80" y="398" fill="var(--colour-ink)">
+      xₜ
+    </text>
+
+    <!-- The long-term memory line across the top -->
+    <g class={shown('update')}>
+      <path
+        d="M0 100 H466"
+        stroke="var(--colour-green)"
+        stroke-width="8"
+        marker-end={`url(#lstm-cell-arrow-${focus})`}
+      ></path>
+    </g>
+    <g class={shown('forget', 'update')}>
+      <circle
+        cx="118"
+        cy="100"
+        r="13"
+        fill="var(--colour-pink-pale)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      ></circle>
+      <text x="118" y="108" text-anchor="middle" fill="var(--colour-ink)">
+        ×
+      </text>
+    </g>
+    <g class={shown('input', 'update')}>
+      <circle
+        cx="260"
+        cy="100"
+        r="13"
+        fill="var(--colour-pink-pale)"
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+      ></circle>
+      <text x="260" y="108" text-anchor="middle" fill="var(--colour-ink)">
+        +
+      </text>
+    </g>
+    <text x="4" y="84" fill="var(--colour-ink)">
+      cₜ₋₁
+    </text>
+    <text x="476" y="84" text-anchor="end" fill="var(--colour-ink)">
+      cₜ
+    </text>
+
+    <!-- Forget gate: up to the × on the memory line -->
+    <g class={shown('forget')} stroke="var(--colour-ink)" stroke-width="2.5">
+      <path d="M118 200 V115" marker-end={`url(#lstm-cell-arrow-${focus})`}></path>
+    </g>
+
+    <!-- Input gate and candidate: multiplied, then up to the + -->
+    <g class={shown('input')} stroke="var(--colour-ink)" stroke-width="2.5">
+      <path d="M188 200 V160 H245" marker-end={`url(#lstm-cell-arrow-${focus})`}></path>
+      <path d="M260 200 V175" marker-end={`url(#lstm-cell-arrow-${focus})`}></path>
+      <path d="M260 147 V115" marker-end={`url(#lstm-cell-arrow-${focus})`}></path>
+      <circle cx="260" cy="160" r="13" fill="var(--colour-pink-pale)"></circle>
+      <text x="260" y="168" text-anchor="middle" fill="var(--colour-ink)" stroke="none">
+        ×
+      </text>
+    </g>
+
+    <!-- Output gate: tanh of the memory, times o, out as hₜ -->
+    <g class={shown('output')} stroke="var(--colour-ink)" stroke-width="2.5">
+      <path d="M420 100 V140" marker-end={`url(#lstm-cell-arrow-${focus})`}></path>
+      <rect x="390" y="140" width="60" height="32" rx="16" fill="var(--colour-pink-pale)"></rect>
+      <text
+        x="420"
+        y="164"
+        text-anchor="middle"
+        fill="var(--colour-ink)"
+        stroke="none"
+        font-size="23"
+      >
+        tanh
+      </text>
+      <path d="M420 172 V207" marker-end={`url(#lstm-cell-arrow-${focus})`}></path>
+      <path d="M368 222 H405" marker-end={`url(#lstm-cell-arrow-${focus})`}></path>
+      <circle cx="420" cy="222" r="13" fill="var(--colour-pink-pale)"></circle>
+      <text x="420" y="230" text-anchor="middle" fill="var(--colour-ink)" stroke="none">
+        ×
+      </text>
+      <path
+        d="M420 235 V396"
+        stroke="var(--colour-blue)"
+        stroke-width="3"
+        marker-end={`url(#lstm-cell-arrow-${focus})`}
+      ></path>
+    </g>
+    <text x="432" y="388" fill="var(--colour-ink)" class={shown('output')}>
+      hₜ
+    </text>
+
+    <!-- The four small layers -->
+    {LAYERS.map((layer) => (
+      <g class={shown(layer.group)}>
+        <rect
+          x={layer.x}
+          y="200"
+          width={layer.width}
+          height="44"
+          fill="var(--colour-yellow)"
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+        />
+        <text x={layer.x + layer.width / 2} y="230" text-anchor="middle" fill="var(--colour-ink)">
+          {layer.name}
+        </text>
+        <text x={layer.x + layer.width / 2 + 8} y="282" fill="var(--colour-ink)">
+          {layer.gate}
+        </text>
+      </g>
+    ))}
+
+    {frame && (
+      <rect
+        x={frame.x}
+        y={frame.y}
+        width={frame.width}
+        height={frame.height}
+        stroke="var(--colour-pink-deep)"
+        stroke-width="3"
+        stroke-dasharray="9 6"
+      />
+    )}
+  </svg>
+  <p class="key">
+    {focus === 'all'
+      ? 'Yellow boxes: small layers with weights (σ gives 0 to 1, tanh gives −1 to 1). Pink circles: number-by-number operations. Thick green line: long-term memory c. Blue lines: short-term memory h and the input x.'
+      : 'The dashed box marks the part explained here. The faded parts are the rest of the same cell.'}
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .faded {
+    opacity: 0.2;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

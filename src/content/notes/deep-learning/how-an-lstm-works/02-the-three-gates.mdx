@@ -4,7 +4,14 @@ shortTitle: The gates
 intro: The forget gate scales the old memory down, the input gate adds a filtered candidate, and the output gate reads part of the new memory out as the hidden state.
 ---
 
+Each gate has one small job. The pictures below show the same cell each time: the part being explained is inside a dashed box, and the rest is faded.
+
 ## Forget gate: remove from memory
+
+Everyday picture: crossing out notes that no longer matter.
+
+<LstmCellDiagram focus="forget" />
+
 
 The forget gate looks at the joined [h<sub>t−1</sub>, x<sub>t</sub>] and gives one number between 0 and 1 per unit:
 
@@ -14,17 +21,37 @@ Then it multiplies the old memory by it: f<sub>t</sub> ⊙ c<sub>t−1</sub>. If
 
 ## Input gate: add to memory
 
+Everyday picture: one friend suggests new notes, and another decides how much of each suggestion to write down.
+
+<LstmCellDiagram focus="input" />
+
+
 Adding happens in two stages. First a tanh layer suggests a **candidate**, new values that might be worth adding. Then a sigmoid layer, the input gate, decides how much of each one gets in:
 
 <Formula>c̃ₜ = tanh(W<sub>c</sub> · [hₜ₋₁, xₜ] + b<sub>c</sub>)</Formula>
 
 <Formula>iₜ = σ(W<sub>i</sub> · [hₜ₋₁, xₜ] + b<sub>i</sub>)</Formula>
 
-The new memory is what was kept plus what was added:
+The two are multiplied number by number, i<sub>t</sub> ⊙ c̃<sub>t</sub>, so only the allowed part of each suggestion goes up to the memory line.
+
+## Update the memory
+
+Everyday picture: the notebook after crossing out and writing in.
+
+<LstmCellDiagram focus="update" />
+
+The two pink circles on the top line do the update. The × uses the forget gate, and the + adds the filtered candidate. The new memory is what was kept plus what was added:
 
 <Formula>cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ c̃ₜ</Formula>
 
+This is the only place where the long-term memory changes, and there are no weights on this line. That is why information can travel along it for a long time.
+
 ## Output gate: make the hidden state
+
+Everyday picture: you know a lot, but you only say the part that answers the question.
+
+<LstmCellDiagram focus="output" />
+
 
 A third sigmoid layer decides how much of the memory to show, and the new hidden state is a filtered, squeezed copy of the memory:
 

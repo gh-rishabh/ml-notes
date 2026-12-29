@@ -102,6 +102,7 @@ import LongDependencyDiagram from './diagrams/LongDependencyDiagram.astro';
 import TwoMemoryLinesDiagram from './diagrams/TwoMemoryLinesDiagram.astro';
 import PointwiseOperationsDiagram from './diagrams/PointwiseOperationsDiagram.astro';
 import GruVsLstmDiagram from './diagrams/GruVsLstmDiagram.astro';
+import LstmCellDiagram from './diagrams/LstmCellDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -219,6 +220,7 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  LstmCellDiagram,
   GruVsLstmDiagram,
   GruGatesFlow,
   GruStoryDemo,

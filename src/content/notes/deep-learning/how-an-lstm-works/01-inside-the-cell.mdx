@@ -13,6 +13,22 @@ One LSTM step takes three inputs and gives two outputs:
 
 Inside, it does two jobs: it **updates the long-term memory**, by removing some things and adding others, and then it **makes the new short-term memory** to pass on.
 
+## The whole cell in one picture
+
+This is the usual way to draw an LSTM cell. The layout follows Christopher Olah's diagram in [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) (2015), redrawn for this site.
+
+<LstmCellDiagram />
+
+How to read it:
+
+- **The thick green line at the top is the long-term memory c.** It runs straight through the cell and meets only one × and one +, so it changes in small, controlled ways. That is why it can carry information a long way.
+- **h<sub>t−1</sub> and x<sub>t</sub> come in at the bottom left** and are joined into one list. All four yellow boxes read that same list.
+- **The four yellow boxes are small layers**: f (forget gate), i (input gate), c̃ (candidate) and o (output gate).
+- **The pink circles are number-by-number operations** that use the layers' answers to change the memory.
+- **h<sub>t</sub> leaves at the bottom right.** It is the output of this step and the short-term memory for the next one.
+
+The next part explains each gate on its own, with this same picture.
+
 ## Everything is a vector
 
 <TermList>
@@ -23,7 +39,7 @@ Inside, it does two jobs: it **updates the long-term memory**, by removing some 
 
 ## Number-by-number operations
 
-The red circles in the usual LSTM diagram are **pointwise** operations. They work on two vectors of the same size, one position at a time:
+The pink circles in the picture are **pointwise** operations. They work on two vectors of the same size, one position at a time:
 
 <PointwiseOperationsDiagram />
 
@@ -33,7 +49,7 @@ The red circles in the usual LSTM diagram are **pointwise** operations. They wor
 
 ## Small layers
 
-The yellow boxes in the diagram are small **neural network layers**, each with as many neurons as there are units. Each one reads h<sub>t−1</sub> and x<sub>t</sub> joined into one vector: with 3 units and 4 input features, that is 7 numbers. So each layer has a 3 × 7 weight matrix and 3 biases.
+The yellow boxes in the picture are small **neural network layers**, each with as many neurons as there are units. Each one reads h<sub>t−1</sub> and x<sub>t</sub> joined into one vector: with 3 units and 4 input features, that is 7 numbers. So each layer has a 3 × 7 weight matrix and 3 biases.
 
 - Three of them use **sigmoid**, giving numbers between 0 and 1. These are the **gates**.
 - One uses **tanh**, giving numbers between −1 and 1. This is the **candidate**: new information that might be added.

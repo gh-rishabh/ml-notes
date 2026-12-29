@@ -1,5 +1,19 @@
 [
   {
+    "topicId": "how-an-lstm-works",
+    "version": 2,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "The LSTM cell picture, gate by gate",
+    "request": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/ lecture picked the LSTM diagram from here and add it in our notes if possible explain gate the individually with digram https://linearly.net/notes/deep-learning/how-an-lstm-works/inside-the-cell/",
+    "removed": ["The mention of \"the usual LSTM diagram\" without showing it."],
+    "added": [
+      "Part 1: the whole LSTM cell in the familiar layout (memory line on top, four small layers, pink operations), redrawn for this site with credit to Christopher Olah's Understanding LSTM Networks, and a list on how to read it.",
+      "Part 2: the same cell picture for each step, with the part being explained in a dashed box and the rest faded: forget gate, input gate, updating the memory and output gate.",
+      "Part 2: an everyday comparison for each gate, and a new section on updating the memory."
+    ]
+  },
+  {
     "topicId": "gated-recurrent-unit",
     "version": 1,
     "date": "2026-12-29",
