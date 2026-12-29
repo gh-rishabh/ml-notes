@@ -97,6 +97,8 @@ import SequentialDataDiagram from './diagrams/SequentialDataDiagram.astro';
 import RnnArchitectureDiagram from './diagrams/RnnArchitectureDiagram.astro';
 import RnnCellDiagram from './diagrams/RnnCellDiagram.astro';
 import TranslationOrderDiagram from './diagrams/TranslationOrderDiagram.astro';
+import GradientClippingDiagram from './diagrams/GradientClippingDiagram.astro';
+import LongDependencyDiagram from './diagrams/LongDependencyDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -193,6 +195,7 @@ import RnnTypesDemo from './interactive/RnnTypesDemo.astro';
 import BlameDistanceExplorer from './interactive/BlameDistanceExplorer.astro';
 import BlamePathsDemo from './interactive/BlamePathsDemo.astro';
 import BpttTrainingFlow from './interactive/BpttTrainingFlow.astro';
+import GradientFlowExplorer from './interactive/GradientFlowExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -203,6 +206,9 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  GradientClippingDiagram,
+  LongDependencyDiagram,
+  GradientFlowExplorer,
   BlameDistanceExplorer,
   BlamePathsDemo,
   BpttTrainingFlow,

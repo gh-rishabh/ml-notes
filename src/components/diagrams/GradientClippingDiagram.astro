@@ -1,0 +1,90 @@
+---
+/** Gradient clipping: an update that is too big is shrunk to the limit, keeping its direction. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label="Gradient clipping. A dashed square marks the largest update allowed. A long arrow, the update before clipping, goes far past it. A shorter arrow along the same line stops at the limit: the clipped update has the same direction but a safe size."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="clipping-big"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="22"
+        markerHeight="22"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--colour-pink-deep)"></path>
+      </marker>
+      <marker
+        id="clipping-small"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="22"
+        markerHeight="22"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    <rect
+      x="40"
+      y="130"
+      width="160"
+      height="160"
+      stroke="var(--colour-ink-soft)"
+      stroke-width="2"
+      stroke-dasharray="8 5"
+    ></rect>
+    <text x="120" y="318" text-anchor="middle" fill="var(--colour-ink-soft)" font-weight="500">
+      largest allowed
+    </text>
+    <path
+      d="M40 290 L440 40"
+      stroke="var(--colour-pink-deep)"
+      stroke-width="4"
+      stroke-dasharray="10 6"
+      marker-end="url(#clipping-big)"
+    ></path>
+    <path
+      d="M40 290 L188 197"
+      stroke="var(--colour-ink)"
+      stroke-width="9"
+      marker-end="url(#clipping-small)"
+    ></path>
+    <rect x="40" y="282" width="12" height="12" fill="var(--colour-ink)"></rect>
+    <text x="200" y="34" fill="var(--colour-pink-deep)">
+      too big: dashed
+    </text>
+    <text x="214" y="224" fill="var(--colour-ink)">
+      clipped: thick,
+    </text>
+    <text x="214" y="252" fill="var(--colour-ink)">
+      same direction
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+</style>

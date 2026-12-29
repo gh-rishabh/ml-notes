@@ -1,0 +1,27 @@
+---
+title: Fixes, and why LSTM is needed
+shortTitle: Fixes
+intro: A few tricks reduce vanishing and exploding gradients. The fix that works best is a new kind of cell, the LSTM.
+---
+
+## Fixes for vanishing gradients
+
+- **A different activation.** ReLU has a slope of exactly 1 when it is active, so it doesn't squash the signal like tanh does. But nothing then stops the signal from growing, so exploding becomes more likely.
+- **Better starting weights.** Starting W<sub>h</sub> as an **identity matrix** means the memory is passed on unchanged at first, so the signal neither fades nor grows. Combined with ReLU, this works well.
+- **Skip connections.** Extra links that jump over time steps give the signal a shorter way back.
+
+## Fixes for exploding gradients
+
+- **Gradient clipping.** Set a largest allowed size for the update. If an update is bigger, it is shrunk to that size, but it keeps its direction.
+
+<GradientClippingDiagram />
+
+- **A sensible learning rate**, so that even a large update doesn't throw the weights too far.
+
+There are two kinds of clipping. **Clip by norm** shrinks the whole update together, as in the picture, and is the more common one. **Clip by value** cuts each number on its own. In Keras, set `clipnorm` or `clipvalue` in the optimizer.
+
+## The real fix: LSTM
+
+The fixes above help, but none of them solves the problem fully. The real fix is a new kind of cell, the **LSTM** (long short-term memory), and its simpler cousin the **GRU**.
+
+An LSTM keeps a separate memory line. It changes that memory mainly by **adding** to it, with gates that decide what to keep and what to forget, instead of multiplying it by the same weight at every step. So the learning signal can travel back many steps without fading, and the network can learn long-term dependencies. LSTMs are what real projects use in place of simple RNNs.

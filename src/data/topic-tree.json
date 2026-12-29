@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "backpropagation-through-time",
+  "featuredTopicId": "problems-with-rnns",
   "subjects": [
     {
       "id": "machine-learning",
@@ -177,6 +177,10 @@
         {
           "id": "backpropagation-through-time",
           "name": "Backpropagation through time"
+        },
+        {
+          "id": "problems-with-rnns",
+          "name": "Problems with RNNs"
         },
         {
           "id": "cnn",

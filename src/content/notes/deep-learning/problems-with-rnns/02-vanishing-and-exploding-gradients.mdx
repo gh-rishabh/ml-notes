@@ -1,0 +1,34 @@
+---
+title: Vanishing and exploding gradients
+shortTitle: Vanishing and exploding
+intro: During training, the learning signal for an early step is multiplied again and again on its way back through time. It usually fades to almost nothing, and sometimes it blows up.
+---
+
+## Where the problem comes from
+
+An RNN learns with backpropagation through time. The learning signal starts at the loss and travels back through every time step. Each step back multiplies it by two numbers:
+
+- the **memory weight** W<sub>h</sub>, and
+- the **slope** of the activation function at that step. For tanh, the slope is always between 0 and 1.
+
+One multiplication doesn't matter much. But the signal for step 1 of a 20-step sequence is multiplied 19 times. If the numbers are below 1, it shrinks towards 0. If they are above 1, it grows huge.
+
+<GradientFlowExplorer />
+
+What to notice:
+
+- With **tanh**, the signal fades at every memory weight on the slider. With W<sub>h</sub> = 1, step 1 gets only about 0.00000006 of what step 20 gets. A bigger weight pushes tanh into its flat parts, where the slope is close to 0, so it fades even faster.
+- With **ReLU**, each step back multiplies by exactly W<sub>h</sub> while the unit is active. At W<sub>h</sub> = 1.5, step 1 gets 2,217 times the signal of step 20.
+- **Clipping** shrinks an update that is too big, but does nothing for a signal that has faded.
+
+## Vanishing gradients: why far-back words are forgotten
+
+When the signal fades, the update to the weights comes almost entirely from the **last few steps**. The far-back steps add almost nothing. So the network learns short-range patterns, but never learns that the blank depends on "Marathi" at the start. That is the long-term dependency problem.
+
+The update doesn't become zero: it still learns from recent words. Only the long-range part disappears.
+
+## Exploding gradients: why training breaks
+
+When the signal grows, the far-back steps take over the update, which can become enormous, even infinite. The weights jump by huge amounts, the loss stops improving, and training breaks down. This is **unstable training**.
+
+A learning rate that is too big also makes training jump around, but that is a different problem: it makes the steps too long, not the gradients too big.

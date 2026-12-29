@@ -1,0 +1,28 @@
+---
+title: The long-term dependency problem
+shortTitle: Long-term dependency
+intro: A simple RNN remembers recent words well but forgets words from far back. So when a word depends on something said long before, it gets it wrong.
+---
+
+## Two problems
+
+Simple RNNs are not used much in practice, because they struggle with two problems:
+
+1. **Long-term dependency:** they can't remember things from far back. This comes from **vanishing gradients**.
+2. **Unstable training:** sometimes training breaks down completely. This comes from **exploding gradients**.
+
+This part is about the first one. The next part shows where both come from.
+
+## What a long-term dependency is
+
+In sequential data, later items depend on earlier ones. Usually the earlier item is close by. But sometimes it is very far back.
+
+Take a phone keyboard that suggests the next word:
+
+<LongDependencyDiagram />
+
+To suggest "Marathi" at the end, the keyboard has to remember a word from the very start of the text, about 30 words earlier. That is a **long-term dependency**. A keyboard built on a simple RNN would handle short sentences well but fail on this one.
+
+A simple RNN is a bit like Aamir Khan in Ghajini: it has short-term memory loss. By the time it reaches the blank, it has forgotten what came at the start.
+
+The cause is not in the forward pass, but in training: the network never properly **learns** to use far-back words, because the learning signal from them fades away. The next part shows why.

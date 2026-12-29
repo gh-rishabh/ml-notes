@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "problems-with-rnns",
+    "version": 1,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Problems with RNNs",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: the long-term dependency problem, with a drawing of a long sentence whose last word ('Marathi') depends on a word about 30 words back.",
+      "Part 2: vanishing and exploding gradients, with an explorer that works out how much learning signal reaches each of 20 steps of a tiny RNN, for tanh or ReLU, any memory weight, with or without clipping.",
+      "Part 3: fixes, with ReLU, identity starting weights, skip connections, gradient clipping (with a drawing) and a sensible learning rate, and why LSTM is the real fix.",
+      "Corrected: a big learning rate makes training jump around but does not make the gradients explode; ReLU helps vanishing but makes exploding more likely; vanishing removes only the long-range part of the update; clipping can be by norm or by value, and does nothing for vanishing."
+    ]
+  },
+  {
     "topicId": "backpropagation-through-time",
     "version": 1,
     "date": "2026-12-29",

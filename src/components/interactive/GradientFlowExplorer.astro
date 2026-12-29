@@ -1,0 +1,358 @@
+---
+/**
+ * A tiny RNN with one hidden unit, run over 20 made-up inputs: how much of the learning signal from the last step
+ * reaches each earlier step, for a chosen memory weight, activation and clipping.
+ */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+import { SAMPLE_INPUTS } from '@/lib/rnn-gradient-flow';
+
+const ROW = 26;
+const TOP = 70;
+---
+
+<gradient-flow-explorer>
+  <form autocomplete="off">
+    <RangeSlider id="flow-memory" name="Memory weight Wₕ" min={0.5} max={2} step={0.1} value={1} />
+    <fieldset>
+      <legend>Activation</legend>
+      <label class="choice">
+        <input type="radio" name="flow-activation" value="tanh" checked />
+        <span>tanh</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="flow-activation" value="relu" />
+        <span>ReLU</span>
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Gradient clipping</legend>
+      <label class="choice">
+        <input type="radio" name="flow-clip" value="off" checked />
+        <span>Off</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="flow-clip" value="on" />
+        <span>Clip the update at 5</span>
+      </label>
+    </fieldset>
+  </form>
+  <svg
+    viewBox={`0 0 480 ${TOP + SAMPLE_INPUTS.length * ROW + 8}`}
+    role="img"
+    aria-label=""
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="26" class="heading">
+      step
+    </text>
+    <text x="470" y="26" text-anchor="end" class="heading">
+      signal
+    </text>
+    <g data-scale></g>
+    <g data-bars></g>
+  </svg>
+  <div class="tiles">
+    <p>
+      <span>Step 1 gets</span>
+      <strong data-show="first"></strong>
+    </p>
+    <p>
+      <span>Total update size</span>
+      <strong data-show="size"></strong>
+    </p>
+  </div>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    A real calculation on a made-up example: one hidden unit, an input weight of 0.5 and a fixed
+    made-up row of 20 zeros and ones. Step 20 is the last step, and its signal counts as 1. The bars
+    use a log scale: each grid line is 10,000 times bigger than the one on its left. The colour
+    compares each step with step 20, before any clipping: blue has faded below 0.05 of it, pink has
+    grown above 1.5 times it.
+  </small>
+</gradient-flow-explorer>
+
+<script>
+  import {
+    clipToSize,
+    signalReaching,
+    updateSize,
+    type RecurrentActivation,
+  } from '@/lib/rnn-gradient-flow';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const ROW = 26;
+  const TOP = 70;
+  const BAR_LEFT = 52;
+  const BAR_WIDTH = 270;
+  const LOW_POWER = -20;
+  const HIGH_POWER = 4;
+  const LIMIT = 5;
+  const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+  const power = (value: number) =>
+    `10${value < 0 ? '⁻' : ''}${String(Math.abs(value))
+      .split('')
+      .map((digit) => SUPERSCRIPTS[Number(digit)])
+      .join('')}`;
+  const shown = (value: number) => {
+    if (value >= 1000) return Math.round(value).toLocaleString('en-GB');
+    if (value >= 0.01) return value.toFixed(2);
+    const exponent = Math.floor(Math.log10(value));
+    return `${(value / 10 ** exponent).toFixed(1)}×${power(exponent)}`;
+  };
+  const position = (value: number) =>
+    Math.max(
+      0,
+      Math.min(1, (Math.log10(Math.max(value, 1e-30)) - LOW_POWER) / (HIGH_POWER - LOW_POWER)),
+    ) * BAR_WIDTH;
+
+  function add(
+    parent: Element,
+    tag: string,
+    attributes: Record<string, string | number>,
+    content?: string,
+  ) {
+    const element = document.createElementNS(NS, tag);
+    Object.entries(attributes).forEach(([name, value]) =>
+      element.setAttribute(name, String(value)),
+    );
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+  }
+
+  class GradientFlowExplorer extends HTMLElement {
+    connectedCallback() {
+      this.drawScale();
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private drawScale() {
+      const scale = this.querySelector('[data-scale]')!;
+      const height = 20 * ROW;
+      for (let exponent = LOW_POWER; exponent <= HIGH_POWER; exponent += 4) {
+        const x = BAR_LEFT + position(10 ** exponent);
+        add(scale, 'line', {
+          x1: x,
+          y1: TOP - 6,
+          x2: x,
+          y2: TOP + height,
+          class: exponent === 0 ? 'one-line' : 'grid-line',
+        });
+      }
+      add(
+        scale,
+        'text',
+        { x: BAR_LEFT + position(1), y: TOP - 14, 'text-anchor': 'middle', class: 'heading' },
+        '1',
+      );
+    }
+
+    private update() {
+      const memoryWeight = Number(this.querySelector<HTMLInputElement>('#flow-memory')!.value);
+      this.querySelector('output[for="flow-memory"]')!.textContent = memoryWeight.toFixed(1);
+      const activation = this.querySelector<HTMLInputElement>(
+        'input[name="flow-activation"]:checked',
+      )!.value as RecurrentActivation;
+      const clips =
+        this.querySelector<HTMLInputElement>('input[name="flow-clip"]:checked')!.value === 'on';
+      const raw = signalReaching(memoryWeight, activation);
+      const signals = clips ? clipToSize(raw, LIMIT) : raw;
+      const bars = this.querySelector('[data-bars]')!;
+      bars.replaceChildren();
+      signals.forEach((value, index) => {
+        const y = TOP + index * ROW;
+        const shape = raw[index]! > 1.5 ? 'growing' : raw[index]! < 0.05 ? 'fading' : 'steady';
+        add(bars, 'text', { x: 10, y: y + 20, class: 'label' }, String(index + 1));
+        add(bars, 'rect', {
+          x: BAR_LEFT,
+          y: y + 3,
+          width: Math.max(2, position(value)),
+          height: ROW - 6,
+          class: `bar ${shape}`,
+        });
+        add(
+          bars,
+          'text',
+          { x: 470, y: y + 20, 'text-anchor': 'end', class: 'label' },
+          shown(value),
+        );
+      });
+      const first = raw[0]!;
+      const size = updateSize(raw);
+      this.querySelector('[data-show="first"]')!.textContent = shown(first);
+      this.querySelector('[data-show="size"]')!.textContent =
+        clips && size > LIMIT ? `${shown(size)} → ${LIMIT}` : shown(size);
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Signal reaching each of the 20 steps, from step 1 to step 20: ${signals.map(shown).join(', ')}.`,
+      );
+      this.querySelector('.result')!.textContent = this.verdict(
+        first,
+        size,
+        activation,
+        clips,
+        memoryWeight,
+      );
+    }
+
+    private verdict(
+      first: number,
+      size: number,
+      activation: RecurrentActivation,
+      clips: boolean,
+      memoryWeight: number,
+    ) {
+      if (first < 0.05) {
+        const tanhNote =
+          activation === 'tanh' && memoryWeight > 1
+            ? ' A bigger memory weight pushes tanh into its flat parts, where its slope is close to 0, so the signal fades even faster.'
+            : '';
+        return `Vanishing: step 1 gets only ${shown(first)} of the signal that step 20 gets. The network learns almost only from recent steps and can't link far-apart words.${tanhNote}${
+          clips ? ' Clipping only stops updates from being too big, so it does nothing here.' : ''
+        }`;
+      }
+      if (first > 1.5) {
+        const clipNote = clips
+          ? ` Clipping shrinks the whole update from ${shown(size)} to ${LIMIT}, keeping its direction, so training stays stable. The early steps still get the biggest share.`
+          : ' Turn on clipping to keep the update in check.';
+        return `Exploding: step 1 gets ${shown(first)} times the signal of step 20, and the update adds up to ${shown(size)}. The weights would jump wildly.${clipNote}`;
+      }
+      return `In between: step 1 still gets ${shown(first)} of the signal. With ReLU, each step back multiplies the signal by exactly the memory weight, so at 1 it stays the same, and a little either way it fades or grows over many steps.${
+        clips && size > LIMIT
+          ? ` The update still adds up to ${shown(size)}, so clipping shrinks it to ${LIMIT}.`
+          : ''
+      }`;
+    }
+  }
+
+  customElements.define('gradient-flow-explorer', GradientFlowExplorer);
+</script>
+
+<style>
+  gradient-flow-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    float: left;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .choice input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--colour-ink);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 12px 10px 4px;
+  }
+
+  :global(gradient-flow-explorer .heading) {
+    fill: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  :global(gradient-flow-explorer .label) {
+    fill: var(--colour-ink);
+  }
+
+  :global(gradient-flow-explorer .grid-line) {
+    stroke: var(--colour-line);
+    stroke-width: 1;
+  }
+
+  :global(gradient-flow-explorer .one-line) {
+    stroke: var(--colour-ink-soft);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+
+  :global(gradient-flow-explorer .bar) {
+    stroke: var(--colour-ink);
+  }
+
+  :global(gradient-flow-explorer .bar.fading) {
+    fill: var(--colour-sky);
+  }
+
+  :global(gradient-flow-explorer .bar.growing) {
+    fill: var(--colour-pink);
+  }
+
+  :global(gradient-flow-explorer .bar.steady) {
+    fill: var(--colour-green);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--colour-line);
+    border-block: var(--line);
+  }
+
+  .tiles p {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 20px;
+    background: var(--colour-surface);
+  }
+
+  .tiles span {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .tiles strong {
+    font-size: 22px;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

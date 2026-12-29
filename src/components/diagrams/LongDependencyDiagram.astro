@@ -1,0 +1,116 @@
+---
+/** A long sentence whose last word depends on a word about 30 words earlier. */
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 330"
+    role="img"
+    aria-label="A long sentence: Marathi is spoken in Maharashtra, then about 20 more words, then because I don't understand, and a blank. A line runs from the blank back to the word Marathi, about 30 words earlier. To fill the blank, the network must remember that far back."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="long-dependency-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="6"
+        markerHeight="6"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--colour-pink-deep)"></path>
+      </marker>
+    </defs>
+    <path
+      d="M468 225 H474 V24 H70 V68"
+      stroke="var(--colour-pink-deep)"
+      stroke-width="3"
+      stroke-dasharray="8 5"
+      marker-end="url(#long-dependency-arrow)"
+    ></path>
+    <text x="250" y="52" text-anchor="middle" fill="var(--colour-pink-deep)">
+      about 30 words back
+    </text>
+    <rect
+      x="10"
+      y="72"
+      width="120"
+      height="50"
+      fill="var(--colour-green)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+    <text x="70" y="105" text-anchor="middle" fill="var(--colour-ink)">
+      Marathi
+    </text>
+    <rect
+      x="140"
+      y="72"
+      width="324"
+      height="50"
+      fill="var(--colour-paper)"
+      stroke="var(--colour-line-strong)"
+    ></rect>
+    <text x="302" y="105" text-anchor="middle" fill="var(--colour-ink)">
+      is spoken in Maharashtra
+    </text>
+    <rect
+      x="10"
+      y="136"
+      width="400"
+      height="50"
+      fill="var(--colour-line)"
+      stroke="var(--colour-line-strong)"
+      stroke-dasharray="6 4"
+    ></rect>
+    <text x="210" y="169" text-anchor="middle" fill="var(--colour-ink-soft)">
+      … about 20 more words …
+    </text>
+    <rect
+      x="10"
+      y="200"
+      width="250"
+      height="50"
+      fill="var(--colour-paper)"
+      stroke="var(--colour-line-strong)"
+    ></rect>
+    <text x="135" y="233" text-anchor="middle" fill="var(--colour-ink)">
+      I don't understand
+    </text>
+    <rect
+      x="276"
+      y="200"
+      width="188"
+      height="50"
+      fill="var(--colour-yellow)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+    <text x="371" y="233" text-anchor="middle" fill="var(--colour-ink)">
+      ?
+    </text>
+    <text x="10" y="292" fill="var(--colour-ink-soft)" font-weight="500">
+      The answer, Marathi, depends on a word
+    </text>
+    <text x="10" y="320" fill="var(--colour-ink-soft)" font-weight="500">
+      from the very start of the text.
+    </text>
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+</style>
