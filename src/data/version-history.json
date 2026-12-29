@@ -1,6 +1,19 @@
 [
   {
     "topicId": "website",
+    "version": 22,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Clearer part buttons on notes",
+    "request": "Do it",
+    "removed": ["Part buttons of different sizes that could drop to a second line."],
+    "added": [
+      "One row of equal part buttons that stay in the same place on every part.",
+      "A line that says which part you are reading, such as Part 2 of 4."
+    ]
+  },
+  {
+    "topicId": "website",
     "version": 21,
     "date": "2026-12-29",
     "author": "Claude",
