@@ -1,0 +1,177 @@
+---
+/** Set the three gates by hand and see how the new memory and hidden state are built, and what happens over many steps. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<lstm-gate-explorer>
+  <form autocomplete="off">
+    <RangeSlider id="gate-forget" name="Forget gate fₜ" min={0} max={1} step={0.05} value={1} />
+    <RangeSlider id="gate-input" name="Input gate iₜ" min={0} max={1} step={0.05} value={0} />
+    <RangeSlider id="gate-output" name="Output gate oₜ" min={0} max={1} step={0.05} value={1} />
+    <RangeSlider
+      id="gate-steps"
+      name="Repeat for this many steps"
+      min={1}
+      max={100}
+      step={1}
+      value={50}
+    />
+  </form>
+  <table>
+    <caption>One step, for units 1, 2 and 3</caption>
+    <tbody data-rows></tbody>
+  </table>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    The old memory [4, 5, 6] and the candidate [0.5, −0.3, 0.9] are a made-up example. Here one
+    slider sets each gate for all three units at once; in a real LSTM each gate is worked out from
+    xₜ and hₜ₋₁, and is different for every unit.
+  </small>
+</lstm-gate-explorer>
+
+<script>
+  import { addEach, memoryAfterSteps, multiplyEach } from '@/lib/lstm-cell';
+
+  const OLD = [4, 5, 6];
+  const CANDIDATE = [0.5, -0.3, 0.9];
+  const shown = (value: number) => (value < 0 ? '−' : '') + Math.abs(value).toFixed(2);
+  const list = (values: number[]) => `[${values.map(shown).join(', ')}]`;
+
+  class LstmGateExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private value(id: string) {
+      const value = Number(this.querySelector<HTMLInputElement>(`#${id}`)!.value);
+      this.querySelector(`output[for="${id}"]`)!.textContent =
+        id === 'gate-steps' ? String(value) : value.toFixed(2);
+      return value;
+    }
+
+    private update() {
+      const forget = this.value('gate-forget');
+      const input = this.value('gate-input');
+      const output = this.value('gate-output');
+      const steps = this.value('gate-steps');
+      const kept = OLD.map((value) => forget * value);
+      const added = CANDIDATE.map((value) => input * value);
+      const cell = addEach(kept, added);
+      const hidden = multiplyEach(
+        cell.map(() => output),
+        cell.map(Math.tanh),
+      );
+      const rows: [string, number[], boolean][] = [
+        ['old cₜ₋₁', OLD, false],
+        ['fₜ ⊙ cₜ₋₁', kept, false],
+        ['candidate c̃ₜ', CANDIDATE, false],
+        ['iₜ ⊙ c̃ₜ', added, false],
+        ['new cₜ', cell, true],
+        ['new hₜ', hidden, true],
+      ];
+      const body = this.querySelector('[data-rows]')!;
+      body.replaceChildren(
+        ...rows.map(([label, values, isKey]) => {
+          const row = document.createElement('tr');
+          if (isKey) row.className = 'key';
+          const head = document.createElement('th');
+          head.scope = 'row';
+          head.textContent = label;
+          row.append(
+            head,
+            ...values.map((entry) =>
+              Object.assign(document.createElement('td'), { textContent: shown(entry) }),
+            ),
+          );
+          return row;
+        }),
+      );
+      const later = memoryAfterSteps(OLD, CANDIDATE, forget, input, steps);
+      const left = forget ** steps;
+      const oneStep =
+        forget === 1 && input === 0
+          ? 'Forget gate 1 and input gate 0: the memory passes through exactly unchanged.'
+          : forget === 0
+            ? 'Forget gate 0: the old memory is wiped out, and only the new candidate is left.'
+            : `The forget gate keeps ${Math.round(forget * 100)}% of each old value, and the input gate lets in ${Math.round(input * 100)}% of the candidate.`;
+      const shownPart =
+        output === 0
+          ? ' Output gate 0: hₜ is all zeros, even though the memory still holds everything.'
+          : ` The output gate shows ${Math.round(output * 100)}% of tanh(cₜ) as hₜ.`;
+      const manySteps =
+        forget === 1 && input === 0
+          ? `After ${steps} steps it is still [4, 5, 6]: nothing has faded. This is how an LSTM carries information a long way.`
+          : forget === 1
+            ? `After ${steps} steps it is ${list(later)}: nothing old has faded, and the candidate keeps piling up.`
+            : `After ${steps} steps it is ${list(later)}. The old [4, 5, 6] has shrunk to ${
+                left < 0.001 ? 'almost nothing' : `${(left * 100).toFixed(1)}% of its size`
+              }: with the forget gate below 1, old memory fades step by step.`;
+      this.querySelector('.result')!.textContent = `${oneStep}${shownPart} ${manySteps}`;
+    }
+  }
+
+  customElements.define('lstm-gate-explorer', LstmGateExplorer);
+</script>
+
+<style>
+  lstm-gate-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    padding: 12px 20px 4px;
+    color: var(--colour-ink-soft);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  :global(lstm-gate-explorer th),
+  :global(lstm-gate-explorer td) {
+    padding: 8px 10px;
+    border-bottom: var(--line);
+    text-align: right;
+  }
+
+  :global(lstm-gate-explorer th) {
+    padding-left: 20px;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  :global(lstm-gate-explorer tr.key) {
+    background: var(--colour-mint-pale);
+    font-weight: 700;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

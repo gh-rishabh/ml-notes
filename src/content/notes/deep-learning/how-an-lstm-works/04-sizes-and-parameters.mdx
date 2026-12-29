@@ -1,0 +1,20 @@
+---
+title: Sizes and parameters
+shortTitle: Parameters
+intro: An LSTM layer has four small layers inside, each with a weights matrix and biases. That makes it four times the size of a simple RNN with the same number of units.
+---
+
+## Counting the parameters
+
+Each of the four layers (forget gate, input gate, candidate and output gate) reads [h<sub>t−1</sub>, x<sub>t</sub>], so it has units × (units + inputs) weights and units biases.
+
+<LstmParameterExplorer />
+
+With 3 units and 4 input features, each layer has 3 × 7 + 3 = 24 parameters, so the LSTM layer has 4 × 24 = **96**. Keras shows the same number in `model.summary()`.
+
+## Good to know
+
+- **Gates are per unit.** A forget gate of [0.9, 0.1, 1.0] mostly keeps unit 1, almost wipes unit 2 and fully keeps unit 3.
+- **The cell state is not limited to −1 to 1.** It can grow, like [4, 5, 6]. That is why tanh is applied before the output gate.
+- **Keras starts the forget gate's bias at 1** (`unit_forget_bias=True`), so a new LSTM remembers by default and learns to forget only when it needs to.
+- **Variants exist.** Some LSTMs add "peephole" connections, where the gates also look at the cell state. The version on this page is the standard one, the one Keras uses.

@@ -1,0 +1,120 @@
+---
+/** The three pointwise operations inside an LSTM cell, each done number by number on vectors of the same size. */
+const LEFT = [4, 5, 6];
+const RIGHT = [1, 2, 3];
+const TANH_INPUT = [0.5, 2, -1];
+const shown = (value: number) =>
+  (Number.isInteger(value) ? String(value) : value.toFixed(2)).replace('-', '−');
+const ROWS = [
+  {
+    name: 'multiply ⊙',
+    symbol: '⊙',
+    left: LEFT,
+    right: RIGHT,
+    result: LEFT.map((value, index) => value * RIGHT[index]!),
+  },
+  {
+    name: 'add ⊕',
+    symbol: '⊕',
+    left: LEFT,
+    right: RIGHT,
+    result: LEFT.map((value, index) => value + RIGHT[index]!),
+  },
+  {
+    name: 'tanh',
+    symbol: 'tanh',
+    left: null,
+    right: TANH_INPUT,
+    result: TANH_INPUT.map(Math.tanh),
+  },
+];
+const CELL = 38;
+const columnX = { left: 30, right: 170, result: 330 };
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 530"
+    role="img"
+    aria-label={`Pointwise operations on vectors of 3 numbers. Multiply: 4, 5, 6 times 1, 2, 3 gives ${ROWS[0]!.result.join(', ')}. Add: 4, 5, 6 plus 1, 2, 3 gives ${ROWS[1]!.result.join(', ')}. Tanh of 0.5, 2 and minus 1 gives ${ROWS[2]!.result.map(shown).join(', ')}.`}
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    {ROWS.map((row, rowIndex) => {
+      const top = 14 + rowIndex * 172;
+      const column = (values: number[], x: number, fill: string) =>
+        values.map((value, index) => (
+          <>
+            <rect
+              x={x}
+              y={top + 34 + index * CELL}
+              width="96"
+              height={CELL}
+              fill={fill}
+              stroke="var(--colour-ink)"
+            />
+            <text
+              x={x + 48}
+              y={top + 34 + index * CELL + 27}
+              text-anchor="middle"
+              fill="var(--colour-ink)"
+            >
+              {shown(value)}
+            </text>
+          </>
+        ));
+      return (
+        <>
+          <text x="10" y={top + 22} fill="var(--colour-ink-soft)" font-weight="500">
+            {row.name}
+          </text>
+          {row.left && column(row.left, columnX.left, 'var(--colour-sky)')}
+          {row.left ? (
+            <text
+              x={(columnX.left + 96 + columnX.right) / 2}
+              y={top + 34 + CELL * 1.5 + 9}
+              text-anchor="middle"
+              fill="var(--colour-ink)"
+            >
+              {row.symbol}
+            </text>
+          ) : (
+            <text
+              x={columnX.right - 20}
+              y={top + 34 + CELL * 1.5 + 9}
+              text-anchor="end"
+              fill="var(--colour-ink)"
+            >
+              {row.symbol}
+            </text>
+          )}
+          {column(row.right, columnX.right, 'var(--colour-sky)')}
+          <text
+            x={(columnX.right + 96 + columnX.result) / 2}
+            y={top + 34 + CELL * 1.5 + 9}
+            text-anchor="middle"
+            fill="var(--colour-ink)"
+          >
+            =
+          </text>
+          {column(row.result, columnX.result, 'var(--colour-mint)')}
+        </>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+</style>

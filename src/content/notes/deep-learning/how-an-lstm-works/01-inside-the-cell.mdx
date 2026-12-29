@@ -1,0 +1,39 @@
+---
+title: What is inside the cell
+shortTitle: Inside the cell
+intro: Everything in an LSTM cell is a vector, a list of numbers. The cell has two jobs, updating the long-term memory and making the new short-term memory, using small layers and number-by-number operations.
+---
+
+## Three in, two out
+
+One LSTM step takes three inputs and gives two outputs:
+
+- **In:** the old cell state c<sub>t−1</sub> (long-term memory), the old hidden state h<sub>t−1</sub> (short-term memory), and the current input x<sub>t</sub>.
+- **Out:** the new cell state c<sub>t</sub> and the new hidden state h<sub>t</sub>.
+
+Inside, it does two jobs: it **updates the long-term memory**, by removing some things and adding others, and then it **makes the new short-term memory** to pass on.
+
+## Everything is a vector
+
+<TermList>
+  <Term name="cₜ and hₜ">Vectors whose size is the number of **units** you choose, for example 3. c<sub>t−1</sub> and c<sub>t</sub> always have the same size, and so do h<sub>t−1</sub> and h<sub>t</sub>.</Term>
+  <Term name="xₜ">The current word as a vector. Its size is the number of input features, for example 4. It does not have to match the units.</Term>
+  <Term name="fₜ, iₜ, c̃ₜ, oₜ">The forget gate, input gate, candidate and output gate. All are vectors of the same size as c<sub>t</sub>, one number per unit.</Term>
+</TermList>
+
+## Number-by-number operations
+
+The red circles in the usual LSTM diagram are **pointwise** operations. They work on two vectors of the same size, one position at a time:
+
+<PointwiseOperationsDiagram />
+
+- **⊙ multiply:** multiply the numbers in the same position.
+- **⊕ add:** add the numbers in the same position.
+- **tanh:** apply tanh to each number on its own, which squeezes it between −1 and 1.
+
+## Small layers
+
+The yellow boxes in the diagram are small **neural network layers**, each with as many neurons as there are units. Each one reads h<sub>t−1</sub> and x<sub>t</sub> joined into one vector: with 3 units and 4 input features, that is 7 numbers. So each layer has a 3 × 7 weight matrix and 3 biases.
+
+- Three of them use **sigmoid**, giving numbers between 0 and 1. These are the **gates**.
+- One uses **tanh**, giving numbers between −1 and 1. This is the **candidate**: new information that might be added.

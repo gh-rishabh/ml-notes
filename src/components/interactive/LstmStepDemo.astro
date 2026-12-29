@@ -1,0 +1,356 @@
+---
+/**
+ * One LSTM step worked out stage by stage with real numbers: forget gate, what is kept, candidate, input gate,
+ * what is added, the new cell state, and finally the output gate and the new hidden state.
+ */
+const ROW = 46;
+const TOP = 56;
+const ROWS = 9;
+---
+
+<lstm-step-demo>
+  <svg
+    viewBox={`0 0 480 ${TOP + ROWS * ROW + 6}`}
+    role="img"
+    aria-label=""
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="30" class="heading">
+      vector
+    </text>
+    <text x="243" y="30" text-anchor="middle" class="heading">
+      unit 1
+    </text>
+    <text x="335" y="30" text-anchor="middle" class="heading">
+      unit 2
+    </text>
+    <text x="427" y="30" text-anchor="middle" class="heading">
+      unit 3
+    </text>
+    <g data-rows></g>
+  </svg>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    The yellow row is being worked out now, rows above it are done and grey rows are waiting. Gate
+    rows (fₜ, iₜ, oₜ) have a dashed edge: they hold numbers between 0 and 1 that decide how much
+    passes. The new memory cₜ and the new hidden state hₜ have a thick edge. The weights are a small
+    made-up sample, with 3 units and an input of 4 numbers.
+  </small>
+</lstm-step-demo>
+
+<script>
+  import {
+    SAMPLE_INPUT,
+    SAMPLE_LSTM_WEIGHTS,
+    SAMPLE_PREVIOUS_CELL,
+    SAMPLE_PREVIOUS_HIDDEN,
+    lstmStep,
+  } from '@/lib/lstm-cell';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const ROW = 46;
+  const TOP = 56;
+  const SLOW_STEPS = 2;
+  const STEP = lstmStep(
+    SAMPLE_INPUT,
+    SAMPLE_PREVIOUS_HIDDEN,
+    SAMPLE_PREVIOUS_CELL,
+    SAMPLE_LSTM_WEIGHTS,
+  );
+  const shown = (value: number) => (value < 0 ? '−' : '') + Math.abs(value).toFixed(2);
+  const list = (values: number[]) => `[${values.map(shown).join(', ')}]`;
+
+  /** Each stage reveals one row: its label, its values, how it looks, and what to say about it. */
+  const STAGES: { label: string; values: number[]; kind: 'plain' | 'gate' | 'key'; say: string }[] =
+    [
+      {
+        label: 'cₜ₋₁',
+        values: SAMPLE_PREVIOUS_CELL,
+        kind: 'plain',
+        say: `The old long-term memory cₜ₋₁ = ${list(SAMPLE_PREVIOUS_CELL)} comes in, with the old short-term memory hₜ₋₁ = ${list(
+          SAMPLE_PREVIOUS_HIDDEN,
+        )} and the word xₜ = [${SAMPLE_INPUT.join(', ')}]. hₜ₋₁ and xₜ are joined into 7 numbers that every gate reads.`,
+      },
+      {
+        label: 'fₜ',
+        values: STEP.forgetGate,
+        kind: 'gate',
+        say: `Forget gate: a sigmoid layer reads the 7 numbers and gives ${list(STEP.forgetGate)}. Close to 1 means keep, close to 0 means forget: unit 1 will be kept, unit 2 mostly forgotten.`,
+      },
+      {
+        label: 'fₜ ⊙ cₜ₋₁',
+        values: STEP.kept,
+        kind: 'plain',
+        say: `Multiply number by number: ${list(SAMPLE_PREVIOUS_CELL)} ⊙ ${list(STEP.forgetGate)} = ${list(STEP.kept)}. Unit 1 keeps almost all of its 4, unit 2 drops most of its 5.`,
+      },
+      {
+        label: 'c̃ₜ',
+        values: STEP.candidate,
+        kind: 'plain',
+        say: `Candidate: a tanh layer reads the same 7 numbers and suggests new values to add, ${list(STEP.candidate)}, each between −1 and 1.`,
+      },
+      {
+        label: 'iₜ',
+        values: STEP.inputGate,
+        kind: 'gate',
+        say: `Input gate: another sigmoid layer decides how much of each candidate to let in: ${list(STEP.inputGate)}. Unit 2, which was just cleared, lets most of its new value in.`,
+      },
+      {
+        label: 'iₜ ⊙ c̃ₜ',
+        values: STEP.added,
+        kind: 'plain',
+        say: `Filter the candidate: ${list(STEP.inputGate)} ⊙ ${list(STEP.candidate)} = ${list(STEP.added)}.`,
+      },
+      {
+        label: 'cₜ',
+        values: STEP.cell,
+        kind: 'key',
+        say: `New long-term memory: what was kept plus what was added, ${list(STEP.kept)} + ${list(STEP.added)} = ${list(STEP.cell)}. Unit 1 still carries its old value, and unit 2 now holds new information.`,
+      },
+      {
+        label: 'oₜ',
+        values: STEP.outputGate,
+        kind: 'gate',
+        say: `Output gate: a third sigmoid layer decides how much of the memory to show: ${list(STEP.outputGate)}.`,
+      },
+      {
+        label: 'hₜ',
+        values: STEP.hidden,
+        kind: 'key',
+        say: `New short-term memory: hₜ = oₜ ⊙ tanh(cₜ). tanh squeezes ${list(STEP.cell)} to ${list(STEP.cellTanh)}, and the output gate scales it to ${list(
+          STEP.hidden,
+        )}. cₜ and hₜ both go on to the next step.`,
+      },
+    ];
+
+  function add(
+    parent: Element,
+    tag: string,
+    attributes: Record<string, string | number>,
+    content?: string,
+  ) {
+    const element = document.createElementNS(NS, tag);
+    Object.entries(attributes).forEach(([name, value]) =>
+      element.setAttribute(name, String(value)),
+    );
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+  }
+
+  class LstmStepDemo extends HTMLElement {
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    connectedCallback() {
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(STAGES.length - 1, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= STAGES.length - 1) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? STAGES.length - 1 : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= STAGES.length - 1;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 5600 : 5000,
+      );
+    }
+
+    private draw() {
+      const rows = this.querySelector('[data-rows]')!;
+      rows.replaceChildren();
+      const isFinished = this.position >= STAGES.length - 1;
+      STAGES.forEach((stage, index) => {
+        const y = TOP + index * ROW;
+        const state =
+          index < this.position || isFinished
+            ? 'done'
+            : index === this.position
+              ? 'current'
+              : 'waiting';
+        add(rows, 'rect', { x: 0, y, width: 480, height: ROW, class: `row-back ${state}` });
+        add(rows, 'text', { x: 10, y: y + 31, class: `label ${state}` }, stage.label);
+        stage.values.forEach((value, unit) => {
+          const x = 200 + unit * 92;
+          add(rows, 'rect', {
+            x,
+            y: y + 5,
+            width: 86,
+            height: ROW - 10,
+            class: `value-box ${stage.kind} ${state}`,
+          });
+          if (state !== 'waiting')
+            add(
+              rows,
+              'text',
+              { x: x + 43, y: y + 31, 'text-anchor': 'middle', class: 'value' },
+              shown(value),
+            );
+        });
+      });
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `One LSTM step: forget gate ${list(STEP.forgetGate)}, kept ${list(STEP.kept)}, candidate ${list(STEP.candidate)}, input gate ${list(
+          STEP.inputGate,
+        )}, added ${list(STEP.added)}, new cell state ${list(STEP.cell)}, output gate ${list(STEP.outputGate)}, new hidden state ${list(STEP.hidden)}.`,
+      );
+      this.explanation.textContent = `Stage ${this.position + 1} of ${STAGES.length}. ${STAGES[this.position]!.say}`;
+    }
+  }
+
+  customElements.define('lstm-step-demo', LstmStepDemo);
+</script>
+
+<style>
+  lstm-step-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 10px 10px 6px;
+  }
+
+  .heading {
+    fill: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  :global(lstm-step-demo .row-back) {
+    fill: transparent;
+  }
+
+  :global(lstm-step-demo .row-back.current) {
+    fill: var(--colour-yellow);
+  }
+
+  :global(lstm-step-demo .label),
+  :global(lstm-step-demo .value) {
+    fill: var(--colour-ink);
+  }
+
+  :global(lstm-step-demo .label.waiting) {
+    fill: var(--colour-ink-soft);
+    opacity: 0.55;
+  }
+
+  :global(lstm-step-demo .value-box) {
+    fill: var(--colour-sky);
+    stroke: var(--colour-ink);
+    stroke-width: 1.5;
+  }
+
+  :global(lstm-step-demo .value-box.gate) {
+    fill: var(--colour-paper);
+    stroke-dasharray: 5 3;
+  }
+
+  :global(lstm-step-demo .value-box.key) {
+    fill: var(--colour-green);
+    stroke-width: 4;
+  }
+
+  :global(lstm-step-demo .value-box.waiting) {
+    fill: var(--colour-line);
+    stroke: var(--colour-line-strong);
+    stroke-width: 1;
+  }
+
+  .explanation {
+    min-height: 8em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

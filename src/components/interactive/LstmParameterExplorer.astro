@@ -1,0 +1,114 @@
+---
+/** Parameters in an LSTM layer for any number of units and input features, next to a simple RNN of the same size. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<lstm-parameter-explorer>
+  <form autocomplete="off">
+    <RangeSlider
+      id="lstm-units"
+      name="Units (size of c and h)"
+      min={1}
+      max={64}
+      step={1}
+      value={3}
+    />
+    <RangeSlider
+      id="lstm-inputs"
+      name="Input features (size of x)"
+      min={1}
+      max={50}
+      step={1}
+      value={4}
+    />
+  </form>
+  <div class="tiles">
+    <p>
+      <span>Each of the 4 layers</span>
+      <strong data-show="layer"></strong>
+    </p>
+    <p>
+      <span>Whole LSTM layer</span>
+      <strong data-show="total"></strong>
+    </p>
+  </div>
+  <p class="result" aria-live="polite"></p>
+</lstm-parameter-explorer>
+
+<script>
+  import { lstmParameterCount } from '@/lib/lstm-cell';
+
+  const shown = (value: number) => value.toLocaleString('en-IN');
+
+  class LstmParameterExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const units = Number(this.querySelector<HTMLInputElement>('#lstm-units')!.value);
+      const inputs = Number(this.querySelector<HTMLInputElement>('#lstm-inputs')!.value);
+      this.querySelector('output[for="lstm-units"]')!.textContent = String(units);
+      this.querySelector('output[for="lstm-inputs"]')!.textContent = String(inputs);
+      const { perLayer, total } = lstmParameterCount(units, inputs);
+      this.querySelector('[data-show="layer"]')!.textContent = shown(perLayer);
+      this.querySelector('[data-show="total"]')!.textContent = shown(total);
+      this.querySelector('.result')!.textContent =
+        `Each yellow layer reads ${units} + ${inputs} = ${units + inputs} numbers, so it has a ${units} × ${
+          units + inputs
+        } weight matrix and ${units} biases: ${shown(perLayer)}. There are 4 such layers (forget gate, input gate, candidate, output gate), so ${shown(
+          total,
+        )} in all. A simple RNN of the same size has just one, ${shown(perLayer)}: an LSTM has 4 times as many.`;
+    }
+  }
+
+  customElements.define('lstm-parameter-explorer', LstmParameterExplorer);
+</script>
+
+<style>
+  lstm-parameter-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--colour-line);
+    border-bottom: var(--line);
+  }
+
+  .tiles p {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 20px;
+    background: var(--colour-surface);
+  }
+
+  .tiles span {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  .tiles strong {
+    font-size: 22px;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

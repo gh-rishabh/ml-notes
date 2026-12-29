@@ -1,0 +1,23 @@
+---
+title: Why the memory lasts
+shortTitle: Why it lasts
+intro: If the forget gate is 1 and the input gate is 0, the memory passes through a step exactly unchanged. That is how an LSTM carries information across many steps.
+---
+
+## A clear road for the memory
+
+In a plain RNN, the memory is multiplied by the same weights and squeezed by tanh at every step, so old information fades. In an LSTM, the cell state changes only by the forget gate's multiplication and the input gate's addition. When the forget gate is 1 and the input gate is 0:
+
+<Formula>cₜ = 1 ⊙ cₜ₋₁ + 0 ⊙ c̃ₜ = cₜ₋₁</Formula>
+
+The memory passes through unchanged, step after step, however long the sequence is.
+
+<LstmGateExplorer />
+
+What to notice:
+
+- With forget 1 and input 0, the memory is still [4, 5, 6] after 100 steps.
+- With forget 0.9, the old values shrink to 0.9 × 0.9 × … of their size: after 50 steps only about 0.5% is left.
+- With output 0, h<sub>t</sub> is all zeros, but the memory c<sub>t</sub> still holds everything for later.
+
+The LSTM **learns** its gates. For information worth remembering, it learns to keep the forget gate close to 1, so that information lasts. The same clear road lets the learning signal travel back during training, which is why LSTMs suffer much less from vanishing gradients.

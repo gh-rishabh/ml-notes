@@ -1,0 +1,45 @@
+---
+title: The three gates, step by step
+shortTitle: The gates
+intro: The forget gate scales the old memory down, the input gate adds a filtered candidate, and the output gate reads part of the new memory out as the hidden state.
+---
+
+## Forget gate: remove from memory
+
+The forget gate looks at the joined [h<sub>t−1</sub>, x<sub>t</sub>] and gives one number between 0 and 1 per unit:
+
+<Formula>fₜ = σ(W<sub>f</sub> · [hₜ₋₁, xₜ] + b<sub>f</sub>)</Formula>
+
+Then it multiplies the old memory by it: f<sub>t</sub> ⊙ c<sub>t−1</sub>. If c<sub>t−1</sub> = [4, 5, 6] and f<sub>t</sub> = [0.5, 0.5, 0.5], the result is [2, 2.5, 3]. A 1 keeps a number completely, and a 0 removes it. That is why it is called a **gate**: it controls how much gets through.
+
+## Input gate: add to memory
+
+Adding happens in two stages. First a tanh layer suggests a **candidate**, new values that might be worth adding. Then a sigmoid layer, the input gate, decides how much of each one gets in:
+
+<Formula>c̃ₜ = tanh(W<sub>c</sub> · [hₜ₋₁, xₜ] + b<sub>c</sub>)</Formula>
+
+<Formula>iₜ = σ(W<sub>i</sub> · [hₜ₋₁, xₜ] + b<sub>i</sub>)</Formula>
+
+The new memory is what was kept plus what was added:
+
+<Formula>cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ c̃ₜ</Formula>
+
+## Output gate: make the hidden state
+
+A third sigmoid layer decides how much of the memory to show, and the new hidden state is a filtered, squeezed copy of the memory:
+
+<Formula>oₜ = σ(W<sub>o</sub> · [hₜ₋₁, xₜ] + b<sub>o</sub>)</Formula>
+
+<Formula>hₜ = oₜ ⊙ tanh(cₜ)</Formula>
+
+The tanh here is just the function applied to each number, with no weights. It brings the memory, which can grow past 1, back between −1 and 1.
+
+## All of it with real numbers
+
+<LstmStepDemo />
+
+What to notice:
+
+- The forget gate is about 0.95 for unit 1 and 0.08 for unit 2, so unit 1 keeps almost all of its old 4, while unit 2 drops most of its old 5.
+- Unit 2's input gate is about 0.89, so the freshly cleared unit 2 takes in most of its new candidate value.
+- Every gate is a different number for every unit: the cell can keep one part of its memory while it rewrites another.

@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "what-is-an-lstm",
+  "featuredTopicId": "how-an-lstm-works",
   "subjects": [
     {
       "id": "machine-learning",
@@ -185,6 +185,10 @@
         {
           "id": "what-is-an-lstm",
           "name": "What is an LSTM"
+        },
+        {
+          "id": "how-an-lstm-works",
+          "name": "How an LSTM works"
         },
         {
           "id": "cnn",

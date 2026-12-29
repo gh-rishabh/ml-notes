@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "how-an-lstm-works",
+    "version": 1,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "How an LSTM works",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: what is inside the cell, with three inputs and two outputs, the sizes of every vector, a drawing of pointwise multiply, add and tanh, and the four small layers.",
+      "Part 2: the three gates with their formulas, and a moving demo that works out one LSTM step with real numbers, stage by stage, from the forget gate to the new hidden state.",
+      "Part 3: why the memory lasts, with an explorer where you set the gates and see one step and up to 100 steps.",
+      "Part 4: sizes and parameters, with a calculator (96 for 3 units and 4 inputs, 4 times a simple RNN) and notes on per-unit gates, the forget gate bias and peephole variants.",
+      "Corrected: the size of x is independent of the number of units; the tanh before the output gate has no weights; the cell state can grow beyond −1 to 1; gates are different for every unit."
+    ]
+  },
+  {
     "topicId": "what-is-an-lstm",
     "version": 1,
     "date": "2026-12-29",
