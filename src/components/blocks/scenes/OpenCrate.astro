@@ -1,0 +1,31 @@
+---
+/** Rust: a wooden crate with its lid lifting. Rust packages are called crates. */
+import { line } from '@/lib/isometric';
+import IsometricBox from '../IsometricBox.astro';
+
+const PLANK_HEIGHTS = [15, 31];
+---
+
+<IsometricBox at={[-34, -34, 0, 68, 68, 46]} colour="#ffd9a8" />
+{PLANK_HEIGHTS.map((z) => (
+  <path
+    class="wire"
+    d={line([
+      [-34, 34, z],
+      [34, 34, z],
+      [34, -34, z],
+    ])}
+  />
+))}
+<g class="floating">
+  <IsometricBox at={[-38, -38, 58, 76, 76, 9]} colour="var(--colour-surface)" />
+</g>
+
+<style>
+  .wire {
+    fill: none;
+    stroke: var(--colour-frame);
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+  }
+</style>

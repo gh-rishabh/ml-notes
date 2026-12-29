@@ -1,0 +1,21 @@
+---
+/** Generative AI: a row of tokens, and the next one arriving. */
+import IsometricBox from '../IsometricBox.astro';
+---
+
+{[-50, -22, 6].map((x) => (
+  <IsometricBox at={[x, -12, 0, 24, 24, 24]} colour="var(--colour-surface)" />
+))}
+<g class="floating">
+  <IsometricBox at={[34, -12, 26, 24, 24, 24]} colour="var(--colour-rose)" />
+  <path class="spark" d="M160 62q4 20 24 24q-20 4-24 24q-4-20-24-24q20-4 24-24z"></path>
+</g>
+
+<style>
+  .spark {
+    fill: var(--colour-lime);
+    stroke: var(--colour-frame);
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+</style>

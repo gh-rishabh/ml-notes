@@ -1,0 +1,150 @@
+---
+/** The newest notes. Each card shows the first real picture from its note. */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import { noteComponents } from '@/components/note-components';
+import versionHistory from '@/data/version-history.json';
+import { findPlainComponents, toComponentName } from '@/lib/component-names';
+import { getAllNoteParts, type NotePart } from '@/lib/notes';
+import { getSubject, getTopicName } from '@/lib/topic-tree';
+
+const CARD_COUNT = 7;
+const diagramNames = new Set(
+  Object.keys(import.meta.glob('/src/components/diagrams/*.astro')).map(toComponentName),
+);
+const components = noteComponents as unknown as Record<string, AstroComponentFactory>;
+
+function findPicture(parts: NotePart[]): AstroComponentFactory | undefined {
+  const names = parts.flatMap(({ entry }) => findPlainComponents(entry.body ?? ''));
+  return components[names.find((name) => diagramNames.has(name) && name in components) ?? ''];
+}
+
+const allParts = await getAllNoteParts();
+const cards = versionHistory
+  .filter((entry) => entry.version === 1)
+  .flatMap(({ topicId }) => {
+    const parts = allParts.filter((part) => part.topicId === topicId);
+    const firstPart = parts[0];
+    const Picture = findPicture(parts);
+    if (!firstPart || !Picture) return [];
+    return [
+      {
+        name: getTopicName(topicId),
+        url: firstPart.url,
+        subject: getSubject(firstPart.subjectId),
+        partCount: parts.length,
+        Picture,
+      },
+    ];
+  })
+  .slice(0, CARD_COUNT);
+---
+
+<section>
+  <h2>
+    Fresh off
+    <br /> the line
+  </h2>
+  <ul tabindex="0" aria-label="Newest notes">
+    {cards.map(({ name, url, subject, partCount, Picture }) => (
+      <li>
+        <a href={url}>
+          <span class="picture" style={`--subject: ${subject.colour}`} aria-hidden="true" inert>
+            <span>
+              <Picture />
+            </span>
+          </span>
+          <span class="words">
+            <small>{`${subject.name}, ${partCount} ${partCount === 1 ? 'part' : 'parts'}`}</small>
+            <strong>{name}</strong>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  section {
+    padding-block: clamp(60px, 7vw, 104px);
+    color: var(--colour-on-frame);
+  }
+
+  h2 {
+    padding-inline: var(--panel-gutter);
+    font-size: clamp(44px, 8vw, 118px);
+    line-height: 0.92;
+  }
+
+  ul {
+    display: flex;
+    gap: var(--panel-gap);
+    margin: 36px 0 0;
+    padding: 0 var(--panel-gutter) 12px;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x proximity;
+    scrollbar-color: #6a6a76 transparent;
+  }
+
+  li {
+    flex: 0 0 min(400px, 82vw);
+    scroll-snap-align: center;
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--panel-radius);
+    background: var(--colour-surface);
+    color: var(--colour-frame);
+    text-decoration: none;
+  }
+
+  .picture {
+    display: grid;
+    height: 285px;
+    padding: 22px 22px 0;
+    overflow: hidden;
+    background: var(--subject);
+  }
+
+  .picture > span {
+    overflow: hidden;
+    border: var(--outline);
+    border-bottom: 0;
+    background: var(--colour-surface);
+    transition: transform 0.2s;
+  }
+
+  a:hover .picture > span {
+    transform: translateY(-8px);
+  }
+
+  .picture :global(svg) {
+    width: 100%;
+    height: auto;
+    max-height: 235px;
+  }
+
+  .words {
+    padding: 18px 22px 24px;
+    border-top: var(--outline);
+  }
+
+  small {
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+  }
+
+  strong {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+</style>

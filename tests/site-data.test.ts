@@ -20,6 +20,12 @@ describe('site data', () => {
     expect(new Set(topicIds).size).toBe(topicIds.length);
   });
 
+  it('gives every subject its own colour', () => {
+    const colours = topicTree.subjects.map((subject) => subject.colour);
+    for (const colour of colours) expect(colour).toMatch(/^#[0-9a-f]{6}$/);
+    expect(new Set(colours).size).toBe(colours.length);
+  });
+
   it('features a topic that has a note', () => {
     const path = topicPaths.find((p) => p.endsWith(`/${topicTree.featuredTopicId}`));
     expect(existsSync(`src/content/notes/${path}`)).toBe(true);

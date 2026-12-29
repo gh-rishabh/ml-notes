@@ -1,0 +1,79 @@
+---
+/** Big numbers, counted from the real files. */
+import { toComponentName } from '@/lib/component-names';
+import { drawingBoards } from '@/lib/drawing-boards';
+import { getAllNoteParts, getFirstPartUrls } from '@/lib/notes';
+
+/** Shared pieces, such as RangeSlider, are not pictures of their own, so they are not counted. */
+const SHARED_PIECES = ['RangeSlider', 'FlowingDiagram'];
+const interactivePictures = Object.keys(import.meta.glob('/src/components/interactive/*.astro'))
+  .map(toComponentName)
+  .filter((name) => !SHARED_PIECES.includes(name));
+const numbers = [
+  {
+    value: (await getFirstPartUrls()).size,
+    label: 'topics you can read now',
+    colour: 'var(--colour-lime)',
+  },
+  { value: (await getAllNoteParts()).length, label: 'short pages', colour: 'var(--colour-azure)' },
+  {
+    value: interactivePictures.length,
+    label: 'pictures you can play with',
+    colour: 'var(--colour-rose)',
+  },
+  {
+    value: drawingBoards.length,
+    label: 'systems drawn by a pencil',
+    colour: 'var(--colour-highlight)',
+  },
+];
+---
+
+<dl>
+  {numbers.map((number) => (
+    <div style={`background: ${number.colour}`}>
+      <dt>{number.label}</dt>
+      <dd>{number.value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--panel-gap);
+    margin: var(--panel-gap) 0;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    gap: 34px;
+    padding: 20px 22px 22px;
+    border-radius: var(--panel-radius);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(64px, 10vw, 150px);
+    font-stretch: 100%;
+    font-weight: 850;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+  }
+
+  dt {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  @media (max-width: 900px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -4,7 +4,7 @@
  * The lesson itself is in src/drawing-boards/<board id>.ts.
  */
 import '@fontsource-variable/shantell-sans';
-import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import LogoMark from '@/components/blocks/LogoMark.astro';
 import type { DrawingBoardInfo } from '@/lib/drawing-boards';
 import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
@@ -19,11 +19,11 @@ const { board } = Astro.props;
 <drawing-board data-lesson={board.id}>
   <header>
     <a class="logo" href={sitePath('/')}>
-      <PixelSprite name="sprout" class="logo-sprite" />
+      <LogoMark />
       {SITE_NAME}
     </a>
     <h1>System design: {board.heading}</h1>
-    <a class="all-topics" href={sitePath('/')}>
+    <a class="all-topics" href={sitePath('topics/')}>
       All topics
     </a>
   </header>
@@ -168,8 +168,8 @@ const { board } = Astro.props;
     font-weight: 600;
   }
 
-  .logo :global(.logo-sprite) {
-    width: 24px;
+  .logo :global(.logo-mark) {
+    width: 36px;
   }
 
   h1 {

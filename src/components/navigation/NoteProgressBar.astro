@@ -12,44 +12,59 @@ const currentIndex = topicParts.indexOf(part);
 ---
 
 <nav aria-label="Parts of this note">
+  <strong>{getTopicName(part.topicId)}</strong>
   {topicParts.map((topicPart, index) => (
     <a
       href={topicPart.url}
-      class:list={{ reached: index <= currentIndex }}
       aria-current={index === currentIndex ? 'page' : undefined}
       aria-label={`Part ${index + 1}: ${topicPart.entry.data.shortTitle}`}
-    />
+    >
+      <b>{index + 1}</b>
+      <span>{topicPart.entry.data.shortTitle}</span>
+    </a>
   ))}
 </nav>
-<p>
-  {getTopicName(part.topicId)}, part {currentIndex + 1} of {topicParts.length}
-</p>
 
 <style>
   nav {
     display: flex;
-    gap: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
   }
 
-  /* The link is taller than the bar, so it is easy to tap. */
+  strong {
+    width: 100%;
+    margin-bottom: 4px;
+    font-size: 19px;
+  }
+
   a {
-    flex: 1;
-    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: var(--outline);
+    border-radius: var(--button-radius);
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
   }
 
-  a::before {
-    display: block;
-    height: 10px;
-    background: #e4e5de;
-    content: '';
+  a:hover {
+    background: rgb(255 255 255 / 45%);
   }
 
-  a.reached::before {
-    background: var(--colour-green);
+  a[aria-current] {
+    background: var(--colour-frame);
+    color: var(--colour-on-frame);
   }
 
-  p {
-    color: var(--colour-ink-soft);
-    font-size: 16px;
+  /* On a phone only the open part shows its name, so all parts fit in one row. */
+  @media (max-width: 600px) {
+    a:not([aria-current]) span {
+      display: none;
+    }
   }
 </style>

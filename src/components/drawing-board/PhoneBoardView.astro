@@ -1,6 +1,6 @@
 ---
 /** What phones see on a board page: the finished picture, and how to watch it on a laptop. */
-import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import LogoMark from '@/components/blocks/LogoMark.astro';
 import type { DrawingBoardInfo } from '@/lib/drawing-boards';
 import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
@@ -15,10 +15,10 @@ const { board } = Astro.props;
 <phone-board-view>
   <header>
     <a class="logo" href={sitePath('/')}>
-      <PixelSprite name="sprout" class="logo-sprite" />
+      <LogoMark />
       {SITE_NAME}
     </a>
-    <a class="all-topics" href={sitePath('/')}>
+    <a class="all-topics" href={sitePath('topics/')}>
       All topics
     </a>
   </header>
@@ -121,8 +121,8 @@ const { board } = Astro.props;
     font-weight: 600;
   }
 
-  .logo :global(.logo-sprite) {
-    width: 24px;
+  .logo :global(.logo-mark) {
+    width: 36px;
   }
 
   .all-topics {

@@ -1,6 +1,6 @@
 ---
 /** The list of subjects and topics. TopicSidebar and TopicDrawer both show it. */
-import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import SubjectBlock from '@/components/blocks/SubjectBlock.astro';
 import { getFirstPartUrls } from '@/lib/notes';
 import { featuredTopic, subjects } from '@/lib/topic-tree';
 
@@ -17,7 +17,7 @@ const firstPartUrls = await getFirstPartUrls();
 {subjects.map((subject) => (
   <details open={subject.topics.some((topic) => topic.id === openTopicId)}>
     <summary>
-      <PixelSprite name={subject.sprite} class="subject-sprite" />
+      <SubjectBlock subjectId={subject.id} />
       {subject.name}
     </summary>
     {subject.topics.map((topic) => {
@@ -50,13 +50,15 @@ const firstPartUrls = await getFirstPartUrls();
     cursor: pointer;
   }
 
-  summary :global(.subject-sprite) {
-    width: 22px;
+  summary :global(.subject-block) {
+    flex: none;
+    width: 38px;
+    margin: -6px 0;
   }
 
   .topic {
     display: block;
-    padding: 11px 18px 11px 52px;
+    padding: 11px 18px 11px 68px;
     border-bottom: var(--line);
     color: var(--colour-ink-soft);
     text-decoration: none;
@@ -68,6 +70,6 @@ const firstPartUrls = await getFirstPartUrls();
   }
 
   a.topic[aria-current] {
-    background: var(--colour-pink-pale);
+    background: var(--colour-highlight);
   }
 </style>

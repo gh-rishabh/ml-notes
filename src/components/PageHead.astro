@@ -1,5 +1,7 @@
 ---
 /** The <head> of every page. */
+import displayFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import textFont from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
 
@@ -10,12 +12,29 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+const toFullUrl = (path: string) => new URL(path, Astro.site).href;
 ---
 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title ? `${title} | ${SITE_NAME}` : SITE_NAME}</title>
+  <title>{fullTitle}</title>
   <meta name="description" content={description} />
+  <meta name="theme-color" content="#0e0e13" />
+  <link rel="canonical" href={toFullUrl(Astro.url.pathname)} />
+
+  {/* The card that chat apps and social sites show for a shared link. */}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={toFullUrl(Astro.url.pathname)} />
+  <meta property="og:image" content={toFullUrl(sitePath('link-preview.png'))} />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  {/* Loading both fonts early stops the headline from jumping. */}
+  <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href={textFont} crossorigin />
   <link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
 </head>

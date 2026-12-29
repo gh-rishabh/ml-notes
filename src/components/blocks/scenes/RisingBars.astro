@@ -1,0 +1,36 @@
+---
+/** Machine learning: rising bars, with a line that follows them. */
+import { line, projectPoint } from '@/lib/isometric';
+import IsometricBox from '../IsometricBox.astro';
+
+const HEIGHTS = [12, 28, 46, 70];
+const SPACING = 27;
+const dots = HEIGHTS.map((height, index) => [-40 + index * SPACING, 0, height + 20] as const);
+---
+
+{HEIGHTS.map((height, index) => (
+  <IsometricBox
+    at={[-50 + index * SPACING, -12, 0, 20, 24, height]}
+    colour={index === HEIGHTS.length - 1 ? 'var(--colour-lime)' : 'var(--colour-surface)'}
+  />
+))}
+<path class="wire" d={line(dots)}></path>
+{dots.map((dot) => {
+  const { x, y } = projectPoint(dot);
+  return <circle cx={x} cy={y} r="6" />;
+})}
+
+<style>
+  .wire {
+    fill: none;
+    stroke: var(--colour-frame);
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+  }
+
+  circle {
+    fill: var(--colour-hot-pink);
+    stroke: var(--colour-frame);
+    stroke-width: 2;
+  }
+</style>

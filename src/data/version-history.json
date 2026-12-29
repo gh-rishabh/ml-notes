@@ -1,5 +1,25 @@
 [
   {
+    "topicId": "website",
+    "version": 20,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "A fresh design: learn AI in a straight line",
+    "request": "make fresh website taking inspiration from the unstructured",
+    "removed": [
+      "The pixel tree, the pixel subject pictures and the plant logo.",
+      "The topic tree on the home page. All topics now have their own page."
+    ],
+    "added": [
+      "A new home page in sky blue, with a 3D block for each subject on one straight line.",
+      "The same idea explained two ways, with a ball you can roll downhill by changing the step size.",
+      "Numbers counted from the real notes, and cards that show a real picture from each new note.",
+      "An All topics page with a search box.",
+      "A colour for each subject on its note pages, and buttons for every part. The words and pictures in the notes are the same.",
+      "A sitemap for search engines, and a picture for shared links."
+    ]
+  },
+  {
     "topicId": "rnn-forward-propagation",
     "version": 1,
     "date": "2026-12-28",

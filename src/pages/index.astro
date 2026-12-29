@@ -1,14 +1,19 @@
 ---
 import BoardShowcase from '@/components/home/BoardShowcase.astro';
 import HeroBanner from '@/components/home/HeroBanner.astro';
-import SubjectGrid from '@/components/home/SubjectGrid.astro';
-import TopicTreeExplorer from '@/components/home/TopicTreeExplorer.astro';
+import LatestNotes from '@/components/home/LatestNotes.astro';
+import SiteNumbers from '@/components/home/SiteNumbers.astro';
+import TwoWaysToExplain from '@/components/home/TwoWaysToExplain.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout description="Learn AI, one topic at a time.">
+<BaseLayout
+  description="Simple notes on AI and machine learning, with pictures that move."
+  hasOwnPanels
+>
   <HeroBanner />
-  <SubjectGrid />
-  <TopicTreeExplorer />
+  <TwoWaysToExplain />
+  <SiteNumbers />
+  <LatestNotes />
   <BoardShowcase />
 </BaseLayout>

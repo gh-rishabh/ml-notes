@@ -1,15 +1,17 @@
 ---
-import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import SubjectBlock from '@/components/blocks/SubjectBlock.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { sitePath } from '@/lib/site-path';
 ---
 
 <BaseLayout title="Page not found" description="This page does not exist.">
   <div class="page-container">
-    <PixelSprite name="robot" class="lost-robot" />
-    <h1>This page has not grown yet.</h1>
+    <div class="lost">
+      <SubjectBlock subjectId="rust" />
+    </div>
+    <h1>This page fell off the line.</h1>
     <p>
-      <a href={sitePath('/')}>Go to all topics</a>
+      <a href={sitePath('topics/')}>Go to all topics</a>
     </p>
   </div>
 </BaseLayout>
@@ -19,8 +21,8 @@ import { sitePath } from '@/lib/site-path';
     padding-block: 80px 120px;
   }
 
-  .page-container :global(.lost-robot) {
-    width: 120px;
+  .lost {
+    width: 220px;
   }
 
   h1 {

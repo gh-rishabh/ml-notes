@@ -1,50 +1,93 @@
 ---
-import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import SubjectBlock from '@/components/blocks/SubjectBlock.astro';
+import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
-import { nextTopic, toSentenceName } from '@/lib/topic-tree';
+import { nextTopic } from '@/lib/topic-tree';
 ---
 
 <footer>
-  <div class="page-container">
-    <div class="message">
-      <h2>{nextTopic ? `Next to grow: ${toSentenceName(nextTopic.name)}` : 'Keep growing'}</h2>
-      <a href={sitePath('what-changed/')}>See what changed</a>
+  {nextTopic && (
+    <div class="next">
+      <div>
+        <span class="tag">Next in line</span>
+        <h2>{nextTopic.name}</h2>
+        <a class="button dark" href={sitePath('topics/')}>
+          See all topics
+        </a>
+      </div>
+      <div class="block">
+        <SubjectBlock subjectId={nextTopic.subjectId} />
+      </div>
     </div>
-    <PixelSprite name="tree" class="footer-tree" />
+  )}
+  <div class="links">
+    <strong>{SITE_NAME}</strong>
+    <a href={sitePath('topics/')}>All topics</a>
+    <a href={sitePath('/#system-design')}>System design</a>
+    <a href={sitePath('what-changed/')}>What changed</a>
   </div>
 </footer>
 
 <style>
   footer {
-    background: var(--colour-ink);
-    color: var(--colour-surface);
+    padding: 0 var(--panel-gap) var(--panel-gap);
+    color: var(--colour-on-frame);
   }
 
-  .page-container {
+  .next {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px 48px;
-    padding-top: 44px;
-  }
-
-  .message {
-    flex: 1 1 260px;
-    padding-bottom: 36px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 46px var(--panel-gutter);
+    border-radius: var(--panel-radius);
+    background: var(--hero-background);
+    color: var(--colour-frame);
   }
 
   h2 {
-    margin-bottom: 8px;
-    font-size: clamp(30px, 4vw, 44px);
+    margin: 18px 0 26px;
+    font-size: clamp(40px, 7vw, 104px);
   }
 
-  a {
-    display: inline-block;
-    padding: 10px 0;
-    color: var(--colour-mint);
+  .block {
+    flex: 0 1 300px;
   }
 
-  .page-container :global(.footer-tree) {
-    width: 140px;
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 28px;
+    padding: 26px var(--panel-gutter);
+  }
+
+  .links strong {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .links a {
+    padding: 12px 0;
+    color: var(--colour-on-frame-soft);
+  }
+
+  @media (max-width: 600px) {
+    .next {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .block {
+      flex: none;
+      align-self: center;
+      width: 210px;
+    }
+
+    .links strong {
+      width: 100%;
+    }
   }
 </style>

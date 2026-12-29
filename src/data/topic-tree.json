@@ -4,7 +4,7 @@
     {
       "id": "machine-learning",
       "name": "Machine learning",
-      "sprite": "scatterPlot",
+      "colour": "#7cc4ff",
       "topics": [
         {
           "id": "linear-regression",
@@ -68,7 +68,7 @@
     {
       "id": "deep-learning",
       "name": "Deep learning",
-      "sprite": "neuralNetwork",
+      "colour": "#5fe0a2",
       "topics": [
         {
           "id": "perceptron",
@@ -187,7 +187,7 @@
     {
       "id": "generative-ai",
       "name": "Generative AI",
-      "sprite": "spark",
+      "colour": "#ffd84d",
       "topics": [
         {
           "id": "large-language-models",
@@ -206,7 +206,7 @@
     {
       "id": "rust",
       "name": "Rust",
-      "sprite": "crab",
+      "colour": "#ff9d5c",
       "topics": [
         {
           "id": "rust-basics",
@@ -237,7 +237,7 @@
     {
       "id": "system-design",
       "name": "System design",
-      "sprite": "connectedBlocks",
+      "colour": "#ff9ac6",
       "topics": [
         {
           "id": "document-search-rag",

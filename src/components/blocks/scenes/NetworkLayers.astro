@@ -1,0 +1,64 @@
+---
+/** Deep learning: three standing layers of neurons, joined by wires. */
+import { line, projectPoint, type Point3 } from '@/lib/isometric';
+import IsometricBox from '../IsometricBox.astro';
+
+const PLATE_WIDTH = 6;
+const PLATES = [
+  { x: -46, colour: 'var(--colour-surface)' },
+  { x: -8, colour: 'var(--colour-lilac)' },
+  { x: 30, colour: 'var(--colour-lime)' },
+];
+/** Places of the four neurons on a plate, as [y, z]. */
+const NEURONS = [
+  [-15, 44],
+  [15, 44],
+  [-15, 18],
+  [15, 18],
+] as const;
+const layers = PLATES.map((plate, index) => {
+  const previous = PLATES[index - 1];
+  return {
+    ...plate,
+    isOutput: index === PLATES.length - 1,
+    neurons: NEURONS.map(([y, z]) => projectPoint([plate.x + PLATE_WIDTH, y, z])),
+    wires: previous
+      ? NEURONS.map(([y, z]): Point3[] => [
+          [previous.x + PLATE_WIDTH, y, z],
+          [plate.x, y, z],
+        ])
+      : [],
+  };
+});
+---
+
+{layers.map((layer) => (
+  <>
+    {layer.wires.map((wire) => (
+      <path class="wire" d={line(wire)} />
+    ))}
+    <IsometricBox at={[layer.x, -34, 0, PLATE_WIDTH, 68, 62]} colour={layer.colour} />
+    {layer.neurons.map(({ x, y }) => (
+      <circle class:list={{ output: layer.isOutput }} cx={x} cy={y} r="6" />
+    ))}
+  </>
+))}
+
+<style>
+  .wire {
+    fill: none;
+    stroke: var(--colour-frame);
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+  }
+
+  circle {
+    fill: var(--colour-surface);
+    stroke: var(--colour-frame);
+    stroke-width: 2;
+  }
+
+  .output {
+    fill: var(--colour-hot-pink);
+  }
+</style>

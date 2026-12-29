@@ -41,6 +41,9 @@ const { currentTopicId } = Astro.props;
       <a class="page-link" href={sitePath('/')}>
         Home
       </a>
+      <a class="page-link" href={sitePath('topics/')}>
+        All topics
+      </a>
       <a class="page-link" href={sitePath('what-changed/')}>
         What changed
       </a>
@@ -83,7 +86,10 @@ const { currentTopicId } = Astro.props;
   }
 
   .open-button {
-    border-right: var(--line);
+    height: 56px;
+    border-radius: var(--panel-radius);
+    background: var(--colour-tile);
+    color: var(--colour-on-frame);
   }
 
   dialog {
@@ -126,7 +132,7 @@ const { currentTopicId } = Astro.props;
     justify-content: space-between;
     padding-left: 18px;
     border-bottom: var(--line);
-    background: var(--colour-mint);
+    background: var(--colour-highlight);
     font-size: 19px;
   }
 

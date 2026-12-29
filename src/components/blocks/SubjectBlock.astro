@@ -1,0 +1,49 @@
+---
+/** The 3D block of a subject, in the subject's colour. A new subject without a scene gets a plain block. */
+import { getSubject } from '@/lib/topic-tree';
+import IsometricBox from './IsometricBox.astro';
+import ConnectedParts from './scenes/ConnectedParts.astro';
+import NetworkLayers from './scenes/NetworkLayers.astro';
+import OpenCrate from './scenes/OpenCrate.astro';
+import RisingBars from './scenes/RisingBars.astro';
+import TokenRow from './scenes/TokenRow.astro';
+
+interface Props {
+  subjectId: string;
+}
+
+const SCENES: Record<string, typeof RisingBars> = {
+  'machine-learning': RisingBars,
+  'deep-learning': NetworkLayers,
+  'generative-ai': TokenRow,
+  rust: OpenCrate,
+  'system-design': ConnectedParts,
+};
+
+const { subjectId } = Astro.props;
+const Scene = SCENES[subjectId];
+---
+
+<svg class="subject-block" viewBox="0 0 240 240" aria-hidden="true">
+  <IsometricBox at={[-60, -60, -16, 120, 120, 16]} colour={getSubject(subjectId).colour} />
+  {Scene && <Scene />}
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Scenes put this class on the part that moves up and down. */
+  svg :global(.floating) {
+    animation: float 2.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes float {
+    to {
+      transform: translateY(-9px);
+    }
+  }
+</style>

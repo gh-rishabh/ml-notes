@@ -1,0 +1,220 @@
+---
+/** Every topic of every subject, with a search box. */
+import SubjectBlock from '@/components/blocks/SubjectBlock.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllNoteParts, getFirstPartUrls } from '@/lib/notes';
+import { toSearchText } from '@/lib/topic-search';
+import { subjects } from '@/lib/topic-tree';
+
+const urls = await getFirstPartUrls();
+const parts = await getAllNoteParts();
+/** Titles and intros are searched too, so "loss" finds a note that never says it in its name. */
+const getSearchText = (topicId: string, name: string) => {
+  const topicParts = parts.filter((part) => part.topicId === topicId);
+  return toSearchText([
+    name,
+    ...topicParts.flatMap(({ entry }) => [entry.data.title, entry.data.intro]),
+  ]);
+};
+---
+
+<BaseLayout title="All topics" description="Find a topic in the notes.">
+  <topic-finder>
+    <div class="top">
+      <h1>All topics</h1>
+      <label>
+        <span>Search the notes</span>
+        <input type="search" placeholder="Try: loss, tree, RNN" autocomplete="off" />
+      </label>
+      <p class="result" aria-live="polite"></p>
+    </div>
+    {subjects.map((subject) => (
+      <section id={subject.id} style={`--subject: ${subject.colour}`}>
+        <div class="subject">
+          <SubjectBlock subjectId={subject.id} />
+          <h2>{subject.name}</h2>
+        </div>
+        <ol>
+          {subject.topics.map((topic, index) => {
+            const url = urls.get(topic.id);
+            return (
+              <li data-search={getSearchText(topic.id, topic.name)}>
+                {url ? (
+                  <a href={url}>
+                    <b>{index + 1}</b>
+                    {topic.name}
+                  </a>
+                ) : (
+                  <span>
+                    <b>{index + 1}</b>
+                    {topic.name}
+                    <small>{topic.isNext ? 'next' : 'later'}</small>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </topic-finder>
+</BaseLayout>
+
+<script>
+  import { describeResult, matchesSearch } from '@/lib/topic-search';
+
+  class TopicFinder extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      input.addEventListener('input', () => this.search(input.value));
+      // The browser may bring back old text after "Back".
+      if (input.value) this.search(input.value);
+    }
+
+    private search(query: string) {
+      let count = 0;
+      for (const section of this.querySelectorAll('section')) {
+        const items = [...section.querySelectorAll<HTMLElement>('li')];
+        items.forEach((item) => (item.hidden = !matchesSearch(item.dataset.search!, query)));
+        const matches = items.filter((item) => !item.hidden).length;
+        section.hidden = matches === 0;
+        count += matches;
+      }
+      this.querySelector('.result')!.textContent = describeResult(query, count);
+    }
+  }
+
+  customElements.define('topic-finder', TopicFinder);
+</script>
+
+<style>
+  .top {
+    padding: clamp(36px, 5vw, 70px) var(--panel-gutter) 34px;
+    background: var(--hero-background);
+  }
+
+  h1 {
+    font-size: clamp(52px, 9vw, 130px);
+    font-weight: 850;
+    letter-spacing: -0.05em;
+  }
+
+  label {
+    display: block;
+    max-width: 640px;
+    margin-top: 28px;
+    font-weight: 600;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    min-height: 62px;
+    margin-top: 8px;
+    padding: 0 18px;
+    border: var(--outline);
+    border-radius: var(--button-radius);
+    background: var(--colour-surface);
+    color: inherit;
+    font: inherit;
+    font-size: 21px;
+    font-weight: 500;
+  }
+
+  .result {
+    min-height: 1.5em;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  section {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 30px 50px;
+    padding: 44px var(--panel-gutter);
+    border-top: var(--outline);
+    scroll-margin-top: 10px;
+  }
+
+  .subject :global(.subject-block) {
+    width: 170px;
+    margin: -24px 0 6px -16px;
+  }
+
+  h2 {
+    font-size: 34px;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    align-content: start;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li > * {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    min-height: 62px;
+    padding: 8px 14px 8px 8px;
+    border: var(--outline);
+    border-radius: var(--button-radius);
+    background: var(--colour-surface);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  b {
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: stretch;
+    width: 44px;
+    background: var(--subject);
+  }
+
+  li > a:hover {
+    background: var(--subject);
+  }
+
+  li > span {
+    border-color: var(--colour-line-strong);
+    background: none;
+    color: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  li > span b {
+    background: #e8e9e3;
+    font-weight: 500;
+  }
+
+  small {
+    margin-left: auto;
+    font-size: 16px;
+  }
+
+  @media (max-width: 900px) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 30px;
+    }
+
+    .subject {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .subject :global(.subject-block) {
+      width: 96px;
+      margin: 0;
+    }
+  }
+</style>

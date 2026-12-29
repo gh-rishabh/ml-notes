@@ -1,179 +1,261 @@
 ---
-import PixelArrow from '@/components/pixel-art/PixelArrow.astro';
-import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+/** The headline, and the subjects as blocks standing in one straight line. */
+import SubjectBlock from '@/components/blocks/SubjectBlock.astro';
 import { getFirstPartUrls } from '@/lib/notes';
-import { featuredTopic } from '@/lib/topic-tree';
+import { sitePath } from '@/lib/site-path';
+import { featuredTopic, subjects } from '@/lib/topic-tree';
 
-const featuredUrl = (await getFirstPartUrls()).get(featuredTopic.id);
+const urls = await getFirstPartUrls();
+const stops = subjects.map((subject) => ({
+  ...subject,
+  ready: subject.topics.filter((topic) => urls.has(topic.id)).length,
+}));
 ---
 
-<section>
-  <div class="guide-lines" aria-hidden="true"></div>
-  <div class="message">
+<hero-line>
+  <div class="headline">
     <h1>
-      Learn AI, one <PixelSprite name="sprout" class="headline-sprout" /> topic at a time.
+      Learn AI in a<br /> straight line.
     </h1>
-    <a href={featuredUrl}>
-      <PixelSprite name="neuralNetwork" class="link-sprite" />
-      Read {featuredTopic.name}
-      <PixelArrow />
-    </a>
-  </div>
-  <div class="scenery" aria-hidden="true">
-    <div class="left-stack">
-      <PixelSprite name="robot" class="robot" />
-      <div class="block mint"></div>
-      <div class="block green"></div>
+    <div class="side">
+      <p>One small idea after another, in simple English, with pictures that move.</p>
+      <div class="actions">
+        <a class="button dark" href={urls.get(featuredTopic.id)}>
+          Read the newest note
+        </a>
+        <a class="button" href={sitePath('topics/')}>
+          Find a topic
+        </a>
+      </div>
     </div>
-    <div class="diamond"></div>
-    <div class="small-block"></div>
-    <div class="right-stack">
-      <PixelSprite name="tree" class="tree" />
-      <div class="block pink"></div>
-    </div>
-    <div class="medium-block"></div>
   </div>
-</section>
+  <div class="track" role="group" aria-label="Subjects">
+    <div class="rail">
+      {stops.map((stop, index) => (
+        <a class="stop" href={sitePath(`topics/#${stop.id}`)} style={`--subject: ${stop.colour}`}>
+          <span class="scene">
+            <i style={`--wait: ${index * -0.5}s`}></i>
+            <SubjectBlock subjectId={stop.id} />
+          </span>
+          <span class="name">
+            <b>{index + 1}</b>
+            <span>
+              <strong>{stop.name}</strong>
+              {stop.ready > 0 ? `${stop.ready} ready` : 'coming later'}
+            </span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</hero-line>
 
-<style>
-  section {
-    /* Size of one colour block. Everything in the scenery is measured from it. */
-    --block: clamp(74px, 9.4vw, 120px);
+<script>
+  const TIME_PER_BLOCK = 2200;
 
-    position: relative;
-    overflow: hidden;
-    min-height: 740px;
-    border-bottom: var(--line);
-  }
+  /** Lifts one block after another. Stops while the reader points at, tabs to or swipes the line. */
+  class HeroLine extends HTMLElement {
+    private track = this.querySelector<HTMLElement>('.track')!;
+    private stops = [...this.querySelectorAll<HTMLElement>('.stop')];
+    private current = 0;
+    private timer = 0;
 
-  .guide-lines {
-    position: absolute;
-    inset: 0 var(--block);
-    border-inline: var(--line);
-  }
+    connectedCallback() {
+      this.stops.forEach((stop, index) =>
+        stop.addEventListener('pointerenter', () => this.lift(index)),
+      );
+      this.track.addEventListener('touchstart', () => clearInterval(this.timer), { passive: true });
+      this.lift(0);
 
-  .message {
-    position: relative;
-    padding: clamp(56px, 11vw, 130px) var(--page-gutter) 0;
-    text-align: center;
-  }
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.timer = window.setInterval(() => this.liftNext(), TIME_PER_BLOCK);
+    }
 
-  h1 {
-    max-width: 960px;
-    margin-inline: auto;
-    font-size: clamp(46px, 8vw, 104px);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
-  }
+    disconnectedCallback() {
+      clearInterval(this.timer);
+    }
 
-  h1 :global(.headline-sprout) {
-    display: inline-block;
-    width: 0.72em;
-    vertical-align: -0.04em;
-  }
+    private lift(index: number) {
+      this.current = index;
+      this.stops.forEach((stop, i) => stop.classList.toggle('active', i === index));
+    }
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 16px;
-    min-height: 60px;
-    margin-top: 44px;
-    padding: 0 18px;
-    border: var(--line);
-    border-radius: 10px;
-    background: var(--colour-surface);
-    font-weight: 600;
-    text-decoration: none;
-  }
+    private liftNext() {
+      if (document.hidden || this.track.matches(':hover, :focus-within')) return;
+      this.lift((this.current + 1) % this.stops.length);
+      this.scrollToCurrent();
+    }
 
-  a:hover {
-    border-color: var(--colour-ink);
-  }
-
-  a :global(.link-sprite) {
-    width: 34px;
-  }
-
-  .left-stack,
-  .right-stack,
-  .diamond,
-  .small-block,
-  .medium-block {
-    position: absolute;
-    bottom: 0;
-  }
-
-  .left-stack {
-    left: 0;
-    width: var(--block);
-  }
-
-  .right-stack {
-    right: 0;
-    width: var(--block);
-  }
-
-  .block {
-    height: var(--block);
-  }
-
-  .mint,
-  .small-block {
-    background: var(--colour-mint);
-  }
-
-  .green,
-  .medium-block {
-    background: var(--colour-green);
-  }
-
-  .pink,
-  .diamond {
-    background: var(--colour-pink);
-  }
-
-  .diamond {
-    bottom: calc(var(--block) * 0.14);
-    left: calc(var(--block) * 1.14);
-    width: calc(var(--block) * 0.66);
-    height: calc(var(--block) * 0.66);
-    transform: rotate(45deg);
-  }
-
-  .small-block {
-    left: calc(var(--block) * 1.96);
-    width: calc(var(--block) * 0.3);
-    height: calc(var(--block) * 0.3);
-  }
-
-  .medium-block {
-    right: var(--block);
-    width: calc(var(--block) * 0.6);
-    height: calc(var(--block) * 0.6);
-  }
-
-  .left-stack :global(.robot) {
-    width: 82%;
-    margin-inline: auto;
-    animation: bob 1.6s steps(2, jump-none) infinite;
-  }
-
-  .right-stack :global(.tree) {
-    width: 118%;
-    max-width: none;
-    margin-left: -18%;
-  }
-
-  @keyframes bob {
-    50% {
-      transform: translateY(-6px);
+    /** On a phone the line is wider than the screen, so it moves along with the lifted block. */
+    private scrollToCurrent() {
+      const { track } = this;
+      const stop = this.stops[this.current]!;
+      if (track.scrollWidth <= track.clientWidth) return;
+      const left = stop.offsetLeft - (track.clientWidth - stop.offsetWidth) / 2;
+      track.scrollTo({ left, behavior: 'smooth' });
     }
   }
 
-  @media (max-width: 900px) {
-    section {
-      min-height: 540px;
+  customElements.define('hero-line', HeroLine);
+</script>
+
+<style>
+  hero-line {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--panel-radius);
+    background: var(--hero-background);
+  }
+
+  .headline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    align-items: end;
+    gap: 30px 50px;
+    padding: clamp(40px, 5.4vw, 78px) var(--panel-gutter) 0;
+  }
+
+  h1 {
+    /* Beside the buttons, this is the largest size that keeps the headline on two lines. */
+    font-size: clamp(52px, 14vw - 66px, 136px);
+    font-weight: 850;
+    line-height: 0.88;
+    letter-spacing: -0.05em;
+  }
+
+  p {
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .actions {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .track {
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--panel-gap);
+    min-width: 960px;
+    padding-top: 26px;
+  }
+
+  .stop {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    scroll-snap-align: center;
+  }
+
+  .scene {
+    position: relative;
+    padding: 0 14px;
+  }
+
+  /* The straight line runs behind every block. Its gap-wide ends join the next stop's line. */
+  .scene::before {
+    position: absolute;
+    right: calc(-1 * var(--panel-gap));
+    bottom: 31%;
+    left: 0;
+    height: 4px;
+    background: var(--colour-frame);
+    content: '';
+  }
+
+  .scene i {
+    position: absolute;
+    bottom: calc(31% - 5px);
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border: var(--outline);
+    background: var(--colour-highlight);
+    animation: along 2.2s linear infinite;
+  }
+
+  @keyframes along {
+    to {
+      left: 100%;
+    }
+  }
+
+  .scene :global(.subject-block) {
+    position: relative;
+    max-width: 270px;
+    margin-inline: auto;
+    transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+
+  .active .scene :global(.subject-block) {
+    transform: translateY(-16px);
+  }
+
+  .name {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--colour-frame);
+    color: var(--colour-on-frame-soft);
+    font-size: 16px;
+    line-height: 1.3;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+
+  .name b {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    background: var(--subject);
+    color: var(--colour-frame);
+    font-size: 18px;
+  }
+
+  .name strong {
+    display: block;
+    color: var(--colour-on-frame);
+    font-size: 19px;
+  }
+
+  .active .name,
+  .stop:hover .name {
+    background: var(--subject);
+    color: var(--colour-frame);
+  }
+
+  .active .name strong,
+  .stop:hover .name strong {
+    color: var(--colour-frame);
+  }
+
+  .active .name b,
+  .stop:hover .name b {
+    background: var(--colour-frame);
+    color: var(--colour-on-frame);
+  }
+
+  @media (max-width: 1000px) {
+    .headline {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h1 {
+      font-size: clamp(44px, 13vw, 120px);
     }
   }
 </style>

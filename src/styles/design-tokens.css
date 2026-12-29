@@ -2,6 +2,7 @@
 :root {
   color-scheme: light;
   --font-main: 'Host Grotesk Variable', Helvetica, Arial, sans-serif;
+  --font-display: 'Archivo Variable', 'Arial Black', Arial, sans-serif;
   --font-code: ui-monospace, Menlo, Consolas, monospace;
 
   --colour-paper: #fbfbf8;
@@ -24,8 +25,31 @@
   --colour-yes-text: #04664a;
   --colour-no-text: #ad1d57;
 
+  /* The frame: black page, dark menu tiles, and thick outlines around blocks and buttons. */
+  --colour-frame: #0e0e13;
+  --colour-tile: #26262e;
+  --colour-tile-hover: #45454f;
+  --colour-on-frame: #ffffff;
+  --colour-on-frame-soft: #c9c9d2;
+  --outline: 2px solid var(--colour-frame);
+  --panel-gap: 5px;
+  --panel-gutter: clamp(18px, 5vw, 76px);
+  --panel-radius: 4px;
+  --button-radius: 3px;
+
+  /* Big coloured areas. */
+  --hero-background: linear-gradient(165deg, #e4f2ff, #9cc9ff);
+  --boards-background: #ffc9a3;
+  --colour-highlight: #ffd84d;
+  --colour-lime: #c9f24a;
+  --colour-lilac: #c5b6ff;
+  --colour-rose: #ff9ac6;
+  --colour-hot-pink: #ff5fa0;
+  --colour-azure: #7cc4ff;
+  --colour-spring: #5fe0a2;
+
   --line: 1px solid var(--colour-line);
-  --page-width: 1180px;
+  --page-width: 1260px;
   --reading-width: 760px;
   --page-gutter: 20px;
 }

@@ -1,5 +1,4 @@
 import topicTree from '@/data/topic-tree.json';
-import type { SpriteName } from '@/lib/pixel-sprites';
 
 export interface Topic {
   id: string;
@@ -12,7 +11,8 @@ export interface Topic {
 export interface Subject {
   id: string;
   name: string;
-  sprite: SpriteName;
+  /** Used on the subject's block, its topic numbers and the top of its notes. */
+  colour: string;
   topics: Topic[];
 }
 
@@ -24,6 +24,12 @@ const allTopics = subjects.flatMap((subject) =>
 
 export const featuredTopic = allTopics.find((topic) => topic.id === topicTree.featuredTopicId)!;
 export const nextTopic = allTopics.find((topic) => topic.isNext);
+
+export function getSubject(subjectId: string): Subject {
+  const subject = subjects.find(({ id }) => id === subjectId);
+  if (!subject) throw new Error(`Subject "${subjectId}" is not in topic-tree.json`);
+  return subject;
+}
 
 export function getTopicName(topicId: string): string {
   if (topicId === 'website') return 'Website';

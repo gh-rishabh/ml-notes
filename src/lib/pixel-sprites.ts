@@ -5,15 +5,10 @@
 export const SPRITE_COLOURS: Record<string, string> = {
   k: '#15171A', // ink
   w: '#FFFFFF', // white
-  g: '#12B47A', // green
   m: '#9BE7C4', // mint
-  d: '#04754C', // dark green
   p: '#FF86B7', // pink
   q: '#D93A7C', // deep pink
-  b: '#8A5A3C', // brown
   s: '#C6CBD6', // grey
-  y: '#FFC93C', // yellow
-  u: '#3D74FF', // blue
 };
 
 export const PIXEL_SPRITES = {
@@ -34,100 +29,6 @@ export const PIXEL_SPRITES = {
     '..qwkkwkwkkwq.',
     '..qwwwwkwwwwq.',
     '..qqqqqkqqqqq.',
-  ],
-  tree: [
-    '......mmmm......',
-    '....mmggggmm....',
-    '...mgggpgggggd..',
-    '..mggggggggggd..',
-    '.mggpggggggpggd.',
-    '.mgggggggggggdd.',
-    'mggggggpggggggdd',
-    'mgpggggggggggddd',
-    '.ggggggggpgggdd.',
-    '.dggpgggggggddd.',
-    '..ddggbggbgddd..',
-    '....ddbbbbdd....',
-    '.......bb.......',
-    '.......bb.......',
-    '.......bb.......',
-    '......bbbb......',
-  ],
-  sprout: [
-    '..........',
-    '.mm....gg.',
-    'mggm..gggd',
-    'mgggmgggdd',
-    '.gggdggdd.',
-    '..ddgdd...',
-    '....g.....',
-    '....g.....',
-    '..bbbbbb..',
-    '...bbbb...',
-  ],
-  scatterPlot: [
-    'k...........',
-    'k.........p.',
-    'k........p..',
-    'k...u...p...',
-    'k......p..u.',
-    'k.u...p.....',
-    'k....p...u..',
-    'k...p..u....',
-    'k..p........',
-    'k.p....u....',
-    'k...........',
-    'kkkkkkkkkkkk',
-  ],
-  neuralNetwork: [
-    'uu..........',
-    'uu..........',
-    '..kk........',
-    '....kk..pp..',
-    'uukkkkkkpp..',
-    'uu..kk..ppkk',
-    '..kk....pp..',
-    'uu..........',
-    'uu..........',
-  ],
-  spark: [
-    '.....y.....',
-    '.....y.....',
-    '....yyy....',
-    '.yyyywyyyy.',
-    '....yyy....',
-    '.....y.....',
-    '.....y.....',
-    '..q.....q..',
-    '.qqq...qqq.',
-    '..q.....q..',
-  ],
-  connectedBlocks: [
-    'gggg....pppp',
-    'gmmgkkkkpwwp',
-    'gmmg....pwwp',
-    'gggg....pppp',
-    '..k......k..',
-    '..k......k..',
-    '..k......k..',
-    'yyyy....uuuu',
-    'ywwykkkkuwwu',
-    'ywwy....uwwu',
-    'yyyy....uuuu',
-  ],
-  crab: [
-    'pp..........pp',
-    'p.pp......pp.p',
-    'ppp........ppp',
-    '.pp.k....k.pp.',
-    '..p.p....p.p..',
-    '..pppppppppp..',
-    '...pppppppp...',
-    '.pppppppppppp.',
-    'p.pppkppkppp.p',
-    '..ppppkkpppp..',
-    '.p.pppppppp.p.',
-    'p..p.p..p.p..p',
   ],
 } satisfies Record<string, string[]>;
 

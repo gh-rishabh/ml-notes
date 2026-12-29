@@ -1,5 +1,5 @@
 ---
-import PixelSprite from '@/components/pixel-art/PixelSprite.astro';
+import LogoMark from '@/components/blocks/LogoMark.astro';
 import { getFirstPartUrls } from '@/lib/notes';
 import { SITE_NAME } from '@/lib/site-name';
 import { sitePath } from '@/lib/site-path';
@@ -13,9 +13,9 @@ interface Props {
 const { currentTopicId } = Astro.props;
 
 const homeUrl = sitePath('/');
+const topicsUrl = sitePath('topics/');
 const historyUrl = sitePath('what-changed/');
 const currentUrl = Astro.url.pathname;
-const isHome = currentUrl === homeUrl;
 const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
 ---
 
@@ -23,11 +23,18 @@ const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
   <TopicDrawer currentTopicId={currentTopicId} />
   <nav aria-label="Main">
     <a class="logo" href={homeUrl}>
-      <PixelSprite name="sprout" class="logo-sprite" />
+      <LogoMark />
       {SITE_NAME}
     </a>
-    <a class="wide-only" href={homeUrl} aria-current={isHome ? 'page' : undefined}>
-      Topics
+    <a
+      class="wide-only"
+      href={topicsUrl}
+      aria-current={currentUrl === topicsUrl ? 'page' : undefined}
+    >
+      All topics
+    </a>
+    <a class="wide-only" href={sitePath('/#system-design')}>
+      System design
     </a>
     <a
       class="wide-only"
@@ -36,61 +43,109 @@ const startReadingUrl = (await getFirstPartUrls()).get(featuredTopic.id);
     >
       What changed
     </a>
-    <a class="main-action" href={isHome ? startReadingUrl : homeUrl}>
-      {isHome ? 'Start reading' : 'All topics'}
+    <span class="newest wide-only">
+      <b>Newest</b> {featuredTopic.name}
+    </span>
+    <a class="start" href={startReadingUrl}>
+      Newest note
     </a>
   </nav>
 </header>
 
 <style>
-  header {
+  header,
+  nav {
     display: flex;
-    border-bottom: var(--line);
+    gap: var(--panel-gap);
+  }
+
+  header {
+    padding: var(--panel-gap) var(--panel-gap) 0;
   }
 
   nav {
-    display: flex;
     flex: 1;
-    font-size: 17px;
-    font-weight: 500;
   }
 
-  a {
+  nav > * {
     display: flex;
     align-items: center;
-    min-height: 52px;
-    padding: 0 18px;
-    border-right: var(--line);
+    min-height: 64px;
+    padding: 0 22px;
+    border-radius: var(--panel-radius);
+    background: var(--colour-tile);
+    color: var(--colour-on-frame);
+    font-size: 17px;
+    font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
   }
 
-  a:hover,
-  a[aria-current]:not(.logo) {
-    background: var(--colour-mint-pale);
+  nav a.wide-only:hover,
+  nav [aria-current] {
+    background: var(--colour-tile-hover);
   }
 
-  .logo {
+  nav .logo {
     gap: 10px;
-    font-size: 19px;
+    padding-left: 12px;
+    background: none;
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-stretch: 108%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .logo :global(.logo-mark) {
+    width: 46px;
+  }
+
+  nav .newest {
+    flex: 1;
+    gap: 12px;
+    overflow: hidden;
+    color: var(--colour-on-frame-soft);
+  }
+
+  .newest b {
+    padding: 2px 8px;
+    background: var(--colour-lilac);
+    color: var(--colour-frame);
+    font-size: 15px;
     font-weight: 600;
   }
 
-  .logo :global(.logo-sprite) {
-    width: 24px;
+  nav .start {
+    margin-left: auto;
+    background: var(--colour-highlight);
+    color: var(--colour-frame);
+    font-weight: 650;
   }
 
-  .main-action,
-  .main-action:hover {
-    margin-left: auto;
-    border: 0;
-    background: var(--colour-ink);
-    color: var(--colour-surface);
+  nav .start:hover {
+    background: var(--colour-surface);
   }
 
   @media (max-width: 900px) {
-    .wide-only {
+    nav .wide-only {
       display: none;
+    }
+
+    nav > * {
+      min-height: 56px;
+      padding: 0 16px;
+    }
+  }
+
+  /* The smallest phones. */
+  @media (max-width: 360px) {
+    nav > * {
+      padding: 0 11px;
+    }
+
+    nav .logo {
+      font-size: 20px;
     }
   }
 </style>

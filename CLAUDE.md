@@ -58,6 +58,16 @@ A board is a lesson that a pencil draws step by step. It is for wide screens. Ph
    so describe it in `pictureDescription`.
 6. Watch it to the end at 1280px. No text may touch a line, a box edge or other text.
 
+## Look of the website
+
+- Every page is made of coloured panels on a black frame. The idea is blocks on one straight line.
+- Change colours in `design-tokens.css` only. The hero is `--hero-background`, the buttons are `--colour-highlight`.
+- Headlines use `--font-display`. Buttons use the `button` class and small labels use `tag`, both in `global.css`.
+- The reading area of a note stays light and calm. Keep loud colours for the title and the home page.
+- A new subject needs a `colour` in `topic-tree.json` and a scene in `components/blocks/scenes/`, added to
+  `SubjectBlock.astro`. Without a scene it shows a plain block.
+- If the hero changes, make `public/link-preview.png` again (1200x630). Chat apps show it for shared links.
+
 ## Code
 
 - One job per file. Folders and files in kebab-case, components in PascalCase, and full words in names.

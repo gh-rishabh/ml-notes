@@ -1,0 +1,315 @@
+---
+/** The same idea in a textbook and on Linearly. The reader switches between them and tries it. */
+---
+
+<two-ways>
+  <div class="intro">
+    <h2>
+      Same idea.
+      <br /> Two ways to explain it.
+    </h2>
+    <div class="switch" role="group" aria-label="Way to explain">
+      <button type="button" data-way="textbook" aria-pressed="false">
+        Textbook
+      </button>
+      <button type="button" data-way="linearly" aria-pressed="true">
+        Linearly
+      </button>
+    </div>
+  </div>
+
+  <div class="window textbook" data-pane="textbook" hidden>
+    <p class="chapter">4.3 Gradient descent</p>
+    <p>
+      Let L be a differentiable loss function of the parameters w. The parameters are updated
+      iteratively in the direction of steepest descent, given by the negative gradient evaluated at
+      the current iterate:
+    </p>
+    <p class="equation">w ← w − η ∇L(w)</p>
+    <p>
+      where η &gt; 0 denotes the learning rate. Convergence to a local minimum is guaranteed only
+      under suitable conditions on η and on the curvature of L.
+    </p>
+  </div>
+
+  <div class="window linearly" data-pane="linearly">
+    <div class="graph">
+      <svg
+        viewBox="0 0 640 380"
+        role="img"
+        aria-label="A curve shaped like a valley. A ball rolls down it in steps."
+      >
+        <path class="valley" d=""></path>
+        <path class="trail" d=""></path>
+        <circle class="ball" r="17"></circle>
+      </svg>
+    </div>
+    <div class="play">
+      <h3>Walk downhill, one step at a time.</h3>
+      <p class="hint">The ball wants the lowest point. That is where the mistake is smallest.</p>
+      <label for="step-size">
+        Step size <output>0.2</output>
+      </label>
+      <input id="step-size" type="range" min="0.05" max="1.1" step="0.05" value="0.2" />
+      <div class="buttons">
+        <button type="button" class="button" data-action="step">
+          Take a step
+        </button>
+        <button type="button" class="button plain" data-action="reset">
+          Start again
+        </button>
+      </div>
+      <p class="result" aria-live="polite"></p>
+    </div>
+  </div>
+</two-ways>
+
+<script>
+  import {
+    describeWalk,
+    EDGE,
+    isOutside,
+    keepInView,
+    loss,
+    START_POSITION,
+    takeStep,
+  } from '@/lib/valley-walk';
+
+  const BALL_RADIUS = 17;
+  const CURVE_POINTS = 60;
+  const toX = (position: number) => 320 + position * 100;
+  const toY = (value: number) => 330 - value * 36;
+  /** The ball sits on the curve, so its middle is one radius higher. */
+  const toBallPlace = (position: number) => {
+    const seen = keepInView(position);
+    return { x: toX(seen), y: toY(loss(seen)) - BALL_RADIUS };
+  };
+
+  class TwoWays extends HTMLElement {
+    private walk = [START_POSITION];
+    private slider = this.querySelector('input')!;
+    private stepButton = this.querySelector<HTMLButtonElement>('[data-action="step"]')!;
+
+    connectedCallback() {
+      this.connectSwitch();
+      this.drawValley();
+      this.drawWalk();
+
+      this.slider.addEventListener('input', () => {
+        this.querySelector('output')!.textContent = String(this.slider.valueAsNumber);
+      });
+      this.stepButton.addEventListener('click', () => {
+        this.walk.push(takeStep(this.walk.at(-1)!, this.slider.valueAsNumber));
+        this.drawWalk();
+      });
+      this.querySelector('[data-action="reset"]')!.addEventListener('click', () => {
+        this.walk = [START_POSITION];
+        this.drawWalk();
+      });
+    }
+
+    private connectSwitch() {
+      const buttons = this.querySelectorAll<HTMLButtonElement>('[data-way]');
+      const panes = this.querySelectorAll<HTMLElement>('[data-pane]');
+      buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+          buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+          panes.forEach((pane) => (pane.hidden = pane.dataset.pane !== button.dataset.way));
+        }),
+      );
+    }
+
+    private drawValley() {
+      const points = Array.from({ length: CURVE_POINTS + 1 }, (_, index) => {
+        const position = -EDGE + (index * 2 * EDGE) / CURVE_POINTS;
+        return `${toX(position)} ${toY(loss(position))}`;
+      });
+      this.querySelector('.valley')!.setAttribute('d', `M${points.join('L')}`);
+    }
+
+    private drawWalk() {
+      const position = this.walk.at(-1)!;
+      const places = this.walk.map(toBallPlace);
+      const { x, y } = places.at(-1)!;
+      this.querySelector<SVGElement>('.ball')!.style.transform = `translate(${x}px, ${y}px)`;
+      this.querySelector('.trail')!.setAttribute(
+        'd',
+        `M${places.map((place) => `${place.x} ${place.y}`).join('L')}`,
+      );
+      this.querySelector('.result')!.textContent = describeWalk(position, this.walk.length - 1);
+      this.stepButton.disabled = isOutside(position);
+    }
+  }
+
+  customElements.define('two-ways', TwoWays);
+</script>
+
+<style>
+  two-ways {
+    display: block;
+    margin-top: var(--panel-gap);
+    padding: clamp(44px, 6vw, 92px) var(--panel-gutter);
+    border-radius: var(--panel-radius);
+    background: var(--colour-paper);
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 26px;
+    margin-bottom: 30px;
+  }
+
+  h2 {
+    font-size: clamp(38px, 6vw, 84px);
+  }
+
+  .switch {
+    display: flex;
+    border: var(--outline);
+    border-radius: var(--button-radius);
+  }
+
+  .switch button {
+    min-height: 54px;
+    padding: 0 24px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .switch button[aria-pressed='true'] {
+    background: var(--colour-frame);
+    color: var(--colour-on-frame);
+  }
+
+  .window {
+    min-height: 440px;
+    border: var(--outline);
+    border-radius: var(--panel-radius);
+  }
+
+  .textbook {
+    padding: clamp(26px, 5vw, 60px);
+    background: #f3efe6;
+    font:
+      21px/1.65 Georgia,
+      'Times New Roman',
+      serif;
+  }
+
+  .textbook p {
+    max-width: 38em;
+    margin-bottom: 20px;
+  }
+
+  .chapter {
+    font-weight: 700;
+  }
+
+  .equation {
+    font-size: 27px;
+    font-style: italic;
+    text-align: center;
+  }
+
+  .linearly {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    overflow: hidden;
+    background: var(--colour-surface);
+  }
+
+  .graph {
+    display: grid;
+    align-items: end;
+    border-right: var(--outline);
+    background: var(--colour-spring);
+  }
+
+  .graph svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .valley {
+    fill: var(--colour-surface);
+    stroke: var(--colour-frame);
+    stroke-width: 5;
+  }
+
+  .trail {
+    fill: none;
+    stroke: var(--colour-pink-deep);
+    stroke-dasharray: 4 9;
+    stroke-width: 4;
+  }
+
+  .ball {
+    fill: var(--colour-hot-pink);
+    stroke: var(--colour-frame);
+    stroke-width: 4;
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.3, 1.2);
+  }
+
+  .play {
+    padding: clamp(22px, 3vw, 40px);
+  }
+
+  h3 {
+    font-size: clamp(28px, 2.7vw, 38px);
+  }
+
+  .hint {
+    margin: 14px 0 24px;
+  }
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    height: 40px;
+    accent-color: var(--colour-frame);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 18px;
+  }
+
+  .buttons > * {
+    flex: 1 1 auto;
+  }
+
+  .plain {
+    background: var(--colour-surface);
+  }
+
+  .button:disabled {
+    opacity: 0.4;
+  }
+
+  .result {
+    min-height: 2.9em;
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .linearly {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .graph {
+      border-right: 0;
+      border-bottom: var(--outline);
+    }
+  }
+</style>

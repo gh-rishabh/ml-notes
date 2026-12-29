@@ -1,0 +1,40 @@
+---
+/** One box in a 3D block drawing. Only the three sides you can see are drawn. */
+import { boxFaces } from '@/lib/isometric';
+
+interface Props {
+  /** [x, y, z, width, depth, height] */
+  at: Parameters<typeof boxFaces>;
+  /** Any CSS colour. The two lower sides get darker shades of it. */
+  colour: string;
+}
+
+const { at, colour } = Astro.props;
+const faces = boxFaces(...at);
+---
+
+<g style={`--box-colour: ${colour}`}>
+  <path class="top" d={faces.top}></path>
+  <path class="left" d={faces.left}></path>
+  <path class="right" d={faces.right}></path>
+</g>
+
+<style>
+  path {
+    stroke: var(--colour-frame);
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .top {
+    fill: var(--box-colour);
+  }
+
+  .left {
+    fill: color-mix(in srgb, var(--box-colour) 74%, var(--colour-frame));
+  }
+
+  .right {
+    fill: color-mix(in srgb, var(--box-colour) 90%, var(--colour-frame));
+  }
+</style>

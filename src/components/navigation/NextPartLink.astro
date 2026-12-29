@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { nextPart } = Astro.props;
-const url = nextPart?.url ?? sitePath('/');
+const url = nextPart?.url ?? sitePath('topics/');
 const text = nextPart ? `Next: ${nextPart.entry.data.shortTitle}` : 'Back to all topics';
 ---
 
@@ -27,10 +27,11 @@ const text = nextPart ? `Next: ${nextPart.entry.data.shortTitle}` : 'Back to all
     min-height: 62px;
     margin-top: 44px;
     padding: 8px 18px;
-    background: var(--colour-ink);
-    color: var(--colour-surface);
-    font-size: 19px;
-    font-weight: 600;
+    border: var(--outline);
+    border-radius: var(--button-radius);
+    background: var(--colour-highlight);
+    font-size: 20px;
+    font-weight: 650;
     text-decoration: none;
   }
 </style>

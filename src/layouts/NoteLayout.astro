@@ -1,9 +1,11 @@
 ---
+import SubjectBlock from '@/components/blocks/SubjectBlock.astro';
 import NextPartLink from '@/components/navigation/NextPartLink.astro';
 import NoteProgressBar from '@/components/navigation/NoteProgressBar.astro';
 import TopicSidebar from '@/components/navigation/TopicSidebar.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import type { NotePart } from '@/lib/notes';
+import { getSubject } from '@/lib/topic-tree';
 import '@/styles/note-content.css';
 
 interface Props {
@@ -18,12 +20,19 @@ const nextPart = topicParts[topicParts.indexOf(part) + 1];
 ---
 
 <BaseLayout title={title} description={intro} currentTopicId={part.topicId}>
-  <div class="note-page">
-    <TopicSidebar currentTopicId={part.topicId} />
-    <article>
+  <div class="note-top" style={`--subject: ${getSubject(part.subjectId).colour}`}>
+    <div class="note-top-text">
       <NoteProgressBar part={part} topicParts={topicParts} />
       <h1>{title}</h1>
       <p class="intro">{intro}</p>
+    </div>
+    <div class="note-top-block">
+      <SubjectBlock subjectId={part.subjectId} />
+    </div>
+  </div>
+  <div class="note-page">
+    <TopicSidebar currentTopicId={part.topicId} />
+    <article>
       <div class="note-content">
         <slot />
       </div>
@@ -33,6 +42,25 @@ const nextPart = topicParts[topicParts.indexOf(part) + 1];
 </BaseLayout>
 
 <style>
+  .note-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    align-items: end;
+    gap: 40px;
+    padding: 20px var(--panel-gutter) 0;
+    border-bottom: var(--outline);
+    background: var(--subject);
+  }
+
+  .note-top-text {
+    max-width: 900px;
+    padding-bottom: 24px;
+  }
+
+  .note-top-block {
+    margin-bottom: -4px;
+  }
+
   .note-page {
     display: grid;
     grid-template-columns: 290px minmax(0, 1fr);
@@ -46,19 +74,29 @@ const nextPart = topicParts[topicParts.indexOf(part) + 1];
   }
 
   h1 {
-    margin: 20px 0 16px;
-    font-size: clamp(44px, 6.4vw, 78px);
-    line-height: 1;
-    letter-spacing: -0.045em;
+    margin: 22px 0 10px;
+    font-size: clamp(36px, 4.8vw, 64px);
+    font-weight: 850;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
   }
 
   .intro {
-    margin-bottom: 30px;
-    font-size: 23px;
+    max-width: 34em;
+    font-size: 20px;
+    font-weight: 500;
     line-height: 1.4;
   }
 
   @media (max-width: 900px) {
+    .note-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .note-top-block {
+      display: none;
+    }
+
     .note-page {
       grid-template-columns: minmax(0, 1fr);
     }

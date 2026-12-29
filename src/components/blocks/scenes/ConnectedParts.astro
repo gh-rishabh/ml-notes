@@ -1,0 +1,40 @@
+---
+/** System design: three services and a database, joined in a loop. */
+import { polygon } from '@/lib/isometric';
+import IsometricBox from '../IsometricBox.astro';
+---
+
+<path
+  class="wire"
+  d={polygon([
+    [-30, -30, 0],
+    [32, -30, 0],
+    [32, 30, 0],
+    [-30, 30, 0],
+  ])}
+></path>
+<IsometricBox at={[-46, -46, 0, 32, 32, 30]} colour="var(--colour-surface)" />
+<IsometricBox at={[16, -46, 0, 32, 32, 44]} colour="var(--colour-lilac)" />
+<IsometricBox at={[-46, 16, 0, 32, 32, 20]} colour="var(--colour-lime)" />
+<g class="database">
+  <path d="M98 162v26c0 15 44 15 44 0v-26z"></path>
+  <ellipse cx="120" cy="162" rx="22" ry="12"></ellipse>
+</g>
+
+<style>
+  .wire {
+    fill: none;
+    stroke: var(--colour-frame);
+    stroke-width: 5;
+  }
+
+  .database {
+    fill: var(--colour-azure);
+    stroke: var(--colour-frame);
+    stroke-width: 2;
+  }
+
+  ellipse {
+    fill: #d3ebff;
+  }
+</style>

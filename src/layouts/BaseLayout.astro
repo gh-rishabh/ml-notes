@@ -10,9 +10,11 @@ interface Props {
   description: string;
   /** The topic to mark in the phone menu, on note pages. */
   currentTopicId?: string;
+  /** The home page draws its own panels, so it needs no paper behind it. */
+  hasOwnPanels?: boolean;
 }
 
-const { title, description, currentTopicId } = Astro.props;
+const { title, description, currentTopicId, hasOwnPanels = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,9 +25,21 @@ const { title, description, currentTopicId } = Astro.props;
       Skip to content
     </a>
     <SiteHeader currentTopicId={currentTopicId} />
-    <main id="main-content">
+    <main id="main-content" class:list={{ paper: !hasOwnPanels }}>
       <slot />
     </main>
     <SiteFooter />
   </body>
 </html>
+
+<style>
+  main {
+    margin: var(--panel-gap);
+  }
+
+  .paper {
+    overflow: hidden;
+    border-radius: var(--panel-radius);
+    background: var(--colour-paper);
+  }
+</style>
