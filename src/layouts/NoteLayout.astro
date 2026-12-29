@@ -100,5 +100,11 @@ const nextPart = topicParts[topicParts.indexOf(part) + 1];
     .note-page {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    /* Without the sidebar, the text starts at the same edge as the title. */
+    article {
+      max-width: none;
+      padding-inline: var(--panel-gutter);
+    }
   }
 </style>

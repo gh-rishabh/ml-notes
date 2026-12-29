@@ -1,6 +1,19 @@
 [
   {
     "topicId": "website",
+    "version": 21,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Line up the page edges",
+    "request": "Every design is in alignment???",
+    "removed": [],
+    "added": [
+      "On wide screens, the What changed page and the page not found now start at the same left edge as the other pages.",
+      "On tablets, the text of a note now starts at the same left edge as its title."
+    ]
+  },
+  {
+    "topicId": "website",
     "version": 20,
     "date": "2026-12-29",
     "author": "Claude",

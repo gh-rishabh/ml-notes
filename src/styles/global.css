@@ -75,7 +75,6 @@ sub {
 .page-container {
   width: 100%;
   max-width: calc(var(--page-width) + 2 * var(--panel-gutter));
-  margin-inline: auto;
   padding-inline: var(--panel-gutter);
 }
 
