@@ -1,0 +1,37 @@
+---
+title: Why go deep
+shortTitle: Why go deep
+intro: A deep RNN is several RNN layers stacked on top of each other. Like extra hidden layers in an ordinary network, extra RNN layers let it learn harder patterns.
+---
+
+**Read first:** this topic builds on [Forward propagation, unfolded through time](/notes/deep-learning/rnn-forward-propagation/unfolding-through-time/). It also uses [LSTM](/notes/deep-learning/what-is-an-lstm/why-an-lstm/) and [GRU](/notes/deep-learning/gated-recurrent-unit/why-a-gru/) layers.
+
+## In one line
+
+A deep RNN, also called a **stacked RNN**, is two or more RNN layers on top of each other.
+
+Think of a team reading a long report. The first person underlines the important words. The second reads those notes and sums up each paragraph. The third reads the summaries and gives the final verdict. Each person works on what the one before produced.
+
+## The idea comes from ordinary networks
+
+Take a small ordinary network that must separate two classes of points arranged in a spiral, a pattern that twists around itself.
+
+- With **one hidden layer of 4 neurons**, it cannot follow the spiral, and most of the picture gets the wrong class.
+- **More neurons** in that layer help a little.
+- **Another hidden layer** helps more.
+
+More neurons and more layers give a network more power to represent complicated patterns. A deep RNN uses the same idea, with RNN layers.
+
+## The picture
+
+<StackedRnnDiagram />
+
+- **One layer (top):** each word goes into the RNN cell, the cell passes its memory to the next word, and the last cell gives the answer ŷ.
+- **Two layers (bottom):** the bottom layer works exactly as before, but at every word it also sends its answer **up** to a second RNN layer. The second layer has its own memory, and its last cell gives the answer.
+
+You can stack a third or fourth layer the same way. In practice, 2 to 4 layers are usually enough.
+
+## Good to know
+
+- **Stacked LSTMs and stacked GRUs** work in exactly the same way, with LSTM or GRU layers instead of simple RNN layers. In real projects these are what people stack, because simple RNN layers still forget long-ago words.
+- A deep RNN is deep in **two directions**: across the words (time) and up the layers (depth). Part 3 shows this as a grid.

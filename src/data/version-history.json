@@ -1,5 +1,22 @@
 [
   {
+    "topicId": "deep-rnns",
+    "version": 1,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Deep RNNs (stacked RNNs)",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why go deep, with the idea from ordinary networks (more layers, more power) and a drawing of one RNN layer next to two stacked layers.",
+      "Part 2: how the stack works, with a moving step-by-step view of a 2-layer RNN reading three words, cell by cell, with real computed numbers and the two arrows each cell reads.",
+      "Part 3: the grid and the notation hₜ⁽ˡ⁾, with an explorer where you pick any cell to see its two inputs and its formula, read out in words.",
+      "Part 4: why and when, with a flowing diagram of meaning built in levels, encoder-decoder use, when to try a deep RNN and its costs.",
+      "Part 5: deep RNNs in Keras, with a picture of what return_sequences does, a parameter calculator for SimpleRNN, LSTM and GRU stacks, and deep LSTMs and GRUs.",
+      "Corrected: the embedding has 3,20,000 parameters (10,000 × 32), so the model has 3,20,251; return_sequences=False on a lower layer gives an error; Google Translate's 8-layer LSTM system (2016) was replaced in 2020; very deep stacks need skip connections; the levels are an intuition, not a guarantee."
+    ]
+  },
+  {
     "topicId": "how-an-lstm-works",
     "version": 2,
     "date": "2026-12-29",

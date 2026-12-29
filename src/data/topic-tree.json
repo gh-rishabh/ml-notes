@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "gated-recurrent-unit",
+  "featuredTopicId": "deep-rnns",
   "subjects": [
     {
       "id": "machine-learning",
@@ -193,6 +193,10 @@
         {
           "id": "gated-recurrent-unit",
           "name": "Gated recurrent unit (GRU)"
+        },
+        {
+          "id": "deep-rnns",
+          "name": "Deep RNNs (stacked RNNs)"
         },
         {
           "id": "cnn",

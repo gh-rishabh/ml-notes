@@ -1,0 +1,275 @@
+---
+/** A grid of stacked RNN cells (time across, layers up). Tap a cell to see its name, its two inputs and its formula. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<stacked-rnn-grid-explorer>
+  <form autocomplete="off">
+    <RangeSlider id="grid-layers" name="Layers (depth l)" min={1} max={4} step={1} value={3} />
+    <RangeSlider id="grid-words" name="Words (time t)" min={2} max={5} step={1} value={4} />
+  </form>
+  <svg role="img" aria-label="" font-size="23" font-weight="600"></svg>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    Tap or use Tab and Enter on a cell. The yellow cell with a thick edge is the one you picked. Its
+    two inputs are the dark, thick arrows, and the blue cells they come from.
+  </small>
+</stacked-rnn-grid-explorer>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const SUBSCRIPTS = ['₀', '₁', '₂', '₃', '₄', '₅'];
+  const SUPERSCRIPTS = ['⁰', '¹', '²', '³', '⁴'];
+  const LEFT = 70;
+  const CELL_WIDTH = 66;
+  const STEP_X = 82;
+  const CELL_HEIGHT = 46;
+  const ROW = 76;
+  const TOP = 70;
+
+  const name = (time: number, layer: number) => `h${SUBSCRIPTS[time]}⁽${SUPERSCRIPTS[layer]}⁾`;
+
+  function add(
+    parent: Element,
+    tag: string,
+    attributes: Record<string, string | number>,
+    text?: string,
+  ) {
+    const element = document.createElementNS(NS, tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
+    if (text !== undefined) element.textContent = text;
+    parent.append(element);
+    return element;
+  }
+
+  class StackedRnnGridExplorer extends HTMLElement {
+    private picked = { time: 3, layer: 2 };
+    private svg = this.querySelector('svg')!;
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.draw());
+      this.draw();
+    }
+
+    private draw() {
+      const layers = Number(this.querySelector<HTMLInputElement>('#grid-layers')!.value);
+      const words = Number(this.querySelector<HTMLInputElement>('#grid-words')!.value);
+      this.querySelector('output[for="grid-layers"]')!.textContent = String(layers);
+      this.querySelector('output[for="grid-words"]')!.textContent = String(words);
+      this.picked = {
+        time: Math.min(this.picked.time, words),
+        layer: Math.min(this.picked.layer, layers),
+      };
+      const { time: pickedTime, layer: pickedLayer } = this.picked;
+      const x = (time: number) => LEFT + (time - 1) * STEP_X;
+      const y = (layer: number) => TOP + (layers - layer) * ROW;
+      const bottom = y(1) + CELL_HEIGHT;
+      const height = bottom + 76;
+      this.svg.setAttribute('viewBox', `0 0 480 ${height}`);
+      this.svg.replaceChildren();
+      const defs = add(this.svg, 'defs', {});
+      const marker = add(defs, 'marker', {
+        id: 'grid-arrow',
+        viewBox: '0 0 10 10',
+        refX: 9,
+        refY: 5,
+        markerWidth: 10,
+        markerHeight: 10,
+        markerUnits: 'userSpaceOnUse',
+        orient: 'auto',
+      });
+      add(marker, 'path', { d: 'M0 0 L10 5 L0 10 Z', fill: 'var(--colour-ink)' });
+
+      const arrow = (d: string, kind: string, inUse: boolean) =>
+        add(this.svg, 'path', {
+          d,
+          class: `arrow ${kind}${inUse ? ' in-use' : ''}`,
+          'marker-end': 'url(#grid-arrow)',
+        });
+
+      for (let time = 1; time <= words; time += 1) {
+        const middle = x(time) + CELL_WIDTH / 2;
+        add(
+          this.svg,
+          'text',
+          { x: middle, y: bottom + 66, 'text-anchor': 'middle', class: 'axis' },
+          `x${SUBSCRIPTS[time]}`,
+        );
+        arrow(
+          `M${middle} ${bottom + 40} V${bottom + 2}`,
+          'up',
+          pickedTime === time && pickedLayer === 1,
+        );
+        for (let layer = 1; layer <= layers; layer += 1) {
+          if (layer < layers)
+            arrow(
+              `M${middle} ${y(layer)} V${y(layer + 1) + CELL_HEIGHT + 2}`,
+              'up',
+              pickedTime === time && pickedLayer === layer + 1,
+            );
+          if (time < words)
+            arrow(
+              `M${x(time) + CELL_WIDTH} ${y(layer) + CELL_HEIGHT / 2} H${x(time + 1) - 2}`,
+              'memory',
+              pickedTime === time + 1 && pickedLayer === layer,
+            );
+        }
+      }
+      arrow(`M${x(words) + CELL_WIDTH / 2} ${y(layers)} V42`, 'up', false);
+      add(this.svg, 'text', { x: x(words) + CELL_WIDTH / 2 + 14, y: 34, class: 'axis' }, 'ŷ');
+
+      for (let layer = 1; layer <= layers; layer += 1) {
+        add(this.svg, 'text', { x: 6, y: y(layer) + 31, class: 'axis' }, `l = ${layer}`);
+        for (let time = 1; time <= words; time += 1) {
+          const isPicked = time === pickedTime && layer === pickedLayer;
+          const isInput =
+            (time === pickedTime - 1 && layer === pickedLayer) ||
+            (time === pickedTime && layer === pickedLayer - 1);
+          const cell = add(this.svg, 'g', {
+            class: `cell${isPicked ? ' picked' : isInput ? ' input' : ''}`,
+            role: 'button',
+            tabindex: 0,
+            'aria-label': `Cell ${name(time, layer)}: word ${time}, layer ${layer}`,
+            'aria-pressed': String(isPicked),
+          });
+          add(cell, 'rect', { x: x(time), y: y(layer), width: CELL_WIDTH, height: CELL_HEIGHT });
+          add(
+            cell,
+            'text',
+            { x: x(time) + CELL_WIDTH / 2, y: y(layer) + 31, 'text-anchor': 'middle' },
+            name(time, layer),
+          );
+          const pick = () => {
+            this.picked = { time, layer };
+            this.draw();
+            this.querySelector<SVGGElement>('.cell.picked')?.focus();
+          };
+          cell.addEventListener('click', pick);
+          cell.addEventListener('keydown', (event) => {
+            const key = (event as KeyboardEvent).key;
+            if (key === 'Enter' || key === ' ') {
+              event.preventDefault();
+              pick();
+            }
+          });
+        }
+      }
+
+      this.svg.setAttribute(
+        'aria-label',
+        `${layers} RNN layers stacked over ${words} words. Picked cell ${name(pickedTime, pickedLayer)}.`,
+      );
+      const fromLeft =
+        pickedTime === 1
+          ? 'a starting memory of zeros, because nothing came before the first word'
+          : `${name(pickedTime - 1, pickedLayer)}: the same layer, one word earlier (t − 1)`;
+      const fromBelow =
+        pickedLayer === 1
+          ? `x${SUBSCRIPTS[pickedTime]}: the word itself`
+          : `${name(pickedTime, pickedLayer - 1)}: the same word, one layer lower (l − 1)`;
+      const belowSymbol =
+        pickedLayer === 1 ? `x${SUBSCRIPTS[pickedTime]}` : name(pickedTime, pickedLayer - 1);
+      const leftSymbol = name(pickedTime - 1, pickedLayer);
+      const top =
+        pickedTime === words && pickedLayer === layers
+          ? ' This is the top-right cell, so it is the one that feeds the output ŷ.'
+          : '';
+      this.querySelector('.result')!.textContent =
+        `${name(pickedTime, pickedLayer)} is word ${pickedTime}, layer ${pickedLayer}. From the left it reads ${fromLeft}. From below it reads ${fromBelow}. ` +
+        `${name(pickedTime, pickedLayer)} = tanh(W${SUPERSCRIPTS[pickedLayer]} · ${leftSymbol} + U${SUPERSCRIPTS[pickedLayer]} · ${belowSymbol} + b${SUPERSCRIPTS[pickedLayer]}).${top}`;
+    }
+  }
+
+  customElements.define('stacked-rnn-grid-explorer', StackedRnnGridExplorer);
+</script>
+
+<style>
+  stacked-rnn-grid-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 10px 10px 4px;
+  }
+
+  :global(stacked-rnn-grid-explorer .arrow) {
+    fill: none;
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  :global(stacked-rnn-grid-explorer .arrow.memory) {
+    stroke: var(--colour-sky);
+    stroke-width: 3;
+  }
+
+  :global(stacked-rnn-grid-explorer .arrow.in-use) {
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  :global(stacked-rnn-grid-explorer .axis) {
+    fill: var(--colour-ink-soft);
+  }
+
+  :global(stacked-rnn-grid-explorer .cell) {
+    cursor: pointer;
+  }
+
+  :global(stacked-rnn-grid-explorer .cell rect) {
+    fill: var(--colour-paper);
+    stroke: var(--colour-ink);
+    stroke-width: 1.5;
+  }
+
+  :global(stacked-rnn-grid-explorer .cell text) {
+    fill: var(--colour-ink);
+  }
+
+  :global(stacked-rnn-grid-explorer .cell.input rect) {
+    fill: var(--colour-sky);
+  }
+
+  :global(stacked-rnn-grid-explorer .cell.picked rect) {
+    fill: var(--colour-yellow);
+    stroke-width: 4;
+  }
+
+  :global(stacked-rnn-grid-explorer .cell:focus-visible rect) {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  :global(stacked-rnn-grid-explorer .cell:focus) {
+    outline: none;
+  }
+
+  .result {
+    min-height: 7em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

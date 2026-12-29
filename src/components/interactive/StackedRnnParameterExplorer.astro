@@ -1,0 +1,158 @@
+---
+/** Parameters of an embedding, stacked recurrent layers and a sigmoid output, for SimpleRNN, LSTM or GRU in Keras. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+
+const KINDS = [
+  { kind: 'rnn', name: 'SimpleRNN' },
+  { kind: 'lstm', name: 'LSTM' },
+  { kind: 'gru', name: 'GRU' },
+];
+---
+
+<stacked-rnn-parameter-explorer>
+  <div class="kinds" role="group" aria-label="Kind of recurrent layer">
+    {KINDS.map(({ kind, name }, index) => (
+      <button type="button" data-kind={kind} aria-pressed={index === 0 ? 'true' : 'false'}>
+        {name}
+      </button>
+    ))}
+  </div>
+  <form autocomplete="off">
+    <RangeSlider id="stack-layers" name="Recurrent layers" min={1} max={4} step={1} value={2} />
+    <RangeSlider id="stack-units" name="Units in each layer" min={1} max={64} step={1} value={5} />
+  </form>
+  <ul class="rows"></ul>
+  <p class="result" aria-live="polite"></p>
+</stacked-rnn-parameter-explorer>
+
+<script>
+  import { stackedModelParameters, type RecurrentKind } from '@/lib/stacked-rnn';
+
+  const NAMES: Record<RecurrentKind, string> = { rnn: 'SimpleRNN', lstm: 'LSTM', gru: 'GRU' };
+  const shown = (value: number) => value.toLocaleString('en-IN');
+
+  class StackedRnnParameterExplorer extends HTMLElement {
+    private kind: RecurrentKind = 'rnn';
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.kind = button.dataset.kind as RecurrentKind;
+          this.querySelectorAll('[data-kind]').forEach((other) =>
+            other.setAttribute('aria-pressed', String(other === button)),
+          );
+          this.update();
+        }),
+      );
+      this.update();
+    }
+
+    private update() {
+      const layers = Number(this.querySelector<HTMLInputElement>('#stack-layers')!.value);
+      const units = Number(this.querySelector<HTMLInputElement>('#stack-units')!.value);
+      this.querySelector('output[for="stack-layers"]')!.textContent = String(layers);
+      this.querySelector('output[for="stack-units"]')!.textContent = String(units);
+      const counts = stackedModelParameters(this.kind, 10000, 32, Array(layers).fill(units));
+      const name = NAMES[this.kind];
+      const rows = [
+        ['Embedding, 10,000 words × 32', counts.embedding],
+        ...counts.recurrent.map((count, index) => [
+          `${name} ${index + 1}, reads ${index === 0 ? 32 : units}`,
+          count,
+        ]),
+        ['Dense, 1 sigmoid unit', counts.dense],
+        ['Total', counts.total],
+      ] as [string, number][];
+      const list = this.querySelector('.rows')!;
+      list.replaceChildren(
+        ...rows.map(([label, count]) => {
+          const item = document.createElement('li');
+          const text = document.createElement('span');
+          const number = document.createElement('strong');
+          text.textContent = label;
+          number.textContent = shown(count);
+          item.append(text, number);
+          return item;
+        }),
+      );
+      const recurrentTotal = counts.recurrent.reduce((sum, count) => sum + count, 0);
+      const how =
+        this.kind === 'rnn'
+          ? `Each SimpleRNN layer has inputs × units weights from below, units × units weights for its memory, and units biases: the first is 32 × ${units} + ${units} × ${units} + ${units} = ${shown(counts.recurrent[0]!)}.`
+          : this.kind === 'lstm'
+            ? 'Each LSTM layer is 4 times a SimpleRNN layer of the same size, one small layer per gate and the candidate.'
+            : 'Each GRU layer in Keras is 3 times a SimpleRNN layer, plus a second set of biases in each of its 3 small layers.';
+      this.querySelector('.result')!.textContent =
+        `${how} The ${layers} recurrent layer${layers === 1 ? '' : 's'} hold ${shown(recurrentTotal)} parameters, while the embedding alone holds ${shown(counts.embedding)}: in a model like this, most of the numbers to learn are in the embedding.`;
+    }
+  }
+
+  customElements.define('stacked-rnn-parameter-explorer', StackedRnnParameterExplorer);
+</script>
+
+<style>
+  stacked-rnn-parameter-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .kinds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: var(--line);
+  }
+
+  .kinds button {
+    min-height: 48px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .kinds button + button {
+    border-left: var(--line);
+  }
+
+  .kinds button[aria-pressed='true'] {
+    background: var(--colour-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 6px 20px;
+    list-style: none;
+  }
+
+  :global(stacked-rnn-parameter-explorer .rows li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(stacked-rnn-parameter-explorer .rows li:last-child) {
+    border-bottom: 0;
+    font-size: 19px;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

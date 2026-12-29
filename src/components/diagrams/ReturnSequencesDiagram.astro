@@ -1,0 +1,146 @@
+---
+/** With return_sequences=True, a lower layer hands up an answer for every word; with False, only its last one. */
+const SUBSCRIPTS = ['₁', '₂', '₃'];
+const cellX = (time: number) => 50 + time * 140;
+const CELL_WIDTH = 96;
+const CELL_HEIGHT = 44;
+const PANELS = [
+  { title: 'return_sequences=True', top: 50, passesAll: true },
+  { title: 'return_sequences=False', top: 290, passesAll: false },
+];
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 478"
+    role="img"
+    aria-label="Top, return_sequences equals True: the lower layer sends its answer for every word up to the layer above, so all three upper cells get an input. Bottom, return_sequences equals False: the lower layer sends up only its answer for the last word. The first two upper cells get no input, marked with crosses and question marks, so the model cannot be built."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="return-sequences-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="11"
+        markerHeight="11"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    {PANELS.map((panel) => {
+      const upper = panel.top + 6;
+      const lower = panel.top + 86;
+      return (
+        <>
+          <text x="10" y={panel.top - 18} fill="var(--colour-ink)">
+            {panel.title}
+          </text>
+          {[0, 1, 2].map((time) => {
+            const middle = cellX(time) + CELL_WIDTH / 2;
+            const handsUp = panel.passesAll || time === 2;
+            return (
+              <>
+                <rect
+                  x={cellX(time)}
+                  y={upper}
+                  width={CELL_WIDTH}
+                  height={CELL_HEIGHT}
+                  fill={handsUp ? 'var(--colour-mint-pale)' : 'var(--colour-pink-pale)'}
+                  stroke="var(--colour-ink)"
+                  stroke-width="2"
+                  stroke-dasharray={handsUp ? 'none' : '6 4'}
+                />
+                <text x={middle} y={upper + 30} text-anchor="middle" fill="var(--colour-ink)">
+                  {handsUp ? `h${SUBSCRIPTS[time]}⁽²⁾` : '?'}
+                </text>
+                <rect
+                  x={cellX(time)}
+                  y={lower}
+                  width={CELL_WIDTH}
+                  height={CELL_HEIGHT}
+                  fill="var(--colour-sky)"
+                  stroke="var(--colour-ink)"
+                  stroke-width="2"
+                />
+                <text x={middle} y={lower + 30} text-anchor="middle" fill="var(--colour-ink)">
+                  h{SUBSCRIPTS[time]}⁽¹⁾
+                </text>
+                {handsUp ? (
+                  <path
+                    d={`M${middle} ${lower} V${upper + CELL_HEIGHT + 2}`}
+                    stroke="var(--colour-ink)"
+                    stroke-width="2.5"
+                    marker-end="url(#return-sequences-arrow)"
+                  />
+                ) : (
+                  <>
+                    <path
+                      d={`M${middle} ${lower} V${upper + CELL_HEIGHT}`}
+                      stroke="var(--colour-pink-deep)"
+                      stroke-width="2.5"
+                      stroke-dasharray="4 5"
+                    />
+                    <path
+                      d={`M${middle - 9} ${lower - 9} l18 -18 M${middle - 9} ${lower - 27} l18 18`}
+                      stroke="var(--colour-pink-deep)"
+                      stroke-width="3.5"
+                    />
+                  </>
+                )}
+                <path
+                  d={`M${middle} ${lower + CELL_HEIGHT + 36} V${lower + CELL_HEIGHT + 2}`}
+                  stroke="var(--colour-ink)"
+                  stroke-width="2"
+                  marker-end="url(#return-sequences-arrow)"
+                />
+                {time < 2 &&
+                  [upper, lower].map((rowTop) => (
+                    <path
+                      d={`M${cellX(time) + CELL_WIDTH} ${rowTop + CELL_HEIGHT / 2} H${cellX(time + 1) - 2}`}
+                      stroke="var(--colour-blue)"
+                      stroke-width="3"
+                      marker-end="url(#return-sequences-arrow)"
+                    />
+                  ))}
+              </>
+            );
+          })}
+        </>
+      );
+    })}
+  </svg>
+  <p class="key">
+    Blue cells are layer 1, the cells above them are layer 2. With False (bottom), layer 1 hands up
+    only its last answer, so layer 2 has nothing to read for the first two words: the crosses and
+    question marks. Keras stops with an error.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

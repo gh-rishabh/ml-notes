@@ -1,0 +1,193 @@
+---
+/** One RNN layer unrolled over three words, next to two RNN layers stacked and unrolled over the same words. */
+const WORDS = ['cat', 'mat', 'rat'];
+const SUBSCRIPTS = ['₁', '₂', '₃'];
+const cellX = (time: number) => 40 + time * 120;
+const CELL_WIDTH = 90;
+const CELL_HEIGHT = 50;
+const ROWS = {
+  single: 70,
+  top: 250,
+  bottom: 330,
+};
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 450"
+    role="img"
+    aria-label="Top: one RNN layer unrolled over the words cat, mat and rat, three cells h1, h2 and h3 joined left to right, with the output leaving the last cell. Bottom: two RNN layers stacked. The bottom row reads the words, and each of its cells also sends its output up to the cell above it in the second row. Each row passes its own memory to the right, and the output leaves the last cell of the top row."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="stacked-rnn-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="11"
+        markerHeight="11"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+
+    <text x="10" y="30" fill="var(--colour-ink)">
+      One RNN layer
+    </text>
+    {WORDS.map((word, time) => (
+      <>
+        <rect
+          x={cellX(time)}
+          y={ROWS.single}
+          width={CELL_WIDTH}
+          height={CELL_HEIGHT}
+          fill="var(--colour-sky)"
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+        />
+        <text
+          x={cellX(time) + CELL_WIDTH / 2}
+          y={ROWS.single + 33}
+          text-anchor="middle"
+          fill="var(--colour-ink)"
+        >
+          h{SUBSCRIPTS[time]}
+        </text>
+        <path
+          d={`M${cellX(time) + CELL_WIDTH / 2} 150 V${ROWS.single + CELL_HEIGHT + 2}`}
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+          marker-end="url(#stacked-rnn-arrow)"
+        />
+        <text
+          x={cellX(time) + CELL_WIDTH / 2}
+          y="176"
+          text-anchor="middle"
+          fill="var(--colour-ink-soft)"
+        >
+          {word}
+        </text>
+        {time < 2 && (
+          <path
+            d={`M${cellX(time) + CELL_WIDTH} ${ROWS.single + 25} H${cellX(time + 1) - 2}`}
+            stroke="var(--colour-blue)"
+            stroke-width="3"
+            marker-end="url(#stacked-rnn-arrow)"
+          />
+        )}
+      </>
+    ))}
+    <path
+      d="M370 95 H418"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+      marker-end="url(#stacked-rnn-arrow)"
+    ></path>
+    <text x="428" y="103" fill="var(--colour-ink)">
+      ŷ
+    </text>
+
+    <text x="10" y="226" fill="var(--colour-ink)">
+      Two RNN layers, stacked
+    </text>
+    {WORDS.map((word, time) => (
+      <>
+        {[
+          { y: ROWS.bottom, layer: '⁽¹⁾', fill: 'var(--colour-sky)', width: 2 },
+          { y: ROWS.top, layer: '⁽²⁾', fill: 'var(--colour-mint-pale)', width: 4 },
+        ].map((row) => (
+          <>
+            <rect
+              x={cellX(time)}
+              y={row.y}
+              width={CELL_WIDTH}
+              height={CELL_HEIGHT}
+              fill={row.fill}
+              stroke="var(--colour-ink)"
+              stroke-width={row.width}
+            />
+            <text
+              x={cellX(time) + CELL_WIDTH / 2}
+              y={row.y + 33}
+              text-anchor="middle"
+              fill="var(--colour-ink)"
+            >
+              h{SUBSCRIPTS[time]}
+              {row.layer}
+            </text>
+            {time < 2 && (
+              <path
+                d={`M${cellX(time) + CELL_WIDTH} ${row.y + 25} H${cellX(time + 1) - 2}`}
+                stroke="var(--colour-blue)"
+                stroke-width="3"
+                marker-end="url(#stacked-rnn-arrow)"
+              />
+            )}
+          </>
+        ))}
+        <path
+          d={`M${cellX(time) + CELL_WIDTH / 2} ${ROWS.bottom} V${ROWS.top + CELL_HEIGHT + 2}`}
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+          marker-end="url(#stacked-rnn-arrow)"
+        />
+        <path
+          d={`M${cellX(time) + CELL_WIDTH / 2} 410 V${ROWS.bottom + CELL_HEIGHT + 2}`}
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+          marker-end="url(#stacked-rnn-arrow)"
+        />
+        <text
+          x={cellX(time) + CELL_WIDTH / 2}
+          y="436"
+          text-anchor="middle"
+          fill="var(--colour-ink-soft)"
+        >
+          {word}
+        </text>
+      </>
+    ))}
+    <path
+      d="M370 275 H418"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+      marker-end="url(#stacked-rnn-arrow)"
+    ></path>
+    <text x="428" y="283" fill="var(--colour-ink)">
+      ŷ
+    </text>
+  </svg>
+  <p class="key">
+    Each row is one layer, drawn once for every word. Blue arrows to the right carry a layer's own
+    memory. Black arrows up carry the word, or a layer's answer, to the layer above. The small
+    number at the top, as in h₂⁽¹⁾, says which layer a cell is in.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

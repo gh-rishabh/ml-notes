@@ -1,0 +1,85 @@
+---
+/** How the layers of a deep RNN can build meaning in levels, from single words up to the whole review. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'going up a layer', color: 'var(--colour-blue)' },
+  { name: 'what the layer notices', color: 'var(--colour-yellow)' },
+];
+const boxes = [
+  {
+    name: 'Output',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-mint)',
+    says: 'A sigmoid unit reads the top layer at the last word and says positive or negative.',
+  },
+  {
+    name: 'Layer 3',
+    x: 20,
+    y: 104,
+    color: 'var(--colour-sky)',
+    says: 'The top layer can weigh everything said so far and judge the whole review.',
+  },
+  {
+    name: 'Whole review',
+    x: 230,
+    y: 104,
+    color: 'var(--colour-paper)',
+    says: 'For example: “audio is bad but display is great, overall I am happy” is positive overall.',
+  },
+  {
+    name: 'Layer 2',
+    x: 20,
+    y: 194,
+    color: 'var(--colour-sky)',
+    says: 'The middle layer reads layer 1’s answers, so it can notice phrases and sentences.',
+  },
+  {
+    name: 'Phrases',
+    x: 230,
+    y: 194,
+    color: 'var(--colour-paper)',
+    says: 'For example: “audio is bad” is a complaint about one part of the phone.',
+  },
+  {
+    name: 'Layer 1',
+    x: 20,
+    y: 284,
+    color: 'var(--colour-sky)',
+    says: 'The first layer reads the words themselves, so it notices simple signals.',
+  },
+  {
+    name: 'Single words',
+    x: 230,
+    y: 284,
+    color: 'var(--colour-paper)',
+    says: 'For example: words like love, hate, amazing and terrible.',
+  },
+  {
+    name: 'Words',
+    x: 20,
+    y: 374,
+    color: 'var(--colour-paper)',
+    says: 'The review, one word at a time.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 374], to: [85, 334], carries: 'going up a layer' },
+  { from: [85, 284], to: [85, 244], carries: 'going up a layer' },
+  { from: [85, 194], to: [85, 154], carries: 'going up a layer' },
+  { from: [85, 104], to: [85, 64], carries: 'going up a layer' },
+  { from: [150, 309], to: [230, 309], carries: 'what the layer notices' },
+  { from: [150, 219], to: [230, 219], carries: 'what the layer notices' },
+  { from: [150, 129], to: [230, 129], carries: 'what the layer notices' },
+];
+---
+
+<FlowingDiagram
+  label="A deep RNN with three layers reading a review. The words go up into layer 1, which notices single words such as love or terrible. Layer 1's answers go up into layer 2, which notices phrases such as audio is bad. Layer 2's answers go up into layer 3, which judges the whole review. The top layer goes up into the output."
+  height={434}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="This is the usual way to picture it. Nobody tells each layer what to learn, and real layers are not this tidy: the levels are a helpful idea, not a guarantee."
+/>

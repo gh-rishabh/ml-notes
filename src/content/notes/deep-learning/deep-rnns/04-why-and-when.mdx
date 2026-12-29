@@ -1,0 +1,43 @@
+---
+title: Why and when to use one
+shortTitle: Why and when
+intro: Stacked layers can build meaning in levels, from words to phrases to the whole text. They are worth it for hard tasks with lots of data, and they cost more to train.
+---
+
+## In one line
+
+Text is built in levels: words make phrases, phrases make sentences, and sentences make a review. A deep RNN has levels too, so it can learn this structure.
+
+## Meaning in levels
+
+<StackedRnnLevelsFlow />
+
+Take the phone review "Audio is bad but display is great. Overall I am happy."
+
+- **Lower layers** can pick up single words: bad, great, happy.
+- **Middle layers** can pick up phrases: "audio is bad", "display is great".
+- **Upper layers** can weigh it all: positive overall.
+
+## A building block for bigger models
+
+Stacked layers are also used inside larger systems. Translation models, for example, have an **encoder** that reads the sentence and a **decoder** that writes the translation, and both can be stacked RNNs.
+
+- Google's translation system from 2016 (GNMT) used **8 stacked LSTM layers** in the encoder and 8 in the decoder, with attention, and skip connections between layers to help training.
+- In 2020, Google replaced it with a newer design that uses a transformer to read the sentence and an RNN to write the translation.
+
+## When to try one
+
+- **The task is hard**, such as speech recognition or translation.
+- **You have a lot of data.** With little data, the extra layers learn the training examples by heart (they overfit).
+- **You have enough computing power** to train it in a sensible time.
+- **A single layer is not good enough.** Start simple, then add a layer if you need to.
+
+## The costs
+
+- **It overfits more easily.** Use dropout and regularisation, and choose the learning rate and starting weights with care.
+- **It trains more slowly**, because there are more parameters to update.
+
+## Good to know
+
+- **Stack LSTMs or GRUs, not simple RNNs.** A stack of simple RNN layers still suffers from vanishing and exploding gradients.
+- **The levels are a helpful picture, not a promise.** Nobody tells each layer what to learn, and real layers are not this tidy.

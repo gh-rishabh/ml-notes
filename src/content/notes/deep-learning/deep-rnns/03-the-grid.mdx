@@ -1,0 +1,38 @@
+---
+title: 'The grid: naming every cell'
+shortTitle: The grid
+intro: A deep RNN is a grid with time going across and layers going up. Every cell gets an address, hₜ⁽ˡ⁾, and the same simple formula.
+---
+
+## In one line
+
+Think of a spreadsheet. The columns are the words (time, **t**), and the rows are the layers (depth, **l**). Every cell has an address, like "word 3, layer 2", written h₃⁽²⁾.
+
+- The small number at the **bottom** is the word: t.
+- The small number at the **top**, in brackets, is the layer: l. It is not a power.
+
+## Try it
+
+Pick any cell to see what it reads.
+
+<StackedRnnGridExplorer />
+
+What to notice:
+
+- Every cell reads **from the left**: the same layer, one word earlier, h<sub>t−1</sub><sup>(l)</sup>.
+- Every cell reads **from below**: the same word, one layer lower, h<sub>t</sub><sup>(l−1)</sup>. In layer 1, "below" is the word itself.
+- Only the top-right cell feeds the output.
+
+## The formula
+
+<Formula>hₜ⁽ˡ⁾ = tanh(W⁽ˡ⁾ · hₜ₋₁⁽ˡ⁾ + U⁽ˡ⁾ · hₜ⁽ˡ⁻¹⁾ + b⁽ˡ⁾)</Formula>
+
+Read this as: take this layer's memory from the word before and multiply it by the memory weights W. Take the answer from the layer below and multiply it by the input weights U. Add the biases b, then squeeze each number between −1 and 1 with tanh.
+
+- In layer 1, h<sub>t</sub><sup>(0)</sup> just means the word x<sub>t</sub>.
+- **Each layer has its own W, U and b.** Within a layer, the same weights are used for every word, just as in a plain RNN.
+
+## Good to know
+
+- **Books name the weights differently.** Some swap W and U. Look at what each one multiplies: the memory from the left, or the input from below.
+- **Training follows the grid backwards.** The error flows back to the left through time and down through the layers, along many paths at once. Libraries like Keras work this out for you. The more layers there are, the harder it gets for the signal to reach the bottom, which is one reason very deep stacks are rare.

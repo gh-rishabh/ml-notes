@@ -1,0 +1,35 @@
+---
+title: How the stack works
+shortTitle: How it works
+intro: At each word, the word goes into layer 1, layer 1's answer goes into layer 2, and so on up. Each layer also keeps its own memory from word to word.
+---
+
+## In one line
+
+Every cell in the stack reads exactly **two things**: what comes up from below (the word, or the layer underneath) and what comes in from the left (its own layer's memory from the word before).
+
+## The example
+
+This is a made-up review of three words: "cat mat rat". Each word is one-hot, 3 numbers with a single 1, so cat is [1, 0, 0].
+
+- **Layer 1** has 3 units. It reads 3 numbers from below and its own 3 numbers of memory: 3 × 3 + 3 × 3 weights and 3 biases, so **21 parameters**.
+- **Layer 2** has 2 units. It reads layer 1's 3 numbers and its own 2 numbers of memory: 3 × 2 + 2 × 2 weights and 2 biases, so **12 parameters**.
+- **The output** is one sigmoid unit that reads layer 2's last answer: 2 weights and 1 bias.
+
+Layers do not need the same number of units.
+
+## Watch it work, cell by cell
+
+<StackedRnnStepDemo />
+
+What to notice:
+
+- Each cell lights up only after the two cells it reads: the one on its left and the one below it.
+- **Layer 2 never sees the words.** It only sees layer 1's answers, which is why it can work at a higher level.
+- At the first word, there is no memory yet, so each layer starts from zeros.
+- For a whole-review answer like this one, only the **top-right cell** feeds the output.
+
+## Good to know
+
+- **The order does not change the numbers.** Here the cells go word by word. Keras runs layer 1 over all the words first, then layer 2. Both give the same answers, because every cell only needs the cell on its left and the cell below it.
+- **The weights here are an untrained sample**, so the final 0.38 means nothing yet. Training changes the weights until the answers are useful.

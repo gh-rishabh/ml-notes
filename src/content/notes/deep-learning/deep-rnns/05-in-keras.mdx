@@ -1,0 +1,72 @@
+---
+title: Deep RNNs in Keras
+shortTitle: In Keras
+intro: In Keras, you stack recurrent layers one after another. Every layer except the last must hand up an answer for every word, with return_sequences=True.
+---
+
+## In one line
+
+Write the recurrent layers one after another, and set `return_sequences=True` on all of them except the last.
+
+## The model
+
+This model reads film reviews from the IMDB dataset, which comes with Keras. Each review is cut or padded to 100 words, using the 10,000 most common words.
+
+```python
+from tensorflow import keras
+
+layers = keras.layers
+
+model = keras.Sequential([
+    keras.Input(shape=(100,)),
+    # each word: 32 numbers
+    layers.Embedding(10000, 32),
+    # layer 1: every word up
+    layers.SimpleRNN(
+        5, return_sequences=True
+    ),
+    # layer 2: last answer only
+    layers.SimpleRNN(5),
+    layers.Dense(
+        1, activation="sigmoid"
+    ),
+])
+```
+
+## Why return_sequences matters
+
+<ReturnSequencesDiagram />
+
+- By default, a recurrent layer gives only its **last** answer.
+- The layer above needs an answer **for every word**, so every layer except the last needs `return_sequences=True`.
+- If you forget it, Keras stops with an error, because the next recurrent layer expects a whole sequence.
+- Set it on the last layer too only when you need an answer at every word, for example to tag each word in a sentence.
+
+## Counting the parameters
+
+<StackedRnnParameterExplorer />
+
+For the model above: the embedding has 10,000 × 32 = **3,20,000**, the first SimpleRNN layer has 32 × 5 + 5 × 5 + 5 = **190**, the second has 5 × 5 + 5 × 5 + 5 = **55**, and the output has 5 + 1 = **6**. That is **3,20,251** in all, which is what `model.summary()` shows.
+
+## Deep LSTMs and deep GRUs
+
+Change the layer name, and nothing else:
+
+```python
+layers.LSTM(
+    5, return_sequences=True
+),
+layers.LSTM(5),
+```
+
+```python
+layers.GRU(
+    5, return_sequences=True
+),
+layers.GRU(5),
+```
+
+## Good to know
+
+- **Dropout in recurrent layers** has two settings: `dropout` for the input from below, and `recurrent_dropout` for the memory from the left. In Keras, a non-zero `recurrent_dropout` can make LSTM and GRU layers train much more slowly on a GPU.
+- **Try the variants on your own data.** Compare one layer and two layers, of SimpleRNN, LSTM and GRU, and keep whichever does best on validation data.
