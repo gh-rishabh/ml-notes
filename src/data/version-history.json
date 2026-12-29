@@ -1,5 +1,20 @@
 [
   {
+    "topicId": "backpropagation-through-time",
+    "version": 1,
+    "date": "2026-12-29",
+    "author": "Claude",
+    "title": "Backpropagation through time",
+    "request": "This lecture has maths envolve I want from this lecture understanding I don't want that maths",
+    "removed": [],
+    "added": [
+      "Part 1: how an RNN learns, with a flowing diagram of one round of training (forward pass, guess, loss, blame back, update) and the three kinds of weights, without maths.",
+      "Part 2: blame through time, with a moving demo that follows every path the blame takes back to the output, input and memory weights for reviews of 3 to 8 words, and how all the paths are added up.",
+      "Part 3: why long sequences are hard, with an explorer of how much blame reaches each word of a 10-word review, leading to vanishing and exploding gradients and truncated backpropagation through time.",
+      "Corrected: the weights change once per review or batch, not between words; the memory weight gets no blame at step 1 because the memory coming in is zeros; biases are left out only to keep things simple."
+    ]
+  },
+  {
     "topicId": "types-of-rnn",
     "version": 1,
     "date": "2026-12-29",

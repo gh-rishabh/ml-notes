@@ -1,0 +1,30 @@
+---
+title: Blame through time
+shortTitle: Blame through time
+intro: The output weight is used once, so its blame has one short path. The input and memory weights are used at every step, so their blame comes back along many paths through time, and all of it is added up.
+---
+
+## Why an RNN is different
+
+In an ordinary network, each weight is used once. In an RNN, the same weights are used again at every time step. So when the blame goes back, it can reach a weight along **several paths**, one for each time that weight was used.
+
+<BlamePathsDemo />
+
+What to notice:
+
+- **Wₒ** has one path from the loss, with no memory links to cross. It is the easy one.
+- **Wᵢ** has one path per word. The blame for the first word has to cross every memory link on the way back.
+- **Wₕ** has one path per step from step 2 on. At step 1 the memory coming in is all zeros, so that use changes nothing.
+- A longer review means more paths: 100 words give 100 paths for Wᵢ.
+
+## Adding it all up
+
+Because it is **the same weight** at every step, the blame from all its paths is **added together** into one correction. Then each weight changes by a small step in the direction that lowers the loss:
+
+<Formula>new weight = old weight − learning rate × total blame</Formula>
+
+The blame for an early word has to travel back through the memory, one time step at a time. That is why this is called backpropagation **through time**.
+
+## When the weights change
+
+The weights change **once per review**, or once per batch of reviews, after the whole review has gone forward and the blame has gone back. They don't change between the words of a review. The next review then goes through with the new weights.

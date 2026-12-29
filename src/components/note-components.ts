@@ -190,6 +190,9 @@ import RnnParameterExplorer from './interactive/RnnParameterExplorer.astro';
 import ImageCaptionFlow from './interactive/ImageCaptionFlow.astro';
 import RnnNeuronExplorer from './interactive/RnnNeuronExplorer.astro';
 import RnnTypesDemo from './interactive/RnnTypesDemo.astro';
+import BlameDistanceExplorer from './interactive/BlameDistanceExplorer.astro';
+import BlamePathsDemo from './interactive/BlamePathsDemo.astro';
+import BpttTrainingFlow from './interactive/BpttTrainingFlow.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -200,6 +203,9 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  BlameDistanceExplorer,
+  BlamePathsDemo,
+  BpttTrainingFlow,
   TranslationOrderDiagram,
   ImageCaptionFlow,
   RnnNeuronExplorer,

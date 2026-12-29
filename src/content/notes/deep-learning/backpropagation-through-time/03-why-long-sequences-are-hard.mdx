@@ -1,0 +1,23 @@
+---
+title: Why long sequences are hard
+shortTitle: Long sequences
+intro: Blame for an early word crosses many memory links, and each link changes its size a little. Over a long way it usually fades almost to nothing, or sometimes blows up.
+---
+
+## Blame changes on every link
+
+Each time the blame crosses a memory link on its way back, it gets a little weaker or a little stronger. One link doesn't matter much, but the changes pile up. In a 10-word review, the blame for word 1 crosses 9 links.
+
+<BlameDistanceExplorer />
+
+What to notice:
+
+- If each link passes on less than all of the blame, the first words get almost none. With 50% per link, word 1 gets about 0.002 of what word 10 gets. The RNN then barely learns from the start of a review. This is the **vanishing gradient** problem.
+- If each link passes on more than all of it, the first words get a huge amount, and training jumps around. This is the **exploding gradient** problem.
+- Keeping it at exactly 100% on every link is almost impossible in a real RNN.
+
+This is why a simple RNN struggles to remember things from far back, and it is the problem that **LSTM** and **GRU** networks were built to fix.
+
+## Very long texts
+
+Following the blame back through hundreds of steps is also slow. In practice it is often stopped after a fixed number of steps. This is called **truncated backpropagation through time**.

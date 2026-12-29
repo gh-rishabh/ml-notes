@@ -1,0 +1,185 @@
+---
+/** How much blame reaches each word of a 10-word review, when every memory link keeps the same share of it. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+
+const WORDS = 10;
+const ROW = 34;
+---
+
+<blame-distance-explorer data-words={WORDS}>
+  <form autocomplete="off">
+    <RangeSlider
+      id="blame-kept"
+      name="Each memory link passes on"
+      min={0.5}
+      max={1.5}
+      step={0.1}
+      value={0.5}
+    />
+  </form>
+  <svg
+    viewBox={`0 0 480 ${44 + WORDS * ROW}`}
+    role="img"
+    aria-label=""
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="10" y="28" class="heading">
+      word
+    </text>
+    <text x="470" y="28" text-anchor="end" class="heading">
+      blame that arrives
+    </text>
+    <g data-bars></g>
+  </svg>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    A made-up 10-word review. Word 10 is the last word, right next to the loss, and word 1 is the
+    first, 9 memory links away. The slider is a simple stand-in for what happens on each link; in a
+    real RNN it changes from link to link. Each bar is shown compared with the biggest one.
+  </small>
+</blame-distance-explorer>
+
+<script>
+  import { blameLeft } from '@/lib/blame-paths';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const ROW = 34;
+  const BAR_LEFT = 110;
+  const BAR_WIDTH = 250;
+
+  const shown = (value: number) =>
+    value >= 10
+      ? value.toFixed(1)
+      : value >= 1
+        ? value.toFixed(2)
+        : value >= 0.01
+          ? value.toFixed(2)
+          : value.toFixed(4);
+
+  function add(
+    parent: Element,
+    tag: string,
+    attributes: Record<string, string | number>,
+    content?: string,
+  ) {
+    const element = document.createElementNS(NS, tag);
+    Object.entries(attributes).forEach(([name, value]) =>
+      element.setAttribute(name, String(value)),
+    );
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+  }
+
+  class BlameDistanceExplorer extends HTMLElement {
+    private words = Number(this.dataset.words);
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const kept = Number(this.querySelector<HTMLInputElement>('#blame-kept')!.value);
+      this.querySelector('output[for="blame-kept"]')!.textContent = `${Math.round(kept * 100)}%`;
+      const values = Array.from({ length: this.words }, (_, index) =>
+        blameLeft(this.words - 1 - index, kept),
+      );
+      const biggest = Math.max(...values);
+      const shape = kept < 1 ? 'fading' : kept > 1 ? 'growing' : 'steady';
+      const bars = this.querySelector('[data-bars]')!;
+      bars.replaceChildren();
+      values.forEach((value, index) => {
+        const y = 44 + index * ROW;
+        add(bars, 'text', { x: 10, y: y + 24, class: 'label' }, String(index + 1));
+        add(bars, 'rect', {
+          x: BAR_LEFT,
+          y: y + 4,
+          width: Math.max(2, (value / biggest) * BAR_WIDTH),
+          height: ROW - 10,
+          class: `bar ${shape}`,
+        });
+        add(
+          bars,
+          'text',
+          { x: 470, y: y + 24, 'text-anchor': 'end', class: 'label' },
+          shown(value),
+        );
+      });
+      const first = values[0]!;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `Blame that reaches each word, from word 1 to word 10: ${values.map(shown).join(', ')}.`,
+      );
+      this.querySelector('.result')!.textContent =
+        kept < 1
+          ? `Each link passes on ${Math.round(kept * 100)}%, so the blame fades on the way back. Word 1 gets only ${shown(first)} of what word 10 gets: the network barely learns from the start of the review. This is the vanishing gradient problem.`
+          : kept > 1
+            ? `Each link passes on ${Math.round(kept * 100)}%, so the blame grows on the way back. Word 1 gets ${shown(first)} times what word 10 gets, and training jumps around wildly. This is the exploding gradient problem.`
+            : 'Each link passes on exactly all of it, so every word gets the same blame. In a real RNN this balance is very hard to keep.';
+    }
+  }
+
+  customElements.define('blame-distance-explorer', BlameDistanceExplorer);
+</script>
+
+<style>
+  blame-distance-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 12px 10px 4px;
+  }
+
+  .heading {
+    fill: var(--colour-ink-soft);
+    font-weight: 500;
+  }
+
+  :global(blame-distance-explorer .label) {
+    fill: var(--colour-ink);
+  }
+
+  :global(blame-distance-explorer .bar) {
+    stroke: var(--colour-ink);
+  }
+
+  :global(blame-distance-explorer .bar.fading) {
+    fill: var(--colour-sky);
+  }
+
+  :global(blame-distance-explorer .bar.growing) {
+    fill: var(--colour-pink);
+  }
+
+  :global(blame-distance-explorer .bar.steady) {
+    fill: var(--colour-green);
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

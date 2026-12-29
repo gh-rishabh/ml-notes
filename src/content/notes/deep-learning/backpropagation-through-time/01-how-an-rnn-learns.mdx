@@ -1,0 +1,31 @@
+---
+title: How an RNN learns
+shortTitle: How it learns
+intro: An RNN learns the same way as any neural network. It makes a guess, measures how wrong it was, sends the blame backwards and adjusts its weights. In an RNN this is called backpropagation through time.
+---
+
+## The same loop as before
+
+Training an RNN follows the usual loop:
+
+1. **Forward pass:** a review goes in word by word, and the memory is passed from step to step.
+2. **Guess:** after the last word, the RNN guesses positive or negative.
+3. **Loss:** the guess is compared with the right answer. The loss is one number for how wrong it was.
+4. **Blame backwards:** the blame travels back from the loss to every weight, telling it how much it caused the error and which way to change.
+5. **Update:** every weight takes a small step that lowers the loss.
+
+<BpttTrainingFlow />
+
+Tap a box to see what it does. The loop runs for review after review, until the loss is small.
+
+## The example
+
+A tiny made-up dataset: three reviews of three words each, from a vocabulary of three words, **cat**, **mat** and **rat**, each labelled positive or negative. The RNN has three kinds of weights:
+
+<TermList>
+  <Term name="Wᵢ, the input weight">Reads the word at each step.</Term>
+  <Term name="Wₕ, the memory weight">Passes the memory from one step to the next.</Term>
+  <Term name="Wₒ, the output weight">Turns the last memory into the guess.</Term>
+</TermList>
+
+Training means finding values for these three that make the loss small. Biases are left out here to keep things simple. Real RNNs have them, and they learn in the same way.

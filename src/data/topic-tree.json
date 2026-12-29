@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "types-of-rnn",
+  "featuredTopicId": "backpropagation-through-time",
   "subjects": [
     {
       "id": "machine-learning",
@@ -173,6 +173,10 @@
         {
           "id": "types-of-rnn",
           "name": "Types of RNN"
+        },
+        {
+          "id": "backpropagation-through-time",
+          "name": "Backpropagation through time"
         },
         {
           "id": "cnn",

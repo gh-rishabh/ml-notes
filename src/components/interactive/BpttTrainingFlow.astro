@@ -1,0 +1,72 @@
+---
+/** One round of training an RNN as a flowing diagram: forward to the loss, blame backwards, update, next review. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'words', color: 'var(--colour-yellow)' },
+  { name: 'forward', color: 'var(--colour-blue)' },
+  { name: 'blame', color: 'var(--colour-pink-deep)' },
+  { name: 'new weights', color: 'var(--colour-green)' },
+];
+const boxes = [
+  {
+    name: 'Next review',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-yellow)',
+    says: 'A review and its right answer, such as "cat mat rat" and positive.',
+  },
+  {
+    name: 'Forward pass',
+    x: 230,
+    y: 14,
+    color: 'var(--colour-sky)',
+    says: 'The RNN reads the review word by word, passing its memory from step to step.',
+  },
+  {
+    name: 'Guess',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-sky)',
+    says: 'After the last word, the RNN guesses positive or negative.',
+  },
+  {
+    name: 'Loss',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-pink-pale)',
+    says: 'Compares the guess with the right answer: one number for how wrong it was.',
+  },
+  {
+    name: 'Blame back',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-pink-pale)',
+    says: 'The blame travels backwards from the loss, through every time step, to every weight.',
+  },
+  {
+    name: 'Update weights',
+    x: 20,
+    y: 344,
+    color: 'var(--colour-mint)',
+    says: 'Each weight adds up its blame from all the steps and takes one small step to lower the loss.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [150, 39], to: [230, 39], carries: 'words' },
+  { from: [295, 64], to: [295, 124], carries: 'forward' },
+  { from: [295, 174], to: [295, 234], carries: 'forward' },
+  { from: [295, 284], to: [295, 344], carries: 'blame' },
+  { from: [230, 369], to: [150, 369], carries: 'blame' },
+  { from: [85, 344], to: [85, 64], carries: 'new weights' },
+];
+---
+
+<FlowingDiagram
+  label="One round of training an RNN. A review goes through the forward pass to a guess. The guess is compared with the right answer to give the loss. The blame goes back through the network, the weights are updated, and the next review goes through with the new weights."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="This loop repeats for review after review, until the loss is small."
+/>
