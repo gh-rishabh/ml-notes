@@ -1,0 +1,36 @@
+---
+title: Two ways to score
+shortTitle: Two ways
+intro: Bahdanau and Luong attention both mix the encoder states with softmax weights. They differ in how they score each input word, which decoder state they use, and where the context goes.
+---
+
+**Read first:** this topic builds on the [attention mechanism](/notes/deep-learning/attention-mechanism/why-attention/).
+
+## In one line
+
+Every attention method answers the same question: **how useful is each input word right now?** Bahdanau answers it with a small neural network; Luong answers it with a quick multiply-and-add.
+
+## What stays the same
+
+At decoder step i, both methods:
+
+1. give every input word j a **score** e<sub>ij</sub>,
+2. turn the scores into **weights** with softmax: α<sub>ij</sub> = softmax(e<sub>ij</sub>),
+3. build the **context**: c<sub>i</sub> = Σⱼ α<sub>ij</sub>·h<sub>j</sub>.
+
+Only step 1, and what happens with the context afterwards, is different.
+
+## Side by side
+
+<BahdanauLuongDiagram />
+
+Three differences:
+
+1. **Which decoder state.** Bahdanau scores with the **previous** state s<sub>i−1</sub>; Luong first runs the LSTM and scores with the **current** state s<sub>i</sub>.
+2. **How to score.** Bahdanau uses a small **neural network**; Luong uses a **dot product**.
+3. **Where the context goes.** Bahdanau feeds it **into** the LSTM; Luong joins it to the LSTM's **output**, just before choosing the word.
+
+## Good to know
+
+- The names: Bahdanau attention is also called **additive** attention, and its small network the **alignment model**. Luong attention is also called **multiplicative** attention.
+- Both come from 2014–2015 papers on translation, and both led to the attention used in Transformers.

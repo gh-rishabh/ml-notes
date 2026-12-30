@@ -1,0 +1,261 @@
+---
+/**
+ * Bahdanau's additive score, worked out step by step: join the previous decoder state with every encoder state,
+ * pass through 3 tanh units, one output per word, softmax, then the context. Untrained sample weights.
+ */
+import { SOURCE_WORDS } from '@/lib/attention';
+import { PREVIOUS_DECODER_STATE, additiveScores, attend } from '@/lib/attention-scores';
+
+const { joined, hidden, scores } = additiveScores(PREVIOUS_DECODER_STATE);
+const { weights, context } = attend(scores);
+const shown = (value: number) => (value < 0 ? '−' : '') + Math.abs(value).toFixed(2);
+const list = (values: number[]) => `[${values.map(shown).join(', ')}]`;
+const top = weights.indexOf(Math.max(...weights));
+
+const says = [
+  `The decoder is about to write its first word. Bahdanau scores with the previous decoder state, s₀ = ${list(PREVIOUS_DECODER_STATE)}, and the four encoder states h, 4 numbers each.`,
+  `Join s₀ with each h into one row of 4 + 4 = 8 numbers. For “Turn”: ${list(joined[0]!)}. The four rows stack into a 4 × 8 matrix, so all four words go through the network together.`,
+  `Hidden layer: multiply each row by an 8 × 3 weight matrix and squeeze with tanh. Every word now has 3 numbers between −1 and 1.`,
+  `Output layer: multiply by a 3 × 1 weight vector v. Every word gets one score e: ${scores.map(shown).join(', ')}.`,
+  `Softmax turns the scores into weights: ${weights.map(shown).join(', ')}. “${SOURCE_WORDS[top]}” gets the most, ${shown(weights[top]!)}, but the attention is spread out, because these weights are an untrained sample. Training would sharpen it.`,
+  `Context: c₁ = ${list(context)}, the weighted mix of the four encoder states. Bahdanau feeds c₁ into the decoder LSTM together with the previous word and s₀, and the LSTM writes the word.`,
+];
+const summary = `Bahdanau additive scoring. Scores ${list(scores)}, weights ${list(weights)}, context ${list(context)}.`;
+---
+
+<additive-score-demo data-says={JSON.stringify(says)} role="group" aria-label={summary}>
+  <p class="state">s₀ = {list(PREVIOUS_DECODER_STATE)}</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Word</th>
+        <th scope="col">3 hidden units</th>
+        <th scope="col">e</th>
+        <th scope="col">α</th>
+      </tr>
+    </thead>
+    <tbody>
+      {SOURCE_WORDS.map((word, index) => (
+        <tr>
+          <th scope="row" data-stage="1">
+            {word}
+          </th>
+          <td data-stage="2">{list(hidden[index]!)}</td>
+          <td data-stage="3">{shown(scores[index]!)}</td>
+          <td data-stage="4">
+            {shown(weights[index]!)}
+            <span class="bar" style={`width: ${(weights[index]! * 100).toFixed(0)}%`} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="sum" data-stage="5">
+    c₁ = {list(context)} → into the LSTM
+  </p>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    Columns fill in from left to right as each layer is worked out; the column being worked out now
+    is yellow. Longer bars mean more attention. The decoder state, the encoder states and the
+    network weights are a made-up, untrained sample.
+  </small>
+</additive-score-demo>
+
+<script>
+  const SLOW_STEPS = 2;
+
+  class AdditiveScoreDemo extends HTMLElement {
+    private says: string[] = JSON.parse(this.dataset.says!);
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    private get last() {
+      return this.says.length - 1;
+    }
+
+    connectedCallback() {
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(this.last, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.last) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.last : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.last;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 6500 : 5600,
+      );
+    }
+
+    private draw() {
+      this.querySelectorAll<HTMLElement>('[data-stage]').forEach((cell) => {
+        const stage = Number(cell.dataset.stage);
+        cell.classList.toggle('hidden', stage > this.position);
+        cell.classList.toggle('current', stage === this.position);
+      });
+      this.explanation.textContent = `Step ${this.position + 1} of ${this.says.length}. ${this.says[this.position]}`;
+    }
+  }
+
+  customElements.define('additive-score-demo', AdditiveScoreDemo);
+</script>
+
+<style>
+  additive-score-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .state {
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: var(--line);
+    background: var(--colour-lilac);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  additive-score-demo table {
+    width: calc(100% - 16px);
+    margin: 8px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  additive-score-demo th,
+  additive-score-demo td {
+    padding: 7px 4px;
+    border-bottom: var(--line);
+    text-align: left;
+    font-size: 14px;
+  }
+
+  thead th {
+    color: var(--colour-ink-soft);
+  }
+
+  .hidden {
+    color: transparent;
+  }
+
+  .hidden .bar {
+    visibility: hidden;
+  }
+
+  .current {
+    background: var(--colour-yellow);
+  }
+
+  .bar {
+    display: block;
+    height: 9px;
+    margin-top: 3px;
+    background: var(--colour-blue);
+  }
+
+  .sum {
+    margin: 0 8px 10px;
+    padding: 8px 10px;
+    background: var(--colour-mint);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sum.hidden {
+    background: var(--colour-line);
+  }
+
+  .explanation {
+    min-height: 7em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  .controls button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .controls button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    .controls button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

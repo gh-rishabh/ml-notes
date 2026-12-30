@@ -114,6 +114,7 @@ import DeepEncoderDecoderDiagram from './diagrams/DeepEncoderDecoderDiagram.astr
 import StaticVsDynamicContextDiagram from './diagrams/StaticVsDynamicContextDiagram.astro';
 import AttentionHeatmap from './diagrams/AttentionHeatmap.astro';
 import AttentionTimelineDiagram from './diagrams/AttentionTimelineDiagram.astro';
+import BahdanauLuongDiagram from './diagrams/BahdanauLuongDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -236,6 +237,9 @@ import EmbeddingSizeExplorer from './interactive/EmbeddingSizeExplorer.astro';
 import AttentionFlow from './interactive/AttentionFlow.astro';
 import AttentionStepDemo from './interactive/AttentionStepDemo.astro';
 import AttentionWeightsExplorer from './interactive/AttentionWeightsExplorer.astro';
+import AdditiveScoreDemo from './interactive/AdditiveScoreDemo.astro';
+import DotProductScoreExplorer from './interactive/DotProductScoreExplorer.astro';
+import ScorerParameterExplorer from './interactive/ScorerParameterExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -246,6 +250,10 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  BahdanauLuongDiagram,
+  AdditiveScoreDemo,
+  DotProductScoreExplorer,
+  ScorerParameterExplorer,
   StaticVsDynamicContextDiagram,
   AttentionHeatmap,
   AttentionTimelineDiagram,

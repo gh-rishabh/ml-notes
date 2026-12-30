@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "attention-mechanism",
+  "featuredTopicId": "bahdanau-vs-luong-attention",
   "subjects": [
     {
       "id": "machine-learning",
@@ -209,6 +209,10 @@
         {
           "id": "attention-mechanism",
           "name": "Attention mechanism"
+        },
+        {
+          "id": "bahdanau-vs-luong-attention",
+          "name": "Bahdanau vs Luong attention"
         },
         {
           "id": "cnn",

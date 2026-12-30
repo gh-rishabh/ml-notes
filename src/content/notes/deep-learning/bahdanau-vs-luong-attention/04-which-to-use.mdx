@@ -1,0 +1,52 @@
+---
+title: Which one to use
+shortTitle: Which to use
+intro: Dot-product scoring is much cheaper and gives similar quality. That, plus one small fix for large vectors, is why the Transformer is built on scaled dot-product attention.
+---
+
+## In one line
+
+Both work. **Dot-product attention is cheaper**, so it won, once it was scaled for large vectors.
+
+## Side by side
+
+<SideBySide
+  left="Bahdanau"
+  right="Luong"
+  rows={[
+    { name: 'Decoder state used', left: 'Previous, sᵢ₋₁', right: 'Current, sᵢ' },
+    { name: 'Score', left: 'Small neural network (additive)', right: 'Dot product (multiplicative)' },
+    { name: 'Extra numbers to learn', left: 'Yes', right: 'None for dot' },
+    { name: 'Context goes', left: 'Into the LSTM', right: 'Joined to the output' },
+    { name: 'Speed', left: 'Slower', right: 'Faster' },
+  ]}
+/>
+
+## The cost of scoring
+
+<ScorerParameterExplorer />
+
+## Luong had three scores, not one
+
+| Name | Score | Learns |
+| --- | --- | --- |
+| Dot | s · h | Nothing |
+| General | sᵀ · W · h | One matrix W |
+| Concat | vᵀ · tanh(W · [s; h]) | Like Bahdanau |
+
+"General" adds a learned matrix, so it also works when s and h have different sizes. Dot and general together are what "multiplicative attention" usually means.
+
+## Which is better?
+
+- **Speed:** dot product, clearly.
+- **Quality:** about the same. Luong's paper beat its own earlier results on English ↔ German, which was not a like-for-like contest with Bahdanau. A large 2017 study of translation models (Britz and others) even found additive attention slightly better.
+- **Large vectors:** with big states, dot products get very large, softmax puts nearly all the weight on one word, and training suffers. That is where additive attention did better.
+
+## The fix, and the Transformer
+
+The Transformer (2017) **divides every dot product by √d**, where d is the vector size. This keeps the scores in a sensible range and keeps the speed of the dot product. It is called **scaled dot-product attention**, and it is the heart of every Transformer.
+
+## Good to know
+
+- **Luong also proposed local attention**: look only at a window of input words around a predicted position, instead of every word, to save work on long inputs.
+- **The ideas carry over.** Scores, softmax weights and a weighted sum: Transformers use exactly these three steps, just without the RNN.

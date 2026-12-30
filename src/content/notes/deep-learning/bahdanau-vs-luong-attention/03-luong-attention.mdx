@@ -1,0 +1,46 @@
+---
+title: Luong attention
+shortTitle: Luong
+intro: Luong attention runs the decoder step first, then scores each input word with a dot product against the new decoder state. Nothing extra is learned, and the context is joined to the output.
+---
+
+## In one line
+
+To see how well two vectors match, **multiply them number by number and add**: the dot product.
+
+## Two changes
+
+1. **Use the current state.** The decoder LSTM first makes its new state s<sub>i</sub> from s<sub>i−1</sub> and the previous word. Scoring with s<sub>i</sub> uses more up-to-date information than s<sub>i−1</sub>.
+2. **Drop the network.** Score with e<sub>ij</sub> = s<sub>i</sub> · h<sub>j</sub>. Vectors that point the same way give a big number, and vectors that point apart give a small or negative one.
+
+## Try it
+
+The decoder has just made its state s₁ for "लाइट". Move the sliders to change it.
+
+<DotProductScoreExplorer />
+
+What to notice:
+
+- With s₁, **"lights" wins** clearly, and there are no weights to train for the score.
+- Push the sliders towards the signs of another word's numbers, and the attention moves to that word.
+
+## The steps
+
+1. The LSTM makes s<sub>i</sub> from s<sub>i−1</sub> and the previous word.
+2. Score: e<sub>ij</sub> = s<sub>i</sub> · h<sub>j</sub>.
+3. Softmax gives α<sub>ij</sub>; the weighted sum gives c<sub>i</sub>.
+4. Join [c<sub>i</sub>; s<sub>i</sub>], pass it through a small layer with tanh to get h̃<sub>i</sub>, then softmax over the vocabulary picks the word.
+
+<Formula>e<sub>ij</sub> = s<sub>i</sub> · h<sub>j</sub></Formula>
+
+Read this as: multiply the decoder state and the encoder state number by number, and add up the results.
+
+<Formula>h̃<sub>i</sub> = tanh(W<sub>c</sub> · [c<sub>i</sub>; s<sub>i</sub>])</Formula>
+
+Read this as: join the context with the decoder state and pass them through one layer; the word is chosen from this.
+
+## Good to know
+
+- **The dot product needs equal sizes.** s<sub>i</sub> and h<sub>j</sub> must have the same number of numbers.
+- **It is not pure similarity.** Longer vectors give bigger dot products even when they point the same way. Cosine similarity removes the length; attention keeps it, and the model learns to use it.
+- **The context still reaches the next step.** With Luong's "input feeding", h̃<sub>i</sub> is also joined to the next step's input, so the decoder remembers where it looked.

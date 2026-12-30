@@ -1,0 +1,168 @@
+---
+/** Change the decoder's current state and watch Luong's dot-product scores and the attention weights follow it. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+import { SOURCE_WORDS } from '@/lib/attention';
+import { CURRENT_DECODER_STATE } from '@/lib/attention-scores';
+---
+
+<dot-product-score-explorer>
+  <form autocomplete="off">
+    {CURRENT_DECODER_STATE.map((value, index) => (
+      <RangeSlider
+        id={`dot-state-${index}`}
+        name={`Decoder state, number ${index + 1}`}
+        min={-1}
+        max={1}
+        step={0.1}
+        value={value}
+      />
+    ))}
+    <button type="button" data-reset>
+      Back to s₁
+    </button>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        {SOURCE_WORDS.map((word) => (
+          <th scope="col">{word}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-scores>
+        <th scope="row">s · h</th>
+        {SOURCE_WORDS.map(() => (
+          <td />
+        ))}
+      </tr>
+      <tr data-weights>
+        <th scope="row">α</th>
+        {SOURCE_WORDS.map(() => (
+          <td>
+            <span class="value" />
+            <span class="bar" />
+          </td>
+        ))}
+      </tr>
+    </tbody>
+  </table>
+  <p class="result" aria-live="polite"></p>
+</dot-product-score-explorer>
+
+<script>
+  import { SAMPLE_ENCODER_STATES, SOURCE_WORDS } from '@/lib/attention';
+  import { CURRENT_DECODER_STATE, attend, dotScores } from '@/lib/attention-scores';
+
+  const shown = (value: number) => (value < 0 ? '−' : '') + Math.abs(value).toFixed(2);
+
+  class DotProductScoreExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.querySelector('[data-reset]')!.addEventListener('click', () => {
+        CURRENT_DECODER_STATE.forEach((value, index) => {
+          this.querySelector<HTMLInputElement>(`#dot-state-${index}`)!.value = String(value);
+        });
+        this.update();
+      });
+      this.update();
+    }
+
+    private update() {
+      const state = CURRENT_DECODER_STATE.map((_, index) => {
+        const slider = this.querySelector<HTMLInputElement>(`#dot-state-${index}`)!;
+        this.querySelector(`output[for="dot-state-${index}"]`)!.textContent = shown(
+          Number(slider.value),
+        );
+        return Number(slider.value);
+      });
+      const scores = dotScores(state);
+      const { weights } = attend(scores);
+      const top = weights.indexOf(Math.max(...weights));
+      this.querySelectorAll('[data-scores] td').forEach((cell, index) => {
+        cell.textContent = shown(scores[index]!);
+      });
+      this.querySelectorAll<HTMLElement>('[data-weights] td').forEach((cell, index) => {
+        cell.querySelector('.value')!.textContent = shown(weights[index]!);
+        cell.querySelector<HTMLElement>('.bar')!.style.width = `${weights[index]! * 100}%`;
+        cell.classList.toggle('top', index === top);
+      });
+      const terms = state
+        .map((value, index) => `(${shown(value)} × ${shown(SAMPLE_ENCODER_STATES[top]![index]!)})`)
+        .join(' + ');
+      this.querySelector('.result')!.textContent =
+        `Decoder state [${state.map(shown).join(', ')}]. “${SOURCE_WORDS[top]}” matches it best: ${terms} = ${shown(scores[top]!)}, so it gets ${shown(weights[top]!)} of the attention. Nothing here is learned: the score is just multiply and add. Move a slider towards the signs of a word's state to give that word more attention.`;
+    }
+  }
+
+  customElements.define('dot-product-score-explorer', DotProductScoreExplorer);
+</script>
+
+<style>
+  dot-product-score-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 4px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  form button {
+    justify-self: start;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 16px;
+    border: var(--line);
+    background: var(--colour-paper);
+    font-weight: 600;
+  }
+
+  dot-product-score-explorer table {
+    width: calc(100% - 24px);
+    margin: 12px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+
+  dot-product-score-explorer th,
+  dot-product-score-explorer td {
+    padding: 6px 3px;
+    border-bottom: var(--line);
+    text-align: center;
+    font-size: 15px;
+  }
+
+  thead th {
+    color: var(--colour-ink-soft);
+  }
+
+  tbody th {
+    text-align: left;
+  }
+
+  td.top {
+    font-weight: 700;
+  }
+
+  .bar {
+    display: block;
+    height: 10px;
+    margin: 4px auto 0;
+    background: var(--colour-blue);
+  }
+
+  .result {
+    min-height: 6em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

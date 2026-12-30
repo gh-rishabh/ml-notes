@@ -1,0 +1,39 @@
+---
+title: Bahdanau attention
+shortTitle: Bahdanau
+intro: Bahdanau attention scores each input word with a small neural network that reads the decoder's previous state and that word's encoder state. The context then goes into the decoder LSTM.
+---
+
+## In one line
+
+Instead of guessing the right scoring formula, **let a small neural network learn it**.
+
+## Why a network
+
+The score depends on two things: the encoder state h<sub>j</sub> (the word) and the decoder's previous state s<sub>i−1</sub> (what has been written so far). Which formula should combine them? A neural network can learn almost any function from enough data, so Bahdanau put a small one there and let training find the formula.
+
+## Worked out
+
+The decoder is about to write "लाइट". The network here has 8 inputs, 3 hidden units and 1 output.
+
+<AdditiveScoreDemo />
+
+What to notice:
+
+- **Each row is [s<sub>i−1</sub>; h<sub>j</sub>]**: the same decoder state joined with a different encoder state. Only the h part changes from word to word.
+- **All four words go through together** as one 4 × 8 matrix: × 8 × 3 weights, tanh, then × 3 × 1. That gives 4 scores in one go.
+- **The weights here are untrained**, so attention is spread out. A trained network would put most of it on "lights".
+
+## The formula
+
+<Formula>e<sub>ij</sub> = vᵀ · tanh(W · [s<sub>i−1</sub>; h<sub>j</sub>] + b)</Formula>
+
+Read this as: join the previous decoder state and one encoder state, pass them through a hidden layer with tanh, and let the weights v turn the result into one number. Often written as vᵀ·tanh(W·s<sub>i−1</sub> + U·h<sub>j</sub>), which is the same thing with the matrix split into two halves.
+
+Then, as always: softmax gives α<sub>ij</sub>, the weighted sum gives c<sub>i</sub>, and the decoder LSTM reads **the previous word, s<sub>i−1</sub> and c<sub>i</sub>** to make s<sub>i</sub> and the next word.
+
+## Good to know
+
+- **The same network is used at every decoder step.** Its weights only change during backpropagation, after the whole sentence has been decoded and the loss worked out. Sharing one layer across time steps like this is called a **time-distributed** layer.
+- **The 3 hidden units are only for the example.** In the paper, the alignment model's hidden layer had 1,000 units.
+- **It is trained with everything else.** The loss flows back through the decoder, the alignment network and the encoder together.

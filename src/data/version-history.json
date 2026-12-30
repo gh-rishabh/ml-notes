@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "bahdanau-vs-luong-attention",
+    "version": 1,
+    "date": "2026-12-30",
+    "author": "Claude",
+    "title": "Bahdanau vs Luong attention",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: what both methods share, and a side-by-side drawing of one decoder step in each style: which state is used, how it is scored, and where the context goes.",
+      "Part 2: Bahdanau attention, with a moving step-by-step view of the additive score (join, 3 tanh units, one output, softmax, context) using real worked-out numbers, and the formula read out in words.",
+      "Part 3: Luong attention, with an explorer where moving the decoder state changes the dot-product scores and the weights, and the output step read out in words.",
+      "Part 4: which to use, with a side-by-side table, a calculator for how many numbers each scorer learns, Luong's three scores, and why the Transformer uses scaled dot-product attention.",
+      "Corrected: Luong proposed dot, general and concat scores, not only dot; Luong being better is not a like-for-like result, and a 2017 study found additive slightly better; the dot product needs equal sizes and is not pure similarity; the paper's alignment network had 1,000 hidden units."
+    ]
+  },
+  {
     "topicId": "attention-mechanism",
     "version": 1,
     "date": "2026-12-30",

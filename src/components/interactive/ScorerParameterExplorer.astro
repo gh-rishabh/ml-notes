@@ -1,0 +1,102 @@
+---
+/** How many numbers each attention scorer must learn, for any state size and hidden layer. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<scorer-parameter-explorer>
+  <form autocomplete="off">
+    <RangeSlider id="scorer-size" name="State size d" min={4} max={1024} step={4} value={4} />
+    <RangeSlider
+      id="scorer-hidden"
+      name="Hidden units n (additive only)"
+      min={1}
+      max={1024}
+      step={1}
+      value={3}
+    />
+  </form>
+  <ul class="rows"></ul>
+  <p class="result" aria-live="polite"></p>
+</scorer-parameter-explorer>
+
+<script>
+  import { scorerParameters } from '@/lib/attention-scores';
+
+  const shown = (value: number) => value.toLocaleString('en-IN');
+
+  class ScorerParameterExplorer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const size = Number(this.querySelector<HTMLInputElement>('#scorer-size')!.value);
+      const hiddenUnits = Number(this.querySelector<HTMLInputElement>('#scorer-hidden')!.value);
+      this.querySelector('output[for="scorer-size"]')!.textContent = String(size);
+      this.querySelector('output[for="scorer-hidden"]')!.textContent = String(hiddenUnits);
+      const counts = scorerParameters(size, hiddenUnits);
+      const rows: [string, string][] = [
+        ['Additive (Bahdanau)', shown(counts.additive)],
+        ['General (Luong)', shown(counts.general)],
+        ['Dot (Luong)', '0'],
+      ];
+      this.querySelector('.rows')!.replaceChildren(
+        ...rows.map(([label, value]) => {
+          const item = document.createElement('li');
+          const text = document.createElement('span');
+          const number = document.createElement('strong');
+          text.textContent = label;
+          number.textContent = value;
+          item.append(text, number);
+          return item;
+        }),
+      );
+      this.querySelector('.result')!.textContent =
+        `Additive: the hidden layer reads ${size} + ${size} = ${2 * size} numbers into ${hiddenUnits} units (${shown(2 * size * hiddenUnits)} weights and ${hiddenUnits} biases), then v has ${hiddenUnits} more. General: one ${size} × ${size} matrix. Dot: nothing, but the decoder and encoder states must both have ${size} numbers. A scaled dot product, as in the Transformer, divides each score by √${size} = ${Math.sqrt(size).toFixed(1)} and still learns nothing.`;
+    }
+  }
+
+  customElements.define('scorer-parameter-explorer', ScorerParameterExplorer);
+</script>
+
+<style>
+  scorer-parameter-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 6px 20px;
+    list-style: none;
+  }
+
+  :global(scorer-parameter-explorer .rows li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(scorer-parameter-explorer .rows li:last-child) {
+    border-bottom: 0;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>
