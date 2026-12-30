@@ -1,0 +1,35 @@
+---
+title: Why attention
+shortTitle: Why attention
+intro: A plain encoder–decoder squeezes the whole sentence into one fixed summary, and gives the decoder that same summary at every step. Attention lets each output word look at the input words it needs.
+---
+
+**Read first:** this topic builds on the [encoder–decoder](/notes/deep-learning/encoder-decoder/sequence-to-sequence/).
+
+## In one line
+
+Attention lets the decoder **look back at the input sentence** every time it writes a word, and focus on the part it needs right now.
+
+## Try it yourself
+
+Read this sentence once, close your eyes, and translate it into Hindi:
+
+> Although the train was delayed by nearly two hours because of heavy rain near the station, the passengers who had waited patiently on the crowded platform were finally given free tea, a short apology from the guard and a promise that the next train would leave on time.
+
+Hard, isn't it? Holding a long sentence in your head and translating it all at once is too much, even for a person.
+
+## Two problems with one summary
+
+1. **The encoder is overloaded.** It must squeeze any sentence, however long, into one fixed-size context vector. Beyond about 25–30 words, translations get much worse.
+2. **The decoder gets the same summary at every step.** To write "लाइट" it only needs "lights", and to write "बंद" it needs "turn off". It still gets one summary of the whole sentence each time, and must dig out the right part by itself.
+
+<StaticVsDynamicContextDiagram />
+
+## How people do it
+
+When you translate a long sentence, you don't memorise it first. You move through it, and at each moment you **focus** on a few words while the rest is blurry. Attention gives the decoder that same spotlight: at every step it gets a **new** context, made mostly from the input words that matter now.
+
+## Good to know
+
+- The encoder still reads the whole sentence first. What changes is that **all** its hidden states are kept, not only the last one.
+- The spotlight is not hand-made: the model **learns** where to look during training.

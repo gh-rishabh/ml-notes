@@ -1,0 +1,31 @@
+---
+title: The paper, and what came next
+shortTitle: The paper
+intro: Attention was introduced by Bahdanau, Cho and Bengio in 2014. Its simpler cousin, dot-product attention, became the heart of the Transformer and of every large language model since.
+---
+
+## In one line
+
+Attention began as a fix for translating long sentences, and grew into the main building block of modern AI.
+
+## The paper
+
+Bahdanau, Cho and Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate" (2014, published at ICLR 2015), translated English into French.
+
+- **Encoder:** a **bidirectional RNN** with GRU-style gated units, 1,000 in each direction. Each h<sub>j</sub> joins the forward and backward halves, so it has 2,000 numbers, and so does every context c<sub>i</sub>.
+- **Decoder:** its starting state s<sub>0</sub> came from the encoder's backward state at the first word, through a small layer.
+- **Output:** the next word's probability uses the previous word, the new decoder state **and** the context.
+- **Scoring:** the additive formula from part 3.
+- **Models:** RNNsearch-30 and RNNsearch-50, trained on sentences of up to 30 and 50 words.
+
+## The cost
+
+Attention works out a score for **every pair** of output step and input word. For 50 words in and 50 words out, that is 2,500 scores for one sentence. This grows quickly with length, and it is one of the main costs of attention to this day.
+
+## What came next
+
+<AttentionTimelineDiagram />
+
+- **Luong attention (2015)** scored with the decoder's **current** state and simpler formulas, such as the dot product: multiply the two vectors number by number and add.
+- **The Transformer (2017)** dropped the RNN altogether and used **only attention**, so every word can look at every other word at once.
+- **BERT, GPT and today's large language models** are all built from Transformers.

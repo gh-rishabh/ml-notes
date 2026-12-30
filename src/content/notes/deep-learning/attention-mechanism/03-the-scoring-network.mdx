@@ -1,0 +1,41 @@
+---
+title: The scoring network
+shortTitle: Scoring network
+intro: The scores come from a small neural network that reads the decoder's previous state and one encoder state. It is trained along with everything else, so nobody has to design the scoring rule by hand.
+---
+
+## In one line
+
+A tiny neural network answers one question for every input word: **"given what I have written so far, how useful is this word now?"**
+
+## What the score depends on
+
+The score e<sub>ij</sub> for output step i and input word j depends on two things:
+
+- **h<sub>j</sub>**, the encoder state for that input word: what the word is, in its context.
+- **s<sub>i−1</sub>**, the decoder's **previous** state: a summary of what has been written so far.
+
+The second one matters because the useful word depends on progress. After "लाइट" has been written, "lights" is no longer the word to look at.
+
+## The whole loop
+
+<AttentionFlow />
+
+## The formulas
+
+**Score**
+
+<Formula>e<sub>ij</sub> = vᵀ · tanh(W · s<sub>i−1</sub> + U · h<sub>j</sub>)</Formula>
+
+Read this as: a small layer reads the decoder state and the encoder state, adds them, squeezes the result with tanh, and a final set of weights v turns it into **one number**. This is called **additive attention**.
+
+**Weights**
+
+<Formula>α<sub>ij</sub> = exp(e<sub>ij</sub>) / Σₖ exp(e<sub>ik</sub>)</Formula>
+
+Read this as: softmax across the input words. Every weight is positive, and the weights for one output step add up to 1.
+
+## How it learns
+
+- **Nobody chooses the scoring rule.** A neural network can learn almost any function from enough data, so the researchers let one learn it.
+- **It trains together with the encoder and the decoder.** Backpropagation updates W, U and v along with every LSTM or GRU weight, using only pairs of translated sentences. Nobody ever labels which word goes with which.

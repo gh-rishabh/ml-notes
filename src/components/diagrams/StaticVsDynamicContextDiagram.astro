@@ -1,0 +1,180 @@
+---
+/**
+ * Without attention, one summary c feeds every decoder step. With attention, each output word gets its own mix of
+ * the input words; line thickness follows the attention weights worked out in src/lib/attention.ts.
+ */
+import { SOURCE_WORDS, TARGET_WORDS, attentionStep } from '@/lib/attention';
+
+const blockX = (index: number) => 8 + index * 118;
+const WIDTH = 108;
+const centre = (index: number) => blockX(index) + WIDTH / 2;
+const weights = TARGET_WORDS.map((_, step) => attentionStep(step).weights);
+const SHOWN = 0.15;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 496"
+    role="img"
+    aria-label="Top, without attention: the words Turn off the lights are squeezed into one summary c, and the same c goes to every Hindi word, लाइट, बंद, करो and end. Bottom, with attention: each Hindi word is joined to the English words it needs, with thicker lines for bigger weights. लाइट is joined mostly to lights, बंद to turn and off, करो mostly to turn."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="static-dynamic-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="11"
+        markerHeight="11"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+
+    <text x="8" y="26" fill="var(--colour-ink)">
+      Without attention: one summary
+    </text>
+    {SOURCE_WORDS.map((word, index) => (
+      <>
+        <rect
+          x={blockX(index)}
+          y="40"
+          width={WIDTH}
+          height="42"
+          fill="var(--colour-sky)"
+          stroke="var(--colour-ink)"
+          stroke-width="1.5"
+        />
+        <text x={centre(index)} y="68" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+      </>
+    ))}
+    <path
+      d="M240 84 V110"
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+      marker-end="url(#static-dynamic-arrow)"
+    ></path>
+    <rect
+      x="200"
+      y="112"
+      width="80"
+      height="44"
+      fill="var(--colour-yellow)"
+      stroke="var(--colour-ink)"
+      stroke-width="3"
+    ></rect>
+    <text x="240" y="142" text-anchor="middle" fill="var(--colour-ink)">
+      c
+    </text>
+    {TARGET_WORDS.map((_, index) => (
+      <path
+        d={`M240 158 L${centre(index)} 216`}
+        stroke="var(--colour-ink)"
+        stroke-width="2"
+        stroke-dasharray="6 4"
+        marker-end="url(#static-dynamic-arrow)"
+      />
+    ))}
+    {TARGET_WORDS.map((word, index) => (
+      <>
+        <rect
+          x={blockX(index)}
+          y="218"
+          width={WIDTH}
+          height="42"
+          rx="21"
+          fill="var(--colour-mint)"
+          stroke="var(--colour-ink)"
+          stroke-width="1.5"
+        />
+        <text x={centre(index)} y="246" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+      </>
+    ))}
+
+    <text x="8" y="314" fill="var(--colour-ink)">
+      With attention: a mix per word
+    </text>
+    {weights.map((row, step) =>
+      row.map((weight, source) =>
+        weight >= SHOWN ? (
+          <path
+            d={`M${centre(source)} 372 L${centre(step)} 438`}
+            stroke="var(--colour-blue)"
+            stroke-width={(1 + 10 * weight).toFixed(1)}
+            stroke-linecap="round"
+          />
+        ) : null,
+      ),
+    )}
+    {SOURCE_WORDS.map((word, index) => (
+      <>
+        <rect
+          x={blockX(index)}
+          y="328"
+          width={WIDTH}
+          height="42"
+          fill="var(--colour-sky)"
+          stroke="var(--colour-ink)"
+          stroke-width="1.5"
+        />
+        <text x={centre(index)} y="356" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+      </>
+    ))}
+    {TARGET_WORDS.map((word, index) => (
+      <>
+        <rect
+          x={blockX(index)}
+          y="440"
+          width={WIDTH}
+          height="42"
+          rx="21"
+          fill="var(--colour-mint)"
+          stroke="var(--colour-ink)"
+          stroke-width="1.5"
+        />
+        <text x={centre(index)} y="468" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+      </>
+    ))}
+  </svg>
+  <p class="key">
+    Square blue blocks are English words, rounded green blocks are Hindi words. Top: every Hindi
+    word gets the same summary c (dashed arrows). Bottom: thicker lines mean more attention; weights
+    below 0.15 are not drawn. The weights come from a made-up sample of scores.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

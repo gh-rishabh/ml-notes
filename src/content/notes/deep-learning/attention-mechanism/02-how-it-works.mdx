@@ -1,0 +1,42 @@
+---
+title: How attention works
+shortTitle: How it works
+intro: At every decoder step, each input word gets a score, softmax turns the scores into weights that add up to 1, and the context is the weighted mix of the encoder's hidden states.
+---
+
+## In one line
+
+**Score** every input word, turn the scores into **weights**, and **mix** the encoder's hidden states with those weights. Do this again for every word the decoder writes.
+
+## The names
+
+- **h<sub>j</sub>**: the encoder's hidden state at input word j (h<sub>1</sub> for "Turn" up to h<sub>4</sub> for "lights").
+- **s<sub>i</sub>**: the decoder's state at output step i.
+- **y<sub>i</sub>**: the word given to the decoder at step i (with teacher forcing, the true previous word).
+- **c<sub>i</sub>**: the context made for step i.
+- **α<sub>ij</sub>**: the weight, how much output step i looks at input word j.
+
+## One step, worked out
+
+The decoder has written "लाइट". Here it works out the next word, "बंद".
+
+<AttentionStepDemo />
+
+What to notice:
+
+- **Every input word gets a score**, then softmax turns the four scores into weights that add up to 1.
+- **The context is a mix.** "बंद" comes from "turn off", so the weight is shared between two words.
+- **The decoder now has three inputs**: the previous word, its previous state, and the new context. Without attention it had only the first two.
+
+## The formula
+
+<Formula>cᵢ = α<sub>i1</sub>·h₁ + α<sub>i2</sub>·h₂ + α<sub>i3</sub>·h₃ + α<sub>i4</sub>·h₄ = Σⱼ α<sub>ij</sub>·hⱼ</Formula>
+
+Read this as: multiply each encoder state by its weight and add them up. The weights are single numbers and the states are vectors, so c<sub>i</sub> is a vector **the same size as one h**.
+
+## Try every step
+
+<AttentionWeightsExplorer />
+
+- Every output word gets its **own** weights, so 4 words in and 4 words out need 4 × 4 = **16 weights**.
+- Tick **skip the softmax** to see why the weights must add up to 1.

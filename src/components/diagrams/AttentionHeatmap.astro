@@ -1,0 +1,139 @@
+---
+/** A grid of attention weights: one row per output word, one column per input word, darker for more attention. */
+import { REORDER_EXAMPLE, SOURCE_WORDS, TARGET_WORDS, attentionStep } from '@/lib/attention';
+
+interface Props {
+  example: 'translation' | 'reordering';
+}
+
+const { example } = Astro.props;
+const EXAMPLES = {
+  translation: {
+    rows: TARGET_WORDS,
+    columns: SOURCE_WORDS,
+    weights: TARGET_WORDS.map((_, step) => attentionStep(step).weights),
+    caption:
+      'Each row is one Hindi word being written, each column one English word. Darker cells and bigger numbers mean more attention, and the largest weight in each row is bold and underlined. Worked out from the made-up sample scores.',
+  },
+  reordering: {
+    rows: REORDER_EXAMPLE.target,
+    columns: REORDER_EXAMPLE.source,
+    weights: REORDER_EXAMPLE.weights,
+    caption:
+      'An illustration, not real model output: French puts the adjectives after the noun, so the darkest cells run from the bottom left to the top right instead of down the diagonal. The paper shows real grids like this.',
+  },
+};
+const { rows, columns, weights, caption } = EXAMPLES[example];
+const label = `Attention weights. ${rows
+  .map(
+    (row, index) =>
+      `${row}: mostly ${columns[weights[index]!.indexOf(Math.max(...weights[index]!))]} (${Math.max(...weights[index]!).toFixed(2)})`,
+  )
+  .join('. ')}.`;
+const shade = (weight: number) =>
+  `color-mix(in srgb, var(--colour-blue) ${Math.round(weight * 100)}%, var(--colour-paper))`;
+---
+
+<figure class="heatmap">
+  <table aria-label={label}>
+    <thead>
+      <tr>
+        <th scope="col">
+          <span class="visually-hidden">Output word</span>
+        </th>
+        {columns.map((column) => (
+          <th scope="col">{column}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row, rowIndex) => {
+        const largest = Math.max(...weights[rowIndex]!);
+        return (
+          <tr>
+            <th scope="row">{row}</th>
+            {weights[rowIndex]!.map((weight) => (
+              <td
+                class:list={[{ strong: weight > 0.55, top: weight === largest }]}
+                style={`background: ${shade(weight)}`}
+              >
+                {weight.toFixed(2)}
+              </td>
+            ))}
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .heatmap {
+    margin: 0;
+    padding: 16px 12px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .heatmap table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 3px;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .heatmap th,
+  .heatmap td {
+    padding: 4px 2px;
+    border: 0;
+    text-align: center;
+  }
+
+  .heatmap thead th {
+    color: var(--colour-ink-soft);
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+
+  .heatmap tbody th {
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .heatmap thead th:first-child {
+    width: 27%;
+  }
+
+  .heatmap td {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .heatmap td.strong {
+    color: var(--colour-paper);
+  }
+
+  .heatmap td.top {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  figcaption {
+    margin: 12px 4px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

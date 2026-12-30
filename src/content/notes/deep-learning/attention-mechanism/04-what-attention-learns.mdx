@@ -1,0 +1,36 @@
+---
+title: What attention learns
+shortTitle: What it learns
+intro: Because every weight is a number between 0 and 1, you can draw them as a grid and see which input words each output word looked at. Attention also keeps long sentences from falling apart.
+---
+
+## In one line
+
+The weights are a **picture of the model's focus**: one row per output word, one column per input word.
+
+## Our example as a grid
+
+<AttentionHeatmap example="translation" />
+
+- "लाइट" looks mostly at "lights".
+- "बंद" looks at "Turn" and "off" together.
+- "करो" looks mostly at "Turn".
+- "⟨end⟩" spreads its attention out, because no single word decides it.
+
+## It follows the word order of each language
+
+English says "European Economic Area"; French says "zone économique européenne", with the adjectives after the noun. The paper showed real grids where the bright cells follow this reversed order: nobody taught the model the grammar, it found the alignment itself.
+
+<AttentionHeatmap example="reordering" />
+
+## Long sentences no longer fall apart
+
+The paper plotted translation quality (BLEU score) against sentence length:
+
+- **Without attention**, quality fell sharply once sentences grew past about 20–30 words.
+- **With attention** (trained on sentences of up to 50 words), quality stayed roughly level even for long sentences.
+
+## Good to know
+
+- **"Alignment" is the paper's word** for which input word goes with which output word. Attention learns a soft alignment: a share of attention for each word, not a single pick.
+- **Be careful reading too much into the grid.** It shows where the weights went, which is a useful hint, but not a full explanation of why the model chose a word.

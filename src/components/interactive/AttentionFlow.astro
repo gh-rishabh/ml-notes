@@ -1,0 +1,81 @@
+---
+/** One attention step as a flowing diagram: score every encoder state, softmax, weighted sum, then the decoder. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'encoder states', color: 'var(--colour-blue)' },
+  { name: 'decoder state', color: 'var(--colour-lilac)' },
+  { name: 'scores', color: 'var(--colour-pink)' },
+  { name: 'weights', color: 'var(--colour-yellow)' },
+  { name: 'context', color: 'var(--colour-green)' },
+];
+const boxes = [
+  {
+    name: 'Encoder states',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-sky)',
+    says: 'h₁ to h₄: one hidden state for every input word. They are worked out once, before the decoder starts.',
+  },
+  {
+    name: 'Score network',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-paper)',
+    says: 'A small network that gives one score for every input word: how useful is this word for the next output word?',
+  },
+  {
+    name: 'Previous s',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-lilac)',
+    says: 'The decoder’s state from the step before: a summary of what it has written so far.',
+  },
+  {
+    name: 'Softmax',
+    x: 20,
+    y: 234,
+    color: 'var(--colour-paper)',
+    says: 'Turns the scores into weights α that are all positive and add up to 1.',
+  },
+  {
+    name: 'Weighted sum',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-paper)',
+    says: 'Multiplies each encoder state by its weight and adds them up.',
+  },
+  {
+    name: 'Context c',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-mint)',
+    says: 'A fresh context vector for this step only, the same size as one encoder state.',
+  },
+  {
+    name: 'Decoder',
+    x: 20,
+    y: 344,
+    color: 'var(--colour-paper)',
+    says: 'Reads the previous word, its previous state and the new context, then writes the next word.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 64], to: [85, 124], carries: 'encoder states' },
+  { from: [230, 149], to: [150, 149], carries: 'decoder state' },
+  { from: [85, 174], to: [85, 234], carries: 'scores' },
+  { from: [150, 259], to: [230, 259], carries: 'weights' },
+  { from: [150, 60], to: [238, 234], carries: 'encoder states' },
+  { from: [295, 284], to: [295, 344], carries: 'context' },
+  { from: [230, 369], to: [150, 369], carries: 'context' },
+];
+---
+
+<FlowingDiagram
+  label="One attention step. The encoder states and the decoder's previous state go into a score network, which gives a score for every input word. Softmax turns the scores into weights. A weighted sum of the encoder states, using those weights, gives the context vector, which goes into the decoder."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="This whole loop runs again for every word the decoder writes, so every word gets its own context."
+/>

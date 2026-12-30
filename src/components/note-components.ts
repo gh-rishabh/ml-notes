@@ -111,6 +111,9 @@ import StreamingLatencyDiagram from './diagrams/StreamingLatencyDiagram.astro';
 import SequenceLengthsDiagram from './diagrams/SequenceLengthsDiagram.astro';
 import EncoderDecoderOverviewDiagram from './diagrams/EncoderDecoderOverviewDiagram.astro';
 import DeepEncoderDecoderDiagram from './diagrams/DeepEncoderDecoderDiagram.astro';
+import StaticVsDynamicContextDiagram from './diagrams/StaticVsDynamicContextDiagram.astro';
+import AttentionHeatmap from './diagrams/AttentionHeatmap.astro';
+import AttentionTimelineDiagram from './diagrams/AttentionTimelineDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -230,6 +233,9 @@ import Seq2SeqDecoderDemo from './interactive/Seq2SeqDecoderDemo.astro';
 import Seq2SeqLossExplorer from './interactive/Seq2SeqLossExplorer.astro';
 import InputReversalExplorer from './interactive/InputReversalExplorer.astro';
 import EmbeddingSizeExplorer from './interactive/EmbeddingSizeExplorer.astro';
+import AttentionFlow from './interactive/AttentionFlow.astro';
+import AttentionStepDemo from './interactive/AttentionStepDemo.astro';
+import AttentionWeightsExplorer from './interactive/AttentionWeightsExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -240,6 +246,12 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  StaticVsDynamicContextDiagram,
+  AttentionHeatmap,
+  AttentionTimelineDiagram,
+  AttentionFlow,
+  AttentionStepDemo,
+  AttentionWeightsExplorer,
   SequenceLengthsDiagram,
   EncoderDecoderOverviewDiagram,
   DeepEncoderDecoderDiagram,

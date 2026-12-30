@@ -1,0 +1,81 @@
+---
+/** From one fixed summary to large language models: the main steps in the story of attention. */
+const STEPS = [
+  { year: '2014', title: 'Encoder–decoder', detail: 'one fixed summary' },
+  { year: '2014', title: 'Bahdanau attention', detail: 'a new mix every step' },
+  { year: '2015', title: 'Luong attention', detail: 'simpler dot scores' },
+  { year: '2017', title: 'Transformer', detail: 'attention, no RNN' },
+  { year: '2018+', title: 'BERT, GPT, LLMs', detail: 'built on transformers' },
+];
+const ROW = 84;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox={`0 0 480 ${STEPS.length * ROW}`}
+    role="img"
+    aria-label={STEPS.map((step) => `${step.year}: ${step.title}, ${step.detail}`).join('. ') + '.'}
+    fill="none"
+    font-size="23"
+  >
+    {STEPS.map((step, index) => (
+      <>
+        {index < STEPS.length - 1 && (
+          <path
+            d={`M48 ${index * ROW + 58} V${(index + 1) * ROW + 8}`}
+            stroke="var(--colour-ink)"
+            stroke-width="2.5"
+          />
+        )}
+        <rect
+          x="8"
+          y={index * ROW + 8}
+          width="80"
+          height="50"
+          fill={index === 1 ? 'var(--colour-yellow)' : 'var(--colour-paper)'}
+          stroke="var(--colour-ink)"
+          stroke-width={index === 1 ? 4 : 1.5}
+        />
+        <text
+          x="48"
+          y={index * ROW + 41}
+          text-anchor="middle"
+          fill="var(--colour-ink)"
+          font-weight="600"
+        >
+          {step.year}
+        </text>
+        <text x="104" y={index * ROW + 30} fill="var(--colour-ink)" font-weight="600">
+          {step.title}
+        </text>
+        <text x="104" y={index * ROW + 58} fill="var(--colour-ink-soft)">
+          {step.detail}
+        </text>
+      </>
+    ))}
+  </svg>
+  <p class="key">The step with the thick yellow box is the one explained in this topic.</p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

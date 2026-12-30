@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "encoder-decoder",
+  "featuredTopicId": "attention-mechanism",
   "subjects": [
     {
       "id": "machine-learning",
@@ -205,6 +205,10 @@
         {
           "id": "encoder-decoder",
           "name": "Encoder–decoder (seq2seq)"
+        },
+        {
+          "id": "attention-mechanism",
+          "name": "Attention mechanism"
         },
         {
           "id": "cnn",

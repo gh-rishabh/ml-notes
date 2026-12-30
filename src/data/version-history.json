@@ -1,5 +1,22 @@
 [
   {
+    "topicId": "attention-mechanism",
+    "version": 1,
+    "date": "2026-12-30",
+    "author": "Claude",
+    "title": "Attention mechanism",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why attention, with a try-it-yourself long sentence and a drawing of one fixed summary next to a new mix for every output word.",
+      "Part 2: how attention works, with a moving step-by-step view that scores each word, applies softmax and builds the context for “बंद” with real worked-out numbers, the formula read out in words, and an explorer for every decoder step with a skip-the-softmax switch.",
+      "Part 3: the scoring network, with a flowing diagram of the whole loop and the additive score and softmax formulas read out in words.",
+      "Part 4: what attention learns, with heat maps of the weights for our example and a reordering illustration, and the effect on long sentences.",
+      "Part 5: the 2014 paper's details, the cost of attention, and a timeline to Luong attention, the Transformer and large language models.",
+      "Corrected: the score network gives raw scores and a softmax turns them into weights; the paper used GRU-style units in a bidirectional encoder, not LSTMs; with a bidirectional encoder each state and context has twice the units; the context also feeds the output layer."
+    ]
+  },
+  {
     "topicId": "encoder-decoder",
     "version": 1,
     "date": "2026-12-30",

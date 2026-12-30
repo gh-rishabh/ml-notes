@@ -1,0 +1,190 @@
+---
+/** Pick the word being written and see its scores, its softmax weights and its context vector; or skip the softmax to see why it is needed. */
+import { SOURCE_WORDS, TARGET_WORDS } from '@/lib/attention';
+---
+
+<attention-weights-explorer>
+  <div class="group" role="group" aria-label="Word being written">
+    {TARGET_WORDS.map((word, index) => (
+      <button type="button" data-step={index} aria-pressed={index === 0 ? 'true' : 'false'}>
+        {word}
+      </button>
+    ))}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        {SOURCE_WORDS.map((word) => (
+          <th scope="col">{word}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-scores>
+        <th scope="row">score</th>
+        {SOURCE_WORDS.map(() => (
+          <td />
+        ))}
+      </tr>
+      <tr data-weights>
+        <th scope="row">weight</th>
+        {SOURCE_WORDS.map(() => (
+          <td>
+            <span class="value" />
+            <span class="bar" />
+          </td>
+        ))}
+      </tr>
+    </tbody>
+  </table>
+  <label class="toggle">
+    <input type="checkbox" data-raw />
+    Skip the softmax, and use the raw scores as weights
+  </label>
+  <p class="result" aria-live="polite"></p>
+</attention-weights-explorer>
+
+<script>
+  import {
+    SAMPLE_ENCODER_STATES,
+    SAMPLE_SCORES,
+    SOURCE_WORDS,
+    TARGET_WORDS,
+    attentionStep,
+    contextVector,
+  } from '@/lib/attention';
+
+  const shown = (value: number) => (value < 0 ? '−' : '') + Math.abs(value).toFixed(2);
+  const list = (values: number[]) => `[${values.map(shown).join(', ')}]`;
+
+  class AttentionWeightsExplorer extends HTMLElement {
+    private step = 0;
+
+    connectedCallback() {
+      this.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.step = Number(button.dataset.step);
+          this.querySelectorAll('[data-step]').forEach((other) =>
+            other.setAttribute('aria-pressed', String(other === button)),
+          );
+          this.update();
+        }),
+      );
+      this.querySelector('[data-raw]')!.addEventListener('change', () => this.update());
+      this.update();
+    }
+
+    private update() {
+      const raw = this.querySelector<HTMLInputElement>('[data-raw]')!.checked;
+      const { scores, weights } = attentionStep(this.step);
+      const used = raw ? SAMPLE_SCORES[this.step]! : weights;
+      const context = contextVector(used, SAMPLE_ENCODER_STATES);
+      const total = used.reduce((sum, value) => sum + value, 0);
+      const largest = Math.max(...used);
+      this.querySelectorAll('[data-scores] td').forEach((cell, index) => {
+        cell.textContent = shown(scores[index]!);
+      });
+      this.querySelectorAll<HTMLElement>('[data-weights] td').forEach((cell, index) => {
+        cell.querySelector('.value')!.textContent = shown(used[index]!);
+        cell.querySelector<HTMLElement>('.bar')!.style.width =
+          `${Math.min(100, (used[index]! / Math.max(1, largest)) * 100)}%`;
+        cell.classList.toggle('top', used[index] === largest);
+      });
+      const word = TARGET_WORDS[this.step]!;
+      const best = SOURCE_WORDS[used.indexOf(largest)]!;
+      this.querySelector('.result')!.textContent = raw
+        ? `Without the softmax, the weights for “${word}” add up to ${shown(total)}, not 1. The context becomes ${list(context)}: its size now depends on how big the raw scores happen to be, and a negative score would subtract a word. The softmax keeps every weight positive and the total at exactly 1.`
+        : `To write “${word}”, the weights add up to ${shown(total)}. “${best}” gets the most attention, ${shown(largest)}. Context vector: ${list(context)}.${this.step === 1 ? ' “बंद” needs two words, so “Turn” and “off” share the weight.' : ''}${this.step === 3 ? ' ⟨end⟩ needs no single word, so its weights are spread out.' : ''}`;
+    }
+  }
+
+  customElements.define('attention-weights-explorer', AttentionWeightsExplorer);
+</script>
+
+<style>
+  attention-weights-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: var(--line);
+  }
+
+  .group button {
+    min-height: 46px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .group button + button {
+    border-left: var(--line);
+  }
+
+  .group button[aria-pressed='true'] {
+    background: var(--colour-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  attention-weights-explorer table {
+    width: calc(100% - 24px);
+    margin: 12px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+
+  attention-weights-explorer th,
+  attention-weights-explorer td {
+    padding: 6px 3px;
+    border-bottom: var(--line);
+    text-align: center;
+    font-size: 15px;
+  }
+
+  thead th {
+    color: var(--colour-ink-soft);
+  }
+
+  tbody th {
+    text-align: left;
+  }
+
+  td.top {
+    font-weight: 700;
+  }
+
+  .bar {
+    display: block;
+    height: 10px;
+    margin: 4px auto 0;
+    background: var(--colour-blue);
+  }
+
+  .toggle {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 0 20px 12px;
+  }
+
+  .toggle input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .result {
+    min-height: 6em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>
