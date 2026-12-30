@@ -1,0 +1,172 @@
+---
+/** Set the probability the decoder gave the true word at each step, and see the cross-entropy loss per step and in total. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+import { TRAINING_PAIR, END } from '@/lib/seq2seq';
+
+const TRUE_WORDS = [...TRAINING_PAIR.hindi, END];
+const STARTS = [0.1, 0.1, 0.4];
+---
+
+<seq2seq-loss-explorer>
+  <div class="group" role="group" aria-label="Logarithm">
+    <button type="button" data-base="natural" aria-pressed="true">
+      Natural log
+    </button>
+    <button type="button" data-base="ten" aria-pressed="false">
+      Log base 10
+    </button>
+  </div>
+  <form autocomplete="off">
+    {TRUE_WORDS.map((word, index) => (
+      <RangeSlider
+        id={`loss-step-${index}`}
+        name={`Step ${index + 1}: chance of “${word}”`}
+        min={0.01}
+        max={1}
+        step={0.01}
+        value={STARTS[index]!}
+      />
+    ))}
+  </form>
+  <ul class="rows">
+    {TRUE_WORDS.map((word, index) => (
+      <li data-row={index}>
+        <span>Step {index + 1}</span>
+        <span class="track">
+          <span class="fill" />
+        </span>
+        <strong data-loss />
+      </li>
+    ))}
+  </ul>
+  <p class="result" aria-live="polite"></p>
+</seq2seq-loss-explorer>
+
+<script>
+  import { sequenceLoss, type LogBase } from '@/lib/seq2seq';
+
+  const shown = (value: number) => value.toFixed(2);
+  const BAR_FULL = 4.6;
+
+  class Seq2SeqLossExplorer extends HTMLElement {
+    private base: LogBase = 'natural';
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.querySelectorAll<HTMLButtonElement>('[data-base]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.base = button.dataset.base as LogBase;
+          this.querySelectorAll('[data-base]').forEach((other) =>
+            other.setAttribute('aria-pressed', String(other === button)),
+          );
+          this.update();
+        }),
+      );
+      this.update();
+    }
+
+    private update() {
+      const probabilities = [0, 1, 2].map((index) => {
+        const slider = this.querySelector<HTMLInputElement>(`#loss-step-${index}`)!;
+        this.querySelector(`output[for="loss-step-${index}"]`)!.textContent = shown(
+          Number(slider.value),
+        );
+        return Number(slider.value);
+      });
+      const { perStep, total, mean } = sequenceLoss(probabilities, this.base);
+      this.querySelectorAll<HTMLElement>('[data-row]').forEach((row, index) => {
+        row.querySelector<HTMLElement>('.fill')!.style.width =
+          `${Math.min(100, (perStep[index]! / BAR_FULL) * 100)}%`;
+        row.querySelector('[data-loss]')!.textContent = shown(perStep[index]!);
+      });
+      const symbol = this.base === 'natural' ? 'ln' : 'log₁₀';
+      this.querySelector('.result')!.textContent =
+        `Loss at each step = −${symbol}(chance of the true word): ${perStep.map(shown).join(' + ')} = ${shown(total)} in total, ${shown(mean)} on average. ` +
+        (this.base === 'natural'
+          ? 'Keras and PyTorch use the natural log.'
+          : 'Log base 10 gives smaller numbers, but the same order: the less likely the true word, the bigger the loss.') +
+        ' A chance of 1 costs 0; a small chance costs a lot.';
+    }
+  }
+
+  customElements.define('seq2seq-loss-explorer', Seq2SeqLossExplorer);
+</script>
+
+<style>
+  seq2seq-loss-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: var(--line);
+  }
+
+  .group button {
+    min-height: 46px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .group button + button {
+    border-left: var(--line);
+  }
+
+  .group button[aria-pressed='true'] {
+    background: var(--colour-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  form {
+    display: grid;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .rows {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 20px;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rows li {
+    display: grid;
+    grid-template-columns: 4em 1fr 3em;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .track {
+    position: relative;
+    height: 20px;
+    border: 1px solid var(--colour-line-strong);
+    background: var(--colour-paper);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--colour-pink);
+  }
+
+  .rows strong {
+    text-align: right;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

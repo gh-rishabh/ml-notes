@@ -108,6 +108,9 @@ import ReturnSequencesDiagram from './diagrams/ReturnSequencesDiagram.astro';
 import FutureContextDiagram from './diagrams/FutureContextDiagram.astro';
 import BidirectionalOutputDiagram from './diagrams/BidirectionalOutputDiagram.astro';
 import StreamingLatencyDiagram from './diagrams/StreamingLatencyDiagram.astro';
+import SequenceLengthsDiagram from './diagrams/SequenceLengthsDiagram.astro';
+import EncoderDecoderOverviewDiagram from './diagrams/EncoderDecoderOverviewDiagram.astro';
+import DeepEncoderDecoderDiagram from './diagrams/DeepEncoderDecoderDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -222,6 +225,11 @@ import StackedRnnParameterExplorer from './interactive/StackedRnnParameterExplor
 import BidirectionalContextExplorer from './interactive/BidirectionalContextExplorer.astro';
 import BidirectionalRnnDemo from './interactive/BidirectionalRnnDemo.astro';
 import BidirectionalParameterExplorer from './interactive/BidirectionalParameterExplorer.astro';
+import EncoderDecoderFlow from './interactive/EncoderDecoderFlow.astro';
+import Seq2SeqDecoderDemo from './interactive/Seq2SeqDecoderDemo.astro';
+import Seq2SeqLossExplorer from './interactive/Seq2SeqLossExplorer.astro';
+import InputReversalExplorer from './interactive/InputReversalExplorer.astro';
+import EmbeddingSizeExplorer from './interactive/EmbeddingSizeExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -232,6 +240,14 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  SequenceLengthsDiagram,
+  EncoderDecoderOverviewDiagram,
+  DeepEncoderDecoderDiagram,
+  EncoderDecoderFlow,
+  Seq2SeqDecoderDemo,
+  Seq2SeqLossExplorer,
+  InputReversalExplorer,
+  EmbeddingSizeExplorer,
   FutureContextDiagram,
   BidirectionalOutputDiagram,
   StreamingLatencyDiagram,

@@ -1,5 +1,22 @@
 [
   {
+    "topicId": "encoder-decoder",
+    "version": 1,
+    "date": "2026-12-30",
+    "author": "Claude",
+    "title": "Encoder–decoder (seq2seq)",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: sequence-to-sequence tasks, with a drawing of three translations whose lengths vary and do not match.",
+      "Part 2: the encoder and the decoder, with a big-picture drawing and a flowing diagram of the two LSTMs, the context vector, the softmax and the word that loops back.",
+      "Part 3: training, with a moving step-by-step view of teacher forcing on “Think about it → सोच लो” and a loss explorer for the natural log and log base 10.",
+      "Part 4: prediction, with a moving step-by-step view where each chosen word is fed back in, and a side-by-side comparison with training.",
+      "Part 5: embeddings (with a size explorer), deep LSTMs (with a picture of layer-to-layer states), reversing the input (with a distance explorer), the 2014 paper's facts, and the fixed-size bottleneck that leads to attention.",
+      "Corrected: the paper's vocabularies were 1,60,000 and 80,000 words; the hand-worked loss of about 2.4 uses log base 10, and libraries give 5.52; the paper used beam search; each decoder layer starts from the matching encoder layer; prediction needs a length limit; exposure bias explained."
+    ]
+  },
+  {
     "topicId": "bidirectional-rnns",
     "version": 1,
     "date": "2026-12-30",

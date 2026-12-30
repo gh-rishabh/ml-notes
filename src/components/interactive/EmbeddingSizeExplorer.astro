@@ -1,0 +1,172 @@
+---
+/** Compare a one-hot word vector with an embedding for any vocabulary size, and see the size of the embedding table. */
+const VOCABULARIES = [5, 1000, 10000, 100000, 160000];
+const DIMENSIONS = [3, 100, 300, 1000];
+---
+
+<embedding-size-explorer>
+  <p class="question">Words in the vocabulary</p>
+  <div class="group five" role="group" aria-label="Words in the vocabulary">
+    {VOCABULARIES.map((value, index) => (
+      <button type="button" data-vocabulary={value} aria-pressed={index === 3 ? 'true' : 'false'}>
+        {value.toLocaleString('en-IN')}
+      </button>
+    ))}
+  </div>
+  <p class="question">Numbers in each embedding</p>
+  <div class="group four" role="group" aria-label="Numbers in each embedding">
+    {DIMENSIONS.map((value, index) => (
+      <button type="button" data-dimensions={value} aria-pressed={index === 2 ? 'true' : 'false'}>
+        {value.toLocaleString('en-IN')}
+      </button>
+    ))}
+  </div>
+  <ul class="rows"></ul>
+  <p class="result" aria-live="polite"></p>
+</embedding-size-explorer>
+
+<script>
+  import { embeddingCounts } from '@/lib/seq2seq';
+
+  const shown = (value: number) => value.toLocaleString('en-IN');
+
+  class EmbeddingSizeExplorer extends HTMLElement {
+    private vocabulary = 100000;
+    private dimensions = 300;
+
+    connectedCallback() {
+      this.querySelectorAll<HTMLButtonElement>('[data-vocabulary]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.vocabulary = Number(button.dataset.vocabulary);
+          this.press('[data-vocabulary]', button);
+          this.update();
+        }),
+      );
+      this.querySelectorAll<HTMLButtonElement>('[data-dimensions]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.dimensions = Number(button.dataset.dimensions);
+          this.press('[data-dimensions]', button);
+          this.update();
+        }),
+      );
+      this.update();
+    }
+
+    private press(selector: string, chosen: HTMLButtonElement) {
+      this.querySelectorAll(selector).forEach((button) =>
+        button.setAttribute('aria-pressed', String(button === chosen)),
+      );
+    }
+
+    private update() {
+      const counts = embeddingCounts(this.vocabulary, this.dimensions);
+      const rows: [string, string][] = [
+        ['One-hot: numbers per word', shown(counts.oneHotLength)],
+        ['One-hot: numbers that are not 0', '1'],
+        ['Embedding: numbers per word', shown(counts.embeddingLength)],
+        ['Embedding table to learn', shown(counts.tableParameters)],
+      ];
+      this.querySelector('.rows')!.replaceChildren(
+        ...rows.map(([label, value]) => {
+          const item = document.createElement('li');
+          const text = document.createElement('span');
+          const number = document.createElement('strong');
+          text.textContent = label;
+          number.textContent = value;
+          item.append(text, number);
+          return item;
+        }),
+      );
+      const ratio = counts.oneHotLength / counts.embeddingLength;
+      this.querySelector('.result')!.textContent =
+        ratio > 1
+          ? `Each word goes in as ${shown(counts.embeddingLength)} numbers instead of ${shown(counts.oneHotLength)}, about ${shown(Math.round(ratio))} times fewer, and every one of them carries meaning. The cost is a table of ${shown(this.vocabulary)} rows × ${shown(this.dimensions)} numbers, learned during training or loaded ready-made (Word2Vec, GloVe).`
+          : `With only ${shown(this.vocabulary)} words, one-hot is no bigger than the embedding. Embeddings pay off with real vocabularies of thousands of words.`;
+    }
+  }
+
+  customElements.define('embedding-size-explorer', EmbeddingSizeExplorer);
+</script>
+
+<style>
+  embedding-size-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .question {
+    margin: 0;
+    padding: 12px 20px 6px;
+    font-weight: 600;
+  }
+
+  .group {
+    display: grid;
+    margin: 0 20px;
+    border: var(--line);
+  }
+
+  .five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .five button:nth-child(4) {
+    border-left: 0;
+  }
+
+  .five button:nth-child(n + 4) {
+    border-top: var(--line);
+  }
+
+  .four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .group button {
+    min-height: 44px;
+    padding: 2px;
+    border: 0;
+    background: var(--colour-surface);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .group button + button {
+    border-left: var(--line);
+  }
+
+  .group button[aria-pressed='true'] {
+    background: var(--colour-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  .rows {
+    margin: 12px 0 0;
+    padding: 6px 20px;
+    list-style: none;
+    border-top: var(--line);
+  }
+
+  :global(embedding-size-explorer .rows li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(embedding-size-explorer .rows li:last-child) {
+    border-bottom: 0;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

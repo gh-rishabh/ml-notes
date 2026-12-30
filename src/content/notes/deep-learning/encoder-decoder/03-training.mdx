@@ -1,0 +1,56 @@
+---
+title: Training
+shortTitle: Training
+intro: Training feeds in pairs of sentences. The decoder is given the true previous word at every step, the loss adds up the mistakes, and backpropagation updates both LSTMs together.
+---
+
+## In one line
+
+Show the model a sentence and its correct translation, measure how wrong each of its words is, and nudge every weight so it does better next time.
+
+## The data
+
+Training needs a **parallel dataset**: pairs of sentences in two languages.
+
+| English | Hindi |
+| --- | --- |
+| Think about it | सोच लो |
+| Come in | अंदर आ जाओ |
+
+Words are turned into numbers first. Here the simplest way is used, **one-hot**: the 5 English words each become 5 numbers with a single 1. The Hindi side has 5 words plus ⟨start⟩ and ⟨end⟩, so each Hindi word becomes 7 numbers.
+
+## One training example, step by step
+
+<Seq2SeqDecoderDemo mode="training" />
+
+What to notice:
+
+- **The model starts with random weights**, so its first guesses are mostly wrong.
+- **Teacher forcing:** even when the decoder picks the wrong word, the **true** word goes in at the next step. Otherwise one early mistake would spoil every step after it, and training would be slow.
+- Each step is a choice among 7 words, so it is a **7-class classification**.
+
+## The loss
+
+Each step uses **categorical cross-entropy**. With a one-hot target, only the probability of the true word counts: the loss is −log(that probability). The losses of all the steps are added up.
+
+<SideBySide
+  left="What it picked"
+  right="Chance of the true word"
+  rows={[
+    { name: '1, true “सोच”', left: '“लो”: wrong', right: '0.10' },
+    { name: '2, true “लो”', left: '“जाओ”: wrong', right: '0.10' },
+    { name: '3, true “⟨end⟩”', left: '“⟨end⟩”: right', right: '0.40' },
+  ]}
+/>
+
+Try changing those chances:
+
+<Seq2SeqLossExplorer />
+
+With the natural log, which Keras and PyTorch use, the loss is 2.30 + 2.30 + 0.92 = **5.52**. Worked out with log base 10 instead, it is 1 + 1 + 0.40 = **2.40**: smaller numbers, but the same order.
+
+## Updating the weights
+
+1. **Gradients:** backpropagation works out how much each weight added to the loss: the decoder LSTM, the Dense layer and, through the context vector, the encoder LSTM too. Both LSTMs learn **together**.
+2. **Update:** an optimiser such as Adam moves each weight a small step that lowers the loss. The **learning rate** sets the size of the step.
+3. **Next example:** "Come in → अंदर आ जाओ" goes through the updated model, and so on, many times over.

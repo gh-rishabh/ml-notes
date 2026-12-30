@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "bidirectional-rnns",
+  "featuredTopicId": "encoder-decoder",
   "subjects": [
     {
       "id": "machine-learning",
@@ -201,6 +201,10 @@
         {
           "id": "bidirectional-rnns",
           "name": "Bidirectional RNNs (BiLSTM, BiGRU)"
+        },
+        {
+          "id": "encoder-decoder",
+          "name": "Encoder–decoder (seq2seq)"
         },
         {
           "id": "cnn",

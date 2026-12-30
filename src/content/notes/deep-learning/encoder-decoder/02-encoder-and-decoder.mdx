@@ -1,0 +1,33 @@
+---
+title: The encoder and the decoder
+shortTitle: Encoder, decoder
+intro: The encoder reads the whole sentence and sums it up as a context vector. The decoder starts from that summary and writes the translation one word at a time.
+---
+
+## In one line
+
+Think of a human interpreter. First they **listen** to the whole sentence and hold its meaning in their head. Then they **speak** the translation, one word at a time. The encoder listens, the context vector is the meaning in their head, and the decoder speaks.
+
+## The big picture
+
+<EncoderDecoderOverviewDiagram />
+
+- **Encoder:** reads the input sentence, one word (token) at a time, and sums it up.
+- **Context vector:** that summary, written as a list of numbers.
+- **Decoder:** turns the summary into the output sentence, one word at a time.
+
+## Inside
+
+<EncoderDecoderFlow />
+
+- **The encoder is an LSTM** unrolled over the input words. Its outputs along the way are not used. Only its final **hidden state h** and **cell state c** matter: together they are the context vector.
+- **The decoder is a second, separate LSTM** with its own weights. Its starting h and c are set to the encoder's final h and c. That is how the decoder learns what the sentence said.
+- **Its first input is ⟨start⟩**, a special word that means "begin".
+- **At every step**, a Dense layer with one unit per output word, followed by **softmax**, gives a probability for every word in the output vocabulary.
+- **The chosen word becomes the next input**, and the decoder **stops when it writes ⟨end⟩**.
+
+## Good to know
+
+- **A GRU works too.** Then the context is only h, because a GRU has no cell state. Simple RNNs are rarely used here, because they forget long-ago words.
+- **The encoder usually starts from zeros.**
+- **⟨start⟩ and ⟨end⟩ are added to the output vocabulary**, so the decoder can read the first and write the second.

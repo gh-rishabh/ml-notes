@@ -1,0 +1,35 @@
+---
+title: Sequence in, sequence out
+shortTitle: Seq to seq
+intro: Some tasks take a sequence and give back another sequence, like translating a sentence. The hard part is that both lengths vary, and they do not have to match.
+---
+
+**Read first:** this topic builds on [What is an LSTM](/notes/deep-learning/what-is-an-lstm/why-an-lstm/) and [How an LSTM works](/notes/deep-learning/how-an-lstm-works/inside-the-cell/).
+
+## In one line
+
+A **sequence-to-sequence** (seq2seq) task takes a sequence in and gives a sequence out. The classic example is **machine translation**: an English sentence in, a Hindi sentence out.
+
+## Four kinds of data so far
+
+| Data, with an example | Network |
+| --- | --- |
+| Tables: marks → placed or not | ANN |
+| Images: a photo → which animal | CNN |
+| Sequences: a review → positive or negative | RNN, LSTM, GRU |
+| **Sequence to sequence: English → Hindi** | **Encoder–decoder** |
+
+## Why it is hard
+
+<SequenceLengthsDiagram />
+
+1. **The input length varies.** A sentence can have 2 words or 200.
+2. **The output length varies** too.
+3. **The two lengths do not have to match.** "Think about it" has 3 words, and "सोच लो" has 2.
+
+An LSTM can already read an input of any length. What is new is **writing** an output of any length, which does not depend on the input's length.
+
+## Good to know
+
+- Other seq2seq tasks include summarising a document, answering a question in words, and turning speech into text.
+- Translation is the running example in this topic, as in the 2014 paper that introduced the idea.

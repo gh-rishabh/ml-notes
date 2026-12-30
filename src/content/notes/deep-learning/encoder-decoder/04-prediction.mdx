@@ -1,0 +1,38 @@
+---
+title: Prediction
+shortTitle: Prediction
+intro: Once trained, the weights are frozen. There is no true translation any more, so the decoder feeds each word it chooses back in as its next input, until it writes ⟨end⟩.
+---
+
+## In one line
+
+To translate a new sentence, the decoder must rely on **its own words**: whatever it writes becomes its next input.
+
+## Translating "Think about it"
+
+<Seq2SeqDecoderDemo mode="prediction" />
+
+What to notice:
+
+- **Each chosen word goes back in**: "सोच" is the input for step 2, "जाओ" for step 3, and so on.
+- **The result here is wrong**, "सोच जाओ लो", because this sample model has not learned enough. A mistake at step 2 carried on into the rest.
+- **There is no loss and no update.** The weights stay as training left them.
+
+## Training and prediction side by side
+
+<SideBySide
+  left="Training"
+  right="Prediction"
+  rows={[
+    { name: 'True translation known?', left: 'Yes', right: 'No' },
+    { name: 'Next input', left: 'The true previous word (teacher forcing)', right: 'The word it just chose' },
+    { name: 'Loss and weight updates', left: 'Yes', right: 'No' },
+    { name: 'When does it stop?', left: 'At the end of the true sentence', right: 'When it writes ⟨end⟩, or at a length limit' },
+  ]}
+/>
+
+## Good to know
+
+- **Always set a length limit.** If the decoder never writes ⟨end⟩, it would go on for ever.
+- **Picking the top word each time is called greedy decoding.** It can lock in an early mistake. The 2014 paper used **beam search** instead: it keeps the few best partial translations at each step and chooses the best complete one at the end.
+- **Teacher forcing has a cost.** In training, the decoder never sees its own mistakes, so at prediction time one wrong word can lead it off track. This is called **exposure bias**. One fix, scheduled sampling, slowly mixes the model's own words into training.

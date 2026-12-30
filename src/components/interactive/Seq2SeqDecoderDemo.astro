@@ -1,0 +1,435 @@
+---
+/**
+ * The encoder reads "Think about it", then the decoder writes word by word. In training, the true previous word
+ * is fed in (teacher forcing); in prediction, the decoder's own pick is fed back in. Sample probabilities.
+ */
+import { HINDI_VOCABULARY, TRAINING_PAIR, runPrediction, runTraining } from '@/lib/seq2seq';
+
+interface Props {
+  mode: 'training' | 'prediction';
+}
+
+const { mode } = Astro.props;
+const steps = mode === 'training' ? runTraining() : runPrediction();
+const shown = (value: number) => value.toFixed(2);
+
+const says = steps.map((step, index) => {
+  const best = shown(Math.max(...step.probabilities));
+  if (mode === 'training') {
+    const correct = step.predicted === step.truth;
+    const next =
+      index < steps.length - 1
+        ? ` Teacher forcing: the next input is the true word “${step.truth}”, not “${step.predicted}”.`
+        : ' The true word was ⟨end⟩, so this example is finished. Next: work out the loss and update the weights.';
+    return correct
+      ? `Decoder step ${index + 1}. Input: “${step.input}”. The softmax gives the highest probability, ${best}, to “${step.predicted}”, and the true word is “${step.truth}” too. Correct.${next}`
+      : `Decoder step ${index + 1}. Input: “${step.input}”. The softmax gives the highest probability, ${best}, to “${step.predicted}”, but the true word is “${step.truth}”, with only ${shown(step.trueProbability!)}. Wrong.${next}`;
+  }
+  const stop = step.predicted === '⟨end⟩';
+  return `Decoder step ${index + 1}. Input: “${step.input}”${index === 0 ? '' : ', its own pick from the step before'}. The highest probability, ${best}, is “${step.predicted}”, so that word is chosen.${
+    stop
+      ? ` It chose ⟨end⟩, so it stops. The translation is “${steps
+          .slice(0, -1)
+          .map((item) => item.predicted)
+          .join(
+            ' ',
+          )}”: wrong, because the model has not learned enough. Nothing is updated during prediction.`
+      : ` “${step.predicted}” is fed back in as the next input.`
+  }`;
+});
+const intro =
+  mode === 'training'
+    ? `The encoder reads “${TRAINING_PAIR.english.join(' ')}” word by word, and hands its final h and c to the decoder as the context. The true translation, “${TRAINING_PAIR.hindi.join(' ')}”, is known during training.`
+    : `The encoder reads “${TRAINING_PAIR.english.join(' ')}” and hands its final h and c to the decoder. This time no true translation is known: the decoder must use its own picks.`;
+const data = { intro, says, probabilities: steps.map((step) => step.probabilities) };
+const summary =
+  mode === 'training'
+    ? `Training with teacher forcing. Decoder inputs: ${steps.map((step) => step.input).join(', ')}. Predictions: ${steps.map((step) => step.predicted).join(', ')}. True words: ${steps.map((step) => step.truth).join(', ')}.`
+    : `Prediction. Decoder inputs: ${steps.map((step) => step.input).join(', ')}. Picks: ${steps.map((step) => step.predicted).join(', ')}.`;
+---
+
+<seq2seq-decoder-demo data-steps={JSON.stringify(data)} aria-label={summary} role="group">
+  <div class="encoder" data-encoder>
+    <span class="label">Encoder</span>
+    {TRAINING_PAIR.english.map((word) => (
+      <span class="chip english">{word}</span>
+    ))}
+    <span class="chip context">→ h, c</span>
+  </div>
+  <ol class="steps" style={`--count: ${steps.length}`}>
+    {steps.map((step) => {
+      const correct = step.truth === undefined ? undefined : step.predicted === step.truth;
+      return (
+        <li data-step>
+          <span
+            class:list={[
+              'chip',
+              'output',
+              correct === undefined ? 'pick' : correct ? 'right' : 'wrong',
+            ]}
+          >
+            {step.predicted}
+            {correct === undefined ? '' : correct ? ' ✓' : ' ✗'}
+          </span>
+          {step.truth !== undefined && <span class="truth">true: {step.truth}</span>}
+          <span class="cell">LSTM</span>
+          <span
+            class:list={[
+              'chip',
+              'input',
+              mode === 'training' && step.input !== '⟨start⟩' ? 'forced' : 'fed',
+            ]}
+          >
+            {step.input}
+          </span>
+          <span class="input-label">
+            {step.input === '⟨start⟩' ? 'start' : mode === 'training' ? 'true word' : 'own pick'}
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+  <ul class="softmax" aria-label="Softmax for the current step">
+    {HINDI_VOCABULARY.map((word) => (
+      <li data-word={word}>
+        <span class="word">{word}</span>
+        <span class="track">
+          <span class="fill" />
+        </span>
+        <span class="value">·</span>
+        <span class="mark" />
+      </li>
+    ))}
+  </ul>
+  <p class="explanation"></p>
+  <div class="controls">
+    <button type="button" data-action="next">
+      Next step
+    </button>
+    <button type="button" data-action="play">
+      Pause
+    </button>
+    <button type="button" data-action="restart">
+      Start again
+    </button>
+  </div>
+  <small>
+    {mode === 'training'
+      ? 'Outputs: green with ✓ is right, pink with ✗ is wrong. Yellow inputs are true words fed in by teacher forcing. In the softmax, the dark bar marked “picked” is the highest, and “true” marks the right word. The probabilities are a made-up sample from an untrained model.'
+      : 'Outputs are blue: no true answer is known. Blue inputs are the decoder’s own picks, fed back in. In the softmax, the dark bar marked “picked” is the highest. The probabilities are a made-up sample from a model that has not learned enough yet.'}
+  </small>
+</seq2seq-decoder-demo>
+
+<script>
+  const SLOW_STEPS = 2;
+  const shown = (value: number) => value.toFixed(2);
+
+  interface DemoData {
+    intro: string;
+    says: string[];
+    probabilities: number[][];
+  }
+
+  class Seq2SeqDecoderDemo extends HTMLElement {
+    private data: DemoData = JSON.parse(this.dataset.steps!);
+    private position = 0;
+    private timer = 0;
+    private isPlaying = false;
+    private isOnScreen = false;
+    private playButton = this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+    private explanation = this.querySelector('.explanation')!;
+
+    private get last() {
+      return this.data.says.length;
+    }
+
+    connectedCallback() {
+      this.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+        this.isPlaying = false;
+        this.explanation.setAttribute('aria-live', 'polite');
+        this.position = Math.min(this.last, this.position + 1);
+        this.draw();
+        this.schedule();
+      });
+      this.playButton.addEventListener('click', () => {
+        if (!this.isPlaying && this.position >= this.last) this.position = 0;
+        this.isPlaying = !this.isPlaying;
+        this.explanation.setAttribute('aria-live', 'off');
+        this.draw();
+        this.schedule();
+      });
+      this.querySelector('[data-action="restart"]')!.addEventListener('click', () =>
+        this.restart(),
+      );
+      new IntersectionObserver(([entry]) => {
+        this.isOnScreen = entry!.isIntersecting;
+        this.schedule();
+      }).observe(this);
+      this.restart();
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+    }
+
+    private restart() {
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.position = reduceMotion ? this.last : 0;
+      this.isPlaying = !reduceMotion;
+      this.draw();
+      this.schedule();
+    }
+
+    private schedule() {
+      clearTimeout(this.timer);
+      const isFinished = this.position >= this.last;
+      if (isFinished) this.isPlaying = false;
+      this.playButton.textContent = this.isPlaying ? 'Pause' : isFinished ? 'Play again' : 'Play';
+      if (!this.isPlaying || !this.isOnScreen) return;
+      this.timer = window.setTimeout(
+        () => {
+          this.position += 1;
+          this.draw();
+          this.schedule();
+        },
+        this.position < SLOW_STEPS ? 6500 : 5800,
+      );
+    }
+
+    private draw() {
+      const current = this.position - 1;
+      this.querySelector('[data-encoder]')!.classList.toggle('current', this.position === 0);
+      this.querySelectorAll<HTMLElement>('[data-step]').forEach((step, index) => {
+        step.dataset.state = index < current ? 'done' : index === current ? 'current' : 'waiting';
+      });
+      const rows = this.querySelectorAll<HTMLElement>('[data-word]');
+      if (current < 0) {
+        rows.forEach((row) => {
+          row.querySelector<HTMLElement>('.fill')!.style.width = '0%';
+          row.querySelector('.value')!.textContent = '·';
+          row.querySelector('.mark')!.textContent = '';
+          row.classList.remove('picked', 'true');
+        });
+        this.explanation.textContent = this.data.intro;
+        return;
+      }
+      const probabilities = this.data.probabilities[current]!;
+      const best = Math.max(...probabilities);
+      const step = this.querySelectorAll('[data-step]')[current]!;
+      const truth = step.querySelector('.truth')?.textContent?.replace('true: ', '');
+      rows.forEach((row, index) => {
+        const probability = probabilities[index]!;
+        const isPicked = probability === best;
+        const isTrue = row.dataset.word === truth;
+        row.querySelector<HTMLElement>('.fill')!.style.width = `${probability * 100}%`;
+        row.querySelector('.value')!.textContent = shown(probability);
+        row.querySelector('.mark')!.textContent = [isPicked ? 'picked' : '', isTrue ? 'true' : '']
+          .filter(Boolean)
+          .join(', ');
+        row.classList.toggle('picked', isPicked);
+        row.classList.toggle('true', isTrue);
+      });
+      this.explanation.textContent = this.data.says[current]!;
+    }
+  }
+
+  customElements.define('seq2seq-decoder-demo', Seq2SeqDecoderDemo);
+</script>
+
+<style>
+  seq2seq-decoder-demo {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .encoder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: var(--line);
+  }
+
+  .encoder.current {
+    background: var(--colour-yellow);
+  }
+
+  .label {
+    margin-right: 4px;
+    font-weight: 600;
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 4px 8px;
+    border: 1.5px solid var(--colour-ink);
+    background: var(--colour-paper);
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .english {
+    background: var(--colour-sky);
+  }
+
+  .context {
+    background: var(--colour-yellow);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 14px 12px;
+    list-style: none;
+    border-bottom: var(--line);
+  }
+
+  .steps li {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    align-content: start;
+    min-width: 0;
+  }
+
+  .steps li[data-state='waiting'] {
+    visibility: hidden;
+  }
+
+  .steps li[data-state='current'] .cell {
+    background: var(--colour-yellow);
+    border-width: 4px;
+  }
+
+  .output.right {
+    background: var(--colour-mint);
+  }
+
+  .output.wrong {
+    background: var(--colour-pink-pale);
+    border-style: dashed;
+  }
+
+  .output.pick {
+    background: var(--colour-sky);
+  }
+
+  .truth,
+  .input-label {
+    color: var(--colour-ink-soft);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .cell {
+    width: 100%;
+    padding: 10px 0;
+    border: 2px solid var(--colour-ink);
+    background: var(--colour-paper);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .input.forced {
+    background: var(--colour-yellow);
+  }
+
+  .input.fed {
+    background: var(--colour-sky);
+  }
+
+  .softmax {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 12px 16px;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .softmax li {
+    display: grid;
+    grid-template-columns: 4.6em 1fr 2.6em 5.2em;
+    gap: 8px;
+    align-items: center;
+    font-size: 15px;
+  }
+
+  .track {
+    position: relative;
+    height: 18px;
+    border: 1px solid var(--colour-line-strong);
+    background: var(--colour-paper);
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--colour-sky);
+    transition: width 0.5s ease;
+  }
+
+  .softmax li.picked .fill {
+    background: var(--colour-blue);
+  }
+
+  .softmax li.true .track {
+    outline: 3px solid var(--colour-green);
+    outline-offset: 1px;
+  }
+
+  .mark {
+    color: var(--colour-ink-soft);
+    font-size: 13px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
+  }
+
+  .explanation {
+    min-height: 8.5em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: var(--line);
+  }
+
+  .controls button {
+    min-height: 50px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .controls button + button {
+    border-left: var(--line);
+  }
+
+  @media (hover: hover) {
+    .controls button:hover {
+      background: var(--colour-mint-pale);
+    }
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

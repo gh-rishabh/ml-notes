@@ -1,0 +1,80 @@
+---
+/** Inside the encoder–decoder: the encoder LSTM builds the context, the decoder LSTM writes word by word, and each chosen word comes back as the next input. */
+import FlowingDiagram from './FlowingDiagram.astro';
+
+const legend = [
+  { name: 'English word', color: 'var(--colour-blue)' },
+  { name: 'context (h, c)', color: 'var(--colour-green)' },
+  { name: 'decoder output', color: 'var(--colour-yellow)' },
+  { name: 'next input', color: 'var(--colour-lilac)' },
+];
+const boxes = [
+  {
+    name: 'English words',
+    x: 20,
+    y: 14,
+    color: 'var(--colour-sky)',
+    says: 'The sentence goes in one word (token) at a time: Think, then about, then it.',
+  },
+  {
+    name: 'Encoder LSTM',
+    x: 20,
+    y: 124,
+    color: 'var(--colour-paper)',
+    says: 'An LSTM that reads every word and keeps updating its hidden state h and cell state c. Its outputs along the way are not used.',
+  },
+  {
+    name: 'Context h, c',
+    x: 20,
+    y: 234,
+    color: 'var(--colour-yellow)',
+    says: 'The encoder’s final h and c after the last word: a summary of the whole sentence.',
+  },
+  {
+    name: '⟨start⟩',
+    x: 230,
+    y: 124,
+    color: 'var(--colour-paper)',
+    says: 'A special word that tells the decoder to begin. It is the decoder’s first input.',
+  },
+  {
+    name: 'Decoder LSTM',
+    x: 230,
+    y: 234,
+    color: 'var(--colour-paper)',
+    says: 'A second, separate LSTM. Its starting h and c are the context, so it begins already knowing the sentence.',
+  },
+  {
+    name: 'Softmax',
+    x: 230,
+    y: 344,
+    color: 'var(--colour-mint)',
+    says: 'A Dense layer with one unit per Hindi word, then softmax: one probability for every word.',
+  },
+  {
+    name: 'Hindi word',
+    x: 20,
+    y: 344,
+    color: 'var(--colour-mint)',
+    says: 'The chosen word is written out. It also goes back into the decoder as its next input, until the word is ⟨end⟩.',
+  },
+];
+const lines: { from: [number, number]; to: [number, number]; carries: string }[] = [
+  { from: [85, 64], to: [85, 124], carries: 'English word' },
+  { from: [85, 174], to: [85, 234], carries: 'context (h, c)' },
+  { from: [150, 259], to: [230, 259], carries: 'context (h, c)' },
+  { from: [295, 174], to: [295, 234], carries: 'next input' },
+  { from: [295, 284], to: [295, 344], carries: 'decoder output' },
+  { from: [230, 369], to: [150, 369], carries: 'decoder output' },
+  { from: [150, 350], to: [236, 284], carries: 'next input' },
+];
+---
+
+<FlowingDiagram
+  label="Inside an encoder–decoder. English words go into the encoder LSTM, which hands its final hidden and cell state, the context, to the decoder LSTM. The decoder's first input is the start word. Its output goes through a softmax, which picks a Hindi word. That word is written out and also goes back into the decoder as the next input."
+  height={408}
+  boxes={boxes}
+  lines={lines}
+  legend={legend}
+  caption="The decoder loops: each word it writes becomes its next input, until it writes ⟨end⟩."
+/>

@@ -1,0 +1,60 @@
+---
+title: Improvements, and the paper
+shortTitle: Improvements
+intro: 'Three changes make the basic encoder–decoder much better: embeddings instead of one-hot, stacked LSTM layers, and reading the input backwards. The 2014 paper used all three.'
+---
+
+## 1. Embeddings instead of one-hot
+
+With a real vocabulary of 1,00,000 words, a one-hot vector has 1,00,000 numbers, and all but one are 0. An **embedding** gives each word a short list of numbers that carries meaning, so similar words get similar lists.
+
+<EmbeddingSizeExplorer />
+
+- Embeddings go in front of **both** the encoder and the decoder.
+- They can be **loaded ready-made** (Word2Vec, GloVe) or **learned along with the model**, as an Embedding layer in Keras. Learned ones fit your own data better.
+
+## 2. Deep LSTMs
+
+Stack several LSTM layers in the encoder and in the decoder, as in [deep RNNs](/notes/deep-learning/deep-rnns/why-go-deep/).
+
+<DeepEncoderDecoderDiagram />
+
+- **More room for the summary:** every layer hands over its own h and c, so the context holds more numbers.
+- **Meaning in levels:** lower layers pick up words, higher layers whole sentences.
+- **More capacity** to learn fine details, as long as there is enough data to avoid overfitting.
+
+## 3. Reverse the input
+
+Feed "it about Think" instead of "Think about it". The decoder's output stays in normal order.
+
+<InputReversalExplorer />
+
+The first source word now sits right next to the first target word, so the training signal has a short path, and a good start helps the rest of the translation. It does not always help: it worked very well for English → French, where the start of the sentence carries a lot of the meaning.
+
+## The paper
+
+Sutskever, Vinyals and Le, "Sequence to Sequence Learning with Neural Networks" (2014), translated English into French.
+
+<NumberTiles
+  tiles={[
+    { value: '12 million', label: 'sentence pairs' },
+    { value: '4 layers', label: 'of 1,000 LSTM units' },
+    { value: '1,000', label: 'numbers per word embedding' },
+    { value: '34.8', label: 'BLEU score' },
+  ]}
+/>
+
+- **Data:** 348 million French words and 304 million English words.
+- **Vocabulary:** 1,60,000 English and 80,000 French words. Any other word became a special **UNK** (unknown) token.
+- **One special token, ⟨EOS⟩** (end of sentence), instead of separate ⟨start⟩ and ⟨end⟩.
+- **Reversed input**, a softmax output, and beam search to choose the translation.
+- **Result:** a BLEU score of 34.8, beating the best older system's 33.3. BLEU measures how closely a translation matches human ones.
+
+## The weak spot: one fixed-size summary
+
+The whole sentence, however long, must fit into **one context vector** of fixed size. For long sentences that is too much to hold, and the translation gets worse. The fix is **attention**: let the decoder look back at **every** encoder step, not just the last one.
+
+## Good to know
+
+- **Credit is shared.** Cho and others published an RNN encoder–decoder for translation in 2014 too, in the same paper that introduced the GRU.
+- These models are rarely used as they are today, but attention, transformers and large language models all grew from them.

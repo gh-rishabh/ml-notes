@@ -1,0 +1,133 @@
+---
+/** A 2-layer encoder and a 2-layer decoder: each decoder layer starts from the final h and c of the matching encoder layer. */
+const cellX = (side: 'encoder' | 'decoder', index: number) =>
+  (side === 'encoder' ? 8 : 278) + index * 66;
+const WIDTH = 54;
+const ROW = { 2: 62, 1: 152 };
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 270"
+    role="img"
+    aria-label="A deep encoder and decoder, each with 2 stacked LSTM layers over 3 steps. The final hidden and cell state of encoder layer 2 starts decoder layer 2, and the final state of encoder layer 1 starts decoder layer 1."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="deep-encoder-decoder-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="11"
+        markerHeight="11"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    <text x="8" y="30" fill="var(--colour-ink)">
+      Encoder
+    </text>
+    <text x="278" y="30" fill="var(--colour-ink)">
+      Decoder
+    </text>
+    {(['encoder', 'decoder'] as const).map((side) =>
+      [0, 1, 2].map((index) => (
+        <>
+          {([2, 1] as const).map((layer) => (
+            <>
+              <rect
+                x={cellX(side, index)}
+                y={ROW[layer]}
+                width={WIDTH}
+                height="44"
+                fill={side === 'encoder' ? 'var(--colour-sky)' : 'var(--colour-mint)'}
+                stroke="var(--colour-ink)"
+                stroke-width={layer === 2 ? 3.5 : 1.5}
+              />
+              <text
+                x={cellX(side, index) + WIDTH / 2}
+                y={ROW[layer] + 30}
+                text-anchor="middle"
+                fill="var(--colour-ink)"
+              >
+                {layer}
+              </text>
+              {index < 2 && (
+                <path
+                  d={`M${cellX(side, index) + WIDTH} ${ROW[layer] + 22} H${cellX(side, index + 1) - 2}`}
+                  stroke="var(--colour-ink)"
+                  stroke-width="1.5"
+                  marker-end="url(#deep-encoder-decoder-arrow)"
+                />
+              )}
+            </>
+          ))}
+          <path
+            d={`M${cellX(side, index) + WIDTH / 2} ${ROW[1]} V${ROW[2] + 46}`}
+            stroke="var(--colour-ink)"
+            stroke-width="1.5"
+            marker-end="url(#deep-encoder-decoder-arrow)"
+          />
+          <path
+            d={`M${cellX(side, index) + WIDTH / 2} 236 V${ROW[1] + 46}`}
+            stroke="var(--colour-ink)"
+            stroke-width="1.5"
+            marker-end="url(#deep-encoder-decoder-arrow)"
+          />
+        </>
+      )),
+    )}
+    {([2, 1] as const).map((layer) => (
+      <>
+        <path
+          d={`M${cellX('encoder', 2) + WIDTH} ${ROW[layer] + 22} H${cellX('decoder', 0) - 2}`}
+          stroke="var(--colour-ink)"
+          stroke-width="4"
+          marker-end="url(#deep-encoder-decoder-arrow)"
+        />
+        <text x="236" y={ROW[layer] + 12} text-anchor="middle" fill="var(--colour-ink)">
+          h, c
+        </text>
+      </>
+    ))}
+    <text x="8" y="262" fill="var(--colour-ink-soft)">
+      English words
+    </text>
+    <text x="278" y="262" fill="var(--colour-ink-soft)">
+      previous word
+    </text>
+  </svg>
+  <p class="key">
+    Blue boxes are the encoder, green boxes the decoder; the number in each box is its layer, and
+    layer 2 has the thicker edge. The thick arrows in the middle carry the final h and c of each
+    encoder layer to the decoder layer with the same number.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

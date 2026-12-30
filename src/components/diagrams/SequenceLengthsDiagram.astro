@@ -1,0 +1,123 @@
+---
+/** Three English sentences and their Hindi translations, as rows of word blocks: the lengths vary, and they need not match. */
+const PAIRS = [
+  { english: ['Nice', 'to', 'meet', 'you'], hindi: ['आपसे', 'मिलकर', 'अच्छा', 'लगा'] },
+  { english: ['Think', 'about', 'it'], hindi: ['सोच', 'लो'] },
+  { english: ['Come', 'in'], hindi: ['अंदर', 'आ', 'जाओ'] },
+];
+const blockX = (index: number) => 8 + index * 118;
+const WIDTH = 108;
+const PAIR_HEIGHT = 168;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox={`0 0 480 ${PAIRS.length * PAIR_HEIGHT}`}
+    role="img"
+    aria-label="Three translations as rows of word blocks. Nice to meet you, 4 words, becomes आपसे मिलकर अच्छा लगा, 4 words. Think about it, 3 words, becomes सोच लो, 2 words. Come in, 2 words, becomes अंदर आ जाओ, 3 words."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="sequence-lengths-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="11"
+        markerHeight="11"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    {PAIRS.map((pair, pairIndex) => {
+      const top = pairIndex * PAIR_HEIGHT;
+      return (
+        <>
+          <text x="8" y={top + 26} fill="var(--colour-ink-soft)">
+            {pair.english.length} words → {pair.hindi.length} words
+          </text>
+          {pair.english.map((word, index) => (
+            <>
+              <rect
+                x={blockX(index)}
+                y={top + 38}
+                width={WIDTH}
+                height="42"
+                fill="var(--colour-sky)"
+                stroke="var(--colour-ink)"
+                stroke-width="1.5"
+              />
+              <text
+                x={blockX(index) + WIDTH / 2}
+                y={top + 66}
+                text-anchor="middle"
+                fill="var(--colour-ink)"
+              >
+                {word}
+              </text>
+            </>
+          ))}
+          <path
+            d={`M30 ${top + 82} V${top + 104}`}
+            stroke="var(--colour-ink)"
+            stroke-width="2"
+            marker-end="url(#sequence-lengths-arrow)"
+          />
+          {pair.hindi.map((word, index) => (
+            <>
+              <rect
+                x={blockX(index)}
+                y={top + 106}
+                width={WIDTH}
+                height="42"
+                rx="21"
+                fill="var(--colour-mint)"
+                stroke="var(--colour-ink)"
+                stroke-width="1.5"
+              />
+              <text
+                x={blockX(index) + WIDTH / 2}
+                y={top + 134}
+                text-anchor="middle"
+                fill="var(--colour-ink)"
+              >
+                {word}
+              </text>
+            </>
+          ))}
+        </>
+      );
+    })}
+  </svg>
+  <p class="key">
+    Square blue blocks are English words, rounded green blocks are Hindi words. The input length
+    varies, the output length varies, and the two do not have to match.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

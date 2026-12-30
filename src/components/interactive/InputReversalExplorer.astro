@@ -1,0 +1,169 @@
+---
+/** Pick a sentence length and the input order, and see how many steps apart each source word is from its translation. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+---
+
+<input-reversal-explorer>
+  <div class="group" role="group" aria-label="Input order">
+    <button type="button" data-reversed="false" aria-pressed="true">
+      Normal order
+    </button>
+    <button type="button" data-reversed="true" aria-pressed="false">
+      Reversed
+    </button>
+  </div>
+  <form autocomplete="off">
+    <RangeSlider
+      id="reversal-length"
+      name="Words in the sentence"
+      min={2}
+      max={12}
+      step={1}
+      value={6}
+    />
+  </form>
+  <ul class="rows"></ul>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    Each bar is one word pair: source word 1 and target word 1, source word 2 and target word 2, and
+    so on, assuming each word translates to the word in the same place. A short bar means a short
+    path for the training signal. Bars of 3 steps or fewer are drawn green and marked “close”.
+  </small>
+</input-reversal-explorer>
+
+<script>
+  import { wordDistances } from '@/lib/seq2seq';
+
+  class InputReversalExplorer extends HTMLElement {
+    private reversed = false;
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.querySelectorAll<HTMLButtonElement>('[data-reversed]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.reversed = button.dataset.reversed === 'true';
+          this.querySelectorAll('[data-reversed]').forEach((other) =>
+            other.setAttribute('aria-pressed', String(other === button)),
+          );
+          this.update();
+        }),
+      );
+      this.update();
+    }
+
+    private update() {
+      const length = Number(this.querySelector<HTMLInputElement>('#reversal-length')!.value);
+      this.querySelector('output[for="reversal-length"]')!.textContent = String(length);
+      const distances = wordDistances(length, this.reversed);
+      const longest = 2 * 12 - 1;
+      this.querySelector('.rows')!.replaceChildren(
+        ...distances.map((distance, index) => {
+          const item = document.createElement('li');
+          const label = document.createElement('span');
+          const track = document.createElement('span');
+          const fill = document.createElement('span');
+          const value = document.createElement('strong');
+          label.textContent = `Word ${index + 1}`;
+          track.className = 'track';
+          fill.className = distance <= 3 ? 'fill close' : 'fill';
+          fill.style.width = `${(distance / longest) * 100}%`;
+          value.textContent = `${distance}${distance <= 3 ? ' close' : ''}`;
+          track.append(fill);
+          item.append(label, track, value);
+          return item;
+        }),
+      );
+      const average = distances.reduce((sum, distance) => sum + distance, 0) / length;
+      this.querySelector('.result')!.textContent = this.reversed
+        ? `Reversed, the first word pair is only ${distances[0]} step apart, the second ${distances[1]}, and the last ${distances[length - 1]}. The average is still ${average}: reversing does not shorten the paths overall, it makes the first ones short. Getting the start of the translation right helps the rest of it.`
+        : `In normal order, every word pair is ${length} steps apart: the encoder must read the whole sentence before the decoder writes anything. The average is ${average}.`;
+    }
+  }
+
+  customElements.define('input-reversal-explorer', InputReversalExplorer);
+</script>
+
+<style>
+  input-reversal-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: var(--line);
+  }
+
+  .group button {
+    min-height: 46px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .group button + button {
+    border-left: var(--line);
+  }
+
+  .group button[aria-pressed='true'] {
+    background: var(--colour-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  form {
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .rows {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 12px 20px;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(input-reversal-explorer .rows li) {
+    display: grid;
+    grid-template-columns: 4.4em 1fr 4.4em;
+    gap: 10px;
+    align-items: center;
+  }
+
+  :global(input-reversal-explorer .track) {
+    position: relative;
+    height: 18px;
+    border: 1px solid var(--colour-line-strong);
+    background: var(--colour-paper);
+  }
+
+  :global(input-reversal-explorer .fill) {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--colour-sky);
+  }
+
+  :global(input-reversal-explorer .fill.close) {
+    background: var(--colour-green);
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>
