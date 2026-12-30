@@ -1,0 +1,142 @@
+---
+/** The same word, Amazon, means a company or a river, and only the last word of the sentence decides which. */
+const ROWS = [
+  {
+    words: ['Amazon', 'is', 'a', 'website'],
+    tag: 'ORG',
+    meaning: 'the company',
+    top: 40,
+    rounded: false,
+  },
+  {
+    words: ['Amazon', 'is', 'a', 'river'],
+    tag: 'LOC',
+    meaning: 'the river',
+    top: 220,
+    rounded: true,
+  },
+];
+const cellX = (index: number) => 8 + index * 118;
+const WIDTH = 100;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 396"
+    role="img"
+    aria-label="Two sentences. In Amazon is a website, the last word, website, points back to Amazon and decides its label: ORG, the company. In Amazon is a river, the last word, river, points back to Amazon and decides its label: LOC, the river. Reading left to right, the label for Amazon is needed before the deciding word arrives."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="future-context-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="12"
+        markerHeight="12"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    {ROWS.map((row) => (
+      <>
+        <path
+          d={`M${cellX(3) + WIDTH / 2} ${row.top + 20} V${row.top} H${cellX(0) + WIDTH / 2} V${row.top + 18}`}
+          stroke="var(--colour-pink-deep)"
+          stroke-width="3"
+          marker-end="url(#future-context-arrow)"
+        />
+        <text x="240" y={row.top - 8} text-anchor="middle" fill="var(--colour-ink)">
+          the last word decides
+        </text>
+        {row.words.map((word, index) => (
+          <>
+            <rect
+              x={cellX(index)}
+              y={row.top + 20}
+              width={WIDTH}
+              height="46"
+              fill={
+                index === 0
+                  ? 'var(--colour-yellow)'
+                  : index === 3
+                    ? 'var(--colour-pink-pale)'
+                    : 'var(--colour-paper)'
+              }
+              stroke="var(--colour-ink)"
+              stroke-width={index === 0 || index === 3 ? 3 : 1.5}
+            />
+            <text
+              x={cellX(index) + WIDTH / 2}
+              y={row.top + 51}
+              text-anchor="middle"
+              fill="var(--colour-ink)"
+            >
+              {word}
+            </text>
+          </>
+        ))}
+        <path
+          d={`M${cellX(0) + WIDTH / 2} ${row.top + 66} V${row.top + 94}`}
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+          marker-end="url(#future-context-arrow)"
+        />
+        <rect
+          x={cellX(0)}
+          y={row.top + 96}
+          width={WIDTH}
+          height="44"
+          rx={row.rounded ? 22 : 0}
+          fill="var(--colour-mint)"
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+        />
+        <text
+          x={cellX(0) + WIDTH / 2}
+          y={row.top + 126}
+          text-anchor="middle"
+          fill="var(--colour-ink)"
+        >
+          {row.tag}
+        </text>
+        <text x={cellX(1)} y={row.top + 126} fill="var(--colour-ink-soft)">
+          Amazon is {row.meaning}
+        </text>
+      </>
+    ))}
+  </svg>
+  <p class="key">
+    Yellow: the word to label. Pink: the word that decides its label. ORG means an organisation, LOC
+    a location. Reading left to right, the label for Amazon is needed at word 1, but the word that
+    decides it only comes at word 4.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

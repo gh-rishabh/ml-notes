@@ -1,0 +1,122 @@
+---
+/** Live speech: a one-direction model can answer after every word, a bidirectional one must wait for the last word. */
+const WORDS = ['Hi', 'my', 'name', 'is'];
+const cellX = (index: number) => 8 + index * 118;
+const WIDTH = 100;
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 340"
+    role="img"
+    aria-label="Words of live speech arriving one by one: Hi, my, name, is. Top, one direction: an answer comes out under every word as soon as it arrives. Bottom, bidirectional: nothing comes out while the words arrive, shown as a long dashed waiting bar, and all the answers come out together only after the last word, once the backward RNN has run."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <text x="8" y="28" fill="var(--colour-ink)">
+      One direction
+    </text>
+    {WORDS.map((word, index) => (
+      <>
+        <rect
+          x={cellX(index)}
+          y="44"
+          width={WIDTH}
+          height="44"
+          fill="var(--colour-paper)"
+          stroke="var(--colour-ink)"
+          stroke-width="1.5"
+        />
+        <text x={cellX(index) + WIDTH / 2} y="74" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+        <rect
+          x={cellX(index) + 14}
+          y="100"
+          width={WIDTH - 28}
+          height="40"
+          fill="var(--colour-mint)"
+          stroke="var(--colour-ink)"
+          stroke-width="2"
+        />
+        <text x={cellX(index) + WIDTH / 2} y="128" text-anchor="middle" fill="var(--colour-ink)">
+          ✓
+        </text>
+      </>
+    ))}
+
+    <text x="8" y="196" fill="var(--colour-ink)">
+      Bidirectional
+    </text>
+    {WORDS.map((word, index) => (
+      <>
+        <rect
+          x={cellX(index)}
+          y="212"
+          width={WIDTH}
+          height="44"
+          fill="var(--colour-paper)"
+          stroke="var(--colour-ink)"
+          stroke-width="1.5"
+        />
+        <text x={cellX(index) + WIDTH / 2} y="242" text-anchor="middle" fill="var(--colour-ink)">
+          {word}
+        </text>
+      </>
+    ))}
+    <rect
+      x="8"
+      y="268"
+      width="336"
+      height="40"
+      fill="var(--colour-line)"
+      stroke="var(--colour-line-strong)"
+      stroke-width="2"
+      stroke-dasharray="7 5"
+    ></rect>
+    <text x="176" y="296" text-anchor="middle" fill="var(--colour-ink-soft)">
+      waiting…
+    </text>
+    <rect
+      x="362"
+      y="268"
+      width="110"
+      height="40"
+      fill="var(--colour-mint)"
+      stroke="var(--colour-ink)"
+      stroke-width="2"
+    ></rect>
+    <text x="417" y="296" text-anchor="middle" fill="var(--colour-ink)">
+      ✓ all
+    </text>
+  </svg>
+  <p class="key">
+    Time runs left to right as the words are spoken. Green boxes with a tick are answers. The
+    bidirectional model cannot start its backward RNN until the last word has arrived, so every
+    answer waits.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

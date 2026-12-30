@@ -1,0 +1,36 @@
+---
+title: Where to use one, and when not to
+shortTitle: Where and when
+intro: Bidirectional RNNs help when the whole sequence is known before the answers are needed. They cost twice the parameters, and they cannot answer live, word by word.
+---
+
+## In one line
+
+Use one when **the whole input is already there** and the words on both sides matter. Avoid it when answers are needed **while the input is still arriving**.
+
+## Where it helps
+
+- **Named entity recognition:** is "Amazon" a company or a river?
+- **Part-of-speech tagging:** is "book" a noun or a verb?
+- **Machine translation**, on the reading side: the whole sentence to translate is known, so the encoder can read it both ways. The decoder writes the translation one word at a time and cannot see words it has not written yet, so it stays one-directional.
+- **Sentiment analysis:** it often does a little better than one direction, so it is worth trying.
+
+## When it does not fit: live input
+
+<StreamingLatencyDiagram />
+
+In **live speech recognition**, the words arrive as someone speaks. The backward RNN starts at the last word, so it cannot start until the speaker has finished. Every answer waits, and the delay is called **latency**.
+
+## Time series: only within the past
+
+Bidirectional layers are sometimes used for forecasting, such as prices or weather. They **cannot see real future values**. They can only read a window of **past** data in both directions, and that sometimes helps. If any future value leaks into that window during training, the model looks excellent in tests and fails when used for real.
+
+## The costs
+
+- **Twice the parameters**, so more memory, slower training, and a higher chance of overfitting. Use dropout and regularisation, as usual.
+- **It needs the whole sequence** before it can give any answer.
+
+## Good to know
+
+- **Compare both on your data.** Try one direction and both directions side by side, and keep whichever does better on validation data.
+- **The idea lived on.** The "B" in BERT, a well-known transformer model, stands for "bidirectional": every word looks both ways.

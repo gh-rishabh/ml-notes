@@ -1,0 +1,181 @@
+---
+/** Parameters of one recurrent layer, the same layer wrapped in Bidirectional, and the Dense layer after it, for any merge mode. */
+import RangeSlider from '@/components/interactive/RangeSlider.astro';
+
+const KINDS = [
+  { value: 'rnn', name: 'SimpleRNN' },
+  { value: 'lstm', name: 'LSTM' },
+  { value: 'gru', name: 'GRU' },
+];
+const MODES = ['concat', 'sum', 'mul', 'ave'];
+---
+
+<bidirectional-parameter-explorer>
+  <div class="group three" role="group" aria-label="Kind of recurrent layer">
+    {KINDS.map(({ value, name }, index) => (
+      <button type="button" data-kind={value} aria-pressed={index === 0 ? 'true' : 'false'}>
+        {name}
+      </button>
+    ))}
+  </div>
+  <div class="group four" role="group" aria-label="merge_mode">
+    {MODES.map((mode, index) => (
+      <button type="button" data-mode={mode} aria-pressed={index === 0 ? 'true' : 'false'}>
+        {mode}
+      </button>
+    ))}
+  </div>
+  <form autocomplete="off">
+    <RangeSlider id="bidirectional-units" name="Units" min={1} max={64} step={1} value={5} />
+  </form>
+  <ul class="rows"></ul>
+  <p class="result" aria-live="polite"></p>
+</bidirectional-parameter-explorer>
+
+<script>
+  import { bidirectionalParameters, type MergeMode } from '@/lib/bidirectional-rnn';
+  import type { RecurrentKind } from '@/lib/stacked-rnn';
+
+  const NAMES: Record<RecurrentKind, string> = { rnn: 'SimpleRNN', lstm: 'LSTM', gru: 'GRU' };
+  const EMBEDDING = 10000 * 32;
+  const shown = (value: number) => value.toLocaleString('en-IN');
+
+  class BidirectionalParameterExplorer extends HTMLElement {
+    private kind: RecurrentKind = 'rnn';
+    private mode: MergeMode = 'concat';
+
+    connectedCallback() {
+      this.querySelector('form')!.addEventListener('input', () => this.update());
+      this.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.kind = button.dataset.kind as RecurrentKind;
+          this.press('[data-kind]', button);
+          this.update();
+        }),
+      );
+      this.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.mode = button.dataset.mode as MergeMode;
+          this.press('[data-mode]', button);
+          this.update();
+        }),
+      );
+      this.update();
+    }
+
+    private press(selector: string, chosen: HTMLButtonElement) {
+      this.querySelectorAll(selector).forEach((button) =>
+        button.setAttribute('aria-pressed', String(button === chosen)),
+      );
+    }
+
+    private update() {
+      const units = Number(this.querySelector<HTMLInputElement>('#bidirectional-units')!.value);
+      this.querySelector('output[for="bidirectional-units"]')!.textContent = String(units);
+      const counts = bidirectionalParameters(this.kind, units, 32, this.mode);
+      const name = NAMES[this.kind];
+      const oneDirectionTotal = EMBEDDING + counts.oneDirection + units + 1;
+      const total = EMBEDDING + counts.bidirectional + counts.denseAfter;
+      const rows: [string, number][] = [
+        [`${name}(${units}), one direction`, counts.oneDirection],
+        [`Bidirectional(${name}(${units}))`, counts.bidirectional],
+        [`Dense after it (reads ${counts.outputSize})`, counts.denseAfter],
+        ['Whole model with embedding', total],
+      ];
+      this.querySelector('.rows')!.replaceChildren(
+        ...rows.map(([label, count]) => {
+          const item = document.createElement('li');
+          const text = document.createElement('span');
+          const number = document.createElement('strong');
+          text.textContent = label;
+          number.textContent = shown(count);
+          item.append(text, number);
+          return item;
+        }),
+      );
+      const merge =
+        this.mode === 'concat'
+          ? `concat joins the two halves, so the next layer reads ${units} + ${units} = ${counts.outputSize} numbers`
+          : `${this.mode} combines the two halves number by number, so the next layer still reads ${units} numbers`;
+      this.querySelector('.result')!.textContent =
+        `The wrapper makes two full copies of ${name}(${units}), each with its own weights: ${shown(
+          counts.oneDirection,
+        )} × 2 = ${shown(counts.bidirectional)}. ${merge[0]!.toUpperCase()}${merge.slice(1)}. The whole model has ${shown(
+          total,
+        )} parameters, against ${shown(oneDirectionTotal)} with one direction.`;
+    }
+  }
+
+  customElements.define('bidirectional-parameter-explorer', BidirectionalParameterExplorer);
+</script>
+
+<style>
+  bidirectional-parameter-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .group {
+    display: grid;
+    border-bottom: var(--line);
+  }
+
+  .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .group button {
+    min-height: 46px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .group button + button {
+    border-left: var(--line);
+  }
+
+  .group button[aria-pressed='true'] {
+    background: var(--colour-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  form {
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 6px 20px;
+    list-style: none;
+  }
+
+  :global(bidirectional-parameter-explorer .rows li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(bidirectional-parameter-explorer .rows li:last-child) {
+    border-bottom: 0;
+    font-size: 19px;
+  }
+
+  .result {
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+</style>

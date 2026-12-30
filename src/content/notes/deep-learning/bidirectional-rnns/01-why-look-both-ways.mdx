@@ -1,0 +1,38 @@
+---
+title: Why look both ways
+shortTitle: Why both ways
+intro: An ordinary RNN reads left to right, so its answer for a word cannot use the words after it. Sometimes those later words are exactly what decides the answer.
+---
+
+**Read first:** this topic builds on [Forward propagation, unfolded through time](/notes/deep-learning/rnn-forward-propagation/unfolding-through-time/). It also uses [LSTM](/notes/deep-learning/what-is-an-lstm/why-an-lstm/) and [GRU](/notes/deep-learning/gated-recurrent-unit/why-a-gru/) layers.
+
+## In one line
+
+A bidirectional RNN reads a sentence twice, once from the start and once from the end, so its answer for every word knows the words on **both sides**.
+
+Think of a word you don't know in the middle of a sentence. You usually understand it by reading on to the end, then looking back.
+
+## When the future decides the past
+
+So far, every RNN, LSTM and GRU has read left to right. Its answer at a word depends only on that word and the words **before** it. Usually that is enough, but not always.
+
+Take **named entity recognition (NER)**: label each word as a person, a place, an organisation, or nothing. Chatbots use it to pick out names, places and companies from messages.
+
+<FutureContextDiagram />
+
+The word to label comes first, but the word that decides comes last. A left-to-right model must answer for "Amazon" before it has seen "website" or "river", so it gives the **same guess** in both sentences.
+
+## Try it
+
+<BidirectionalContextExplorer />
+
+What to notice:
+
+- With **one direction**, the answer at "Amazon" has read only "Amazon", whichever sentence you pick.
+- With **both directions**, the backward RNN reaches "Amazon" last, after it has read "website" or "river".
+- At every word, the two directions together have read the **whole sentence**.
+
+## Good to know
+
+- The same problem appears in **part-of-speech tagging**: "book" is a noun in "read the book" but a verb in "book a table", and the words around it decide.
+- This only works when the **whole sequence is available** before the answers are needed. Part 4 explains when it is not.

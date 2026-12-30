@@ -105,6 +105,9 @@ import GruVsLstmDiagram from './diagrams/GruVsLstmDiagram.astro';
 import LstmCellDiagram from './diagrams/LstmCellDiagram.astro';
 import StackedRnnDiagram from './diagrams/StackedRnnDiagram.astro';
 import ReturnSequencesDiagram from './diagrams/ReturnSequencesDiagram.astro';
+import FutureContextDiagram from './diagrams/FutureContextDiagram.astro';
+import BidirectionalOutputDiagram from './diagrams/BidirectionalOutputDiagram.astro';
+import StreamingLatencyDiagram from './diagrams/StreamingLatencyDiagram.astro';
 import ActivationFunctionExplorer from './interactive/ActivationFunctionExplorer.astro';
 import AdjustedRSquaredExplorer from './interactive/AdjustedRSquaredExplorer.astro';
 import AgeTreeExplorer from './interactive/AgeTreeExplorer.astro';
@@ -216,6 +219,9 @@ import StackedRnnStepDemo from './interactive/StackedRnnStepDemo.astro';
 import StackedRnnGridExplorer from './interactive/StackedRnnGridExplorer.astro';
 import StackedRnnLevelsFlow from './interactive/StackedRnnLevelsFlow.astro';
 import StackedRnnParameterExplorer from './interactive/StackedRnnParameterExplorer.astro';
+import BidirectionalContextExplorer from './interactive/BidirectionalContextExplorer.astro';
+import BidirectionalRnnDemo from './interactive/BidirectionalRnnDemo.astro';
+import BidirectionalParameterExplorer from './interactive/BidirectionalParameterExplorer.astro';
 import BarComparison from './note-blocks/BarComparison.astro';
 import Callout from './note-blocks/Callout.astro';
 import Formula from './note-blocks/Formula.astro';
@@ -226,6 +232,12 @@ import TermList from './note-blocks/TermList.astro';
 import XBar from './note-blocks/XBar.astro';
 
 export const noteComponents = {
+  FutureContextDiagram,
+  BidirectionalOutputDiagram,
+  StreamingLatencyDiagram,
+  BidirectionalContextExplorer,
+  BidirectionalRnnDemo,
+  BidirectionalParameterExplorer,
   StackedRnnDiagram,
   ReturnSequencesDiagram,
   StackedRnnStepDemo,

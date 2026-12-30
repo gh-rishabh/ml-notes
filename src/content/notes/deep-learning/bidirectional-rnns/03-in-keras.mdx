@@ -1,0 +1,57 @@
+---
+title: Bidirectional RNNs in Keras
+shortTitle: In Keras
+intro: In Keras, wrap any recurrent layer in Bidirectional. The layer's parameters double, and with the default join the next layer reads twice as many numbers.
+---
+
+## In one line
+
+Write `Bidirectional(...)` around the recurrent layer, and change nothing else.
+
+## The model
+
+This is the IMDB film-review model from earlier topics, with one line wrapped:
+
+```python
+from tensorflow import keras
+
+layers = keras.layers
+
+model = keras.Sequential([
+    keras.Input(shape=(100,)),
+    layers.Embedding(10000, 32),
+    layers.Bidirectional(
+        layers.SimpleRNN(5)
+    ),
+    layers.Dense(
+        1, activation="sigmoid"
+    ),
+])
+```
+
+For a **BiLSTM** or a **BiGRU**, put `layers.LSTM(5)` or `layers.GRU(5)` inside instead. In practice these are what people use; a bidirectional simple RNN is rare.
+
+## Which states are joined
+
+Without `return_sequences=True`, the layer gives one answer for the whole review:
+
+<BidirectionalOutputDiagram />
+
+The forward RNN finishes at the **last** word, and the backward RNN finishes at the **first** word. Both have read the whole review, so Keras joins those two.
+
+With `return_sequences=True`, it joins the two halves at **every** word instead, as in part 2. That is what a word-labelling task like NER needs.
+
+## Counting the parameters
+
+<BidirectionalParameterExplorer />
+
+For the model above:
+
+- `SimpleRNN(5)` alone has 32 × 5 + 5 × 5 + 5 = **190**. Wrapped, it is two copies: **380**.
+- The Dense layer now reads 5 + 5 = 10 numbers, so it has 10 + 1 = **11** instead of 6.
+- The whole model has 3,20,000 + 380 + 11 = **3,20,391**.
+
+## Good to know
+
+- **`merge_mode` sets how the halves meet.** The default, `'concat'`, joins them. `'sum'`, `'mul'` and `'ave'` combine them number by number, so the size stays at 5.
+- **Training is not always twice as slow.** The two directions do not depend on each other, so a GPU can run them side by side, but the parameters and memory do double.

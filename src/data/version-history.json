@@ -1,5 +1,21 @@
 [
   {
+    "topicId": "bidirectional-rnns",
+    "version": 1,
+    "date": "2026-12-30",
+    "author": "Claude",
+    "title": "Bidirectional RNNs (BiLSTM, BiGRU)",
+    "request": "Add it",
+    "removed": [],
+    "added": [
+      "Part 1: why look both ways, with a drawing of the Amazon example (website or river) and an explorer comparing one direction with two at every word.",
+      "Part 2: how it works, with a moving step-by-step view where the forward RNN fills in left to right, the backward RNN right to left, and the halves are joined, with real computed numbers and a switch between the two sentences; the three equations read out in words.",
+      "Part 3: bidirectional RNNs in Keras, with a picture of which states are joined for a whole-review answer and a parameter calculator for SimpleRNN, LSTM and GRU with every merge_mode.",
+      "Part 4: where to use one and when not to, with a picture of live speech latency, translation encoders, and a warning about time series.",
+      "Corrected: the backward RNN has its own U and b as well as W; the Dense layer grows to 11 parameters, so the model has 3,20,391; bidirectional layers cannot see real future values in forecasting; only a translation model's encoder can be bidirectional."
+    ]
+  },
+  {
     "topicId": "deep-rnns",
     "version": 1,
     "date": "2026-12-29",

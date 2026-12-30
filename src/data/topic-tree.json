@@ -1,5 +1,5 @@
 {
-  "featuredTopicId": "deep-rnns",
+  "featuredTopicId": "bidirectional-rnns",
   "subjects": [
     {
       "id": "machine-learning",
@@ -197,6 +197,10 @@
         {
           "id": "deep-rnns",
           "name": "Deep RNNs (stacked RNNs)"
+        },
+        {
+          "id": "bidirectional-rnns",
+          "name": "Bidirectional RNNs (BiLSTM, BiGRU)"
         },
         {
           "id": "cnn",

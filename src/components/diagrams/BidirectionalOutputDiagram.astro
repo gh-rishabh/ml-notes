@@ -1,0 +1,157 @@
+---
+/** For one answer per sequence, Keras joins the forward RNN's last state with the backward RNN's last state, which sits at word 1. */
+const SUBSCRIPTS = ['₁', '₂', '₃', '₄'];
+const cellX = (index: number) => 8 + index * 92;
+const WIDTH = 80;
+const ROW = { forward: 50, backward: 150 };
+---
+
+<div class="diagram-frame">
+  <svg
+    viewBox="0 0 480 256"
+    role="img"
+    aria-label="A bidirectional layer giving one answer for the whole sequence. The forward row runs left to right and finishes at word 4. The backward row runs right to left and finishes at word 1. Keras joins these two finishing states, the forward state at word 4 and the backward state at word 1, into one list of 10 numbers that goes to the Dense layer."
+    fill="none"
+    font-size="23"
+    font-weight="600"
+  >
+    <defs>
+      <marker
+        id="bidirectional-output-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="11"
+        markerHeight="11"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    <text x="8" y="30" fill="var(--colour-ink-soft)">
+      forward → ends at word 4
+    </text>
+    <text x="8" y="136" fill="var(--colour-ink-soft)">
+      ← backward ends at word 1
+    </text>
+    {SUBSCRIPTS.map((subscript, index) => (
+      <>
+        {index < 3 && (
+          <path
+            d={`M${cellX(index) + WIDTH} ${ROW.forward + 22} H${cellX(index + 1) - 2}`}
+            stroke="var(--colour-blue)"
+            stroke-width="3"
+            marker-end="url(#bidirectional-output-arrow)"
+          />
+        )}
+        {index > 0 && (
+          <path
+            d={`M${cellX(index)} ${ROW.backward + 22} H${cellX(index - 1) + WIDTH + 2}`}
+            stroke="var(--colour-green)"
+            stroke-width="3"
+            marker-end="url(#bidirectional-output-arrow)"
+          />
+        )}
+        <rect
+          x={cellX(index)}
+          y={ROW.forward}
+          width={WIDTH}
+          height="44"
+          fill={index === 3 ? 'var(--colour-sky)' : 'var(--colour-line)'}
+          stroke="var(--colour-ink)"
+          stroke-width={index === 3 ? 4 : 1.5}
+        />
+        <text
+          x={cellX(index) + WIDTH / 2}
+          y={ROW.forward + 30}
+          text-anchor="middle"
+          fill="var(--colour-ink)"
+        >
+          h→{subscript}
+        </text>
+        <rect
+          x={cellX(index)}
+          y={ROW.backward}
+          width={WIDTH}
+          height="44"
+          fill={index === 0 ? 'var(--colour-mint)' : 'var(--colour-line)'}
+          stroke="var(--colour-ink)"
+          stroke-width={index === 0 ? 4 : 1.5}
+        />
+        <text
+          x={cellX(index) + WIDTH / 2}
+          y={ROW.backward + 30}
+          text-anchor="middle"
+          fill="var(--colour-ink)"
+        >
+          h←{subscript}
+        </text>
+      </>
+    ))}
+    <rect
+      x="384"
+      y="88"
+      width="88"
+      height="88"
+      fill="var(--colour-yellow)"
+      stroke="var(--colour-ink)"
+      stroke-width="3"
+    ></rect>
+    <text x="428" y="128" text-anchor="middle" fill="var(--colour-ink)">
+      join
+    </text>
+    <text x="428" y="158" text-anchor="middle" fill="var(--colour-ink)">
+      10
+    </text>
+    <path
+      d="M364 72 H374 V100 H382"
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+      marker-end="url(#bidirectional-output-arrow)"
+    ></path>
+    <path
+      d={`M${cellX(0) + WIDTH / 2} ${ROW.backward + 44} V240 H428 V178`}
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+      marker-end="url(#bidirectional-output-arrow)"
+    ></path>
+    <path
+      d="M428 88 V50"
+      stroke="var(--colour-ink)"
+      stroke-width="2.5"
+      marker-end="url(#bidirectional-output-arrow)"
+    ></path>
+    <text x="428" y="40" text-anchor="middle" fill="var(--colour-ink)">
+      Dense
+    </text>
+  </svg>
+  <p class="key">
+    With 5 units in each direction, the two thick-edged states give 5 + 5 = 10 numbers, joined in
+    the yellow box. The forward state has read every word ending with word 4, and the backward state
+    has read every word ending with word 1, so both have read the whole sequence.
+  </p>
+</div>
+
+<style>
+  .diagram-frame {
+    padding: 20px 14px 4px;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .key {
+    max-width: 560px;
+    margin: 12px auto;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>

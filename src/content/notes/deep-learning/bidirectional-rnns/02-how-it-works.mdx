@@ -1,0 +1,46 @@
+---
+title: How it works
+shortTitle: How it works
+intro: A bidirectional RNN is two separate RNNs, one reading forwards and one reading backwards. At every word, their two answers are joined into one.
+---
+
+## In one line
+
+Use **two RNNs** with their own weights. The forward RNN reads left to right, the backward RNN reads right to left, and at every word the two hidden states are put side by side.
+
+## Watch it work
+
+The example is "Amazon is a website", with each word one-hot (5 numbers, one for each word in a tiny vocabulary). Each direction has 2 units.
+
+<BidirectionalRnnDemo />
+
+What to notice:
+
+- The **forward RNN fills in left to right** and the **backward RNN right to left**. Each starts from a memory of zeros at its own first word.
+- **Switch the sentence.** For "Amazon", the forward half stays [0.46, 0.20], because it has read only "Amazon". The backward half changes from [0.68, −0.68] to [0.13, 0.69], because it has read "website" or "river" on its way back.
+- After the join, each word has 2 + 2 = **4 numbers**: what came before it and what comes after it.
+
+## The equations
+
+**Forward RNN**
+
+<Formula>h→ₜ = tanh(W→ · h→ₜ₋₁ + U→ · xₜ + b→)</Formula>
+
+Read this as: the ordinary RNN formula. The memory comes from the word **before** (t − 1).
+
+**Backward RNN**
+
+<Formula>h←ₜ = tanh(W← · h←ₜ₊₁ + U← · xₜ + b←)</Formula>
+
+Read this as: the same formula with its own weights W←, U← and b←, but the memory comes from the word **after** (t + 1), because this RNN walks backwards.
+
+**Output at each word**
+
+<Formula>ŷₜ = σ(V · [h→ₜ, h←ₜ] + b)</Formula>
+
+Read this as: put the two hidden states side by side in one list, then use it as the input of the output layer. Here that is a sigmoid; for labels like ORG or LOC it would be a softmax.
+
+## Good to know
+
+- **The two RNNs never share weights** and never read each other's memory. They only meet at the join.
+- **The weights here are an untrained sample.** Training would make the backward half carry whatever helps the labels most.

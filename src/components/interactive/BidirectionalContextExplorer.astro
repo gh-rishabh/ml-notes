@@ -1,0 +1,350 @@
+---
+/** Pick a sentence, one direction or two, and a word: see which words each RNN has read by the time it answers for that word. */
+import { BIDIRECTIONAL_SENTENCES } from '@/lib/bidirectional-rnn';
+
+const WORDS = BIDIRECTIONAL_SENTENCES[0];
+const cellX = (index: number) => 8 + index * 118;
+const WIDTH = 100;
+const ROW = { forward: 40, backward: 130, words: 240 };
+---
+
+<bidirectional-context-explorer>
+  <div class="choices">
+    <div class="group" role="group" aria-label="Sentence">
+      <button type="button" data-sentence="0" aria-pressed="true">
+        …a website
+      </button>
+      <button type="button" data-sentence="1" aria-pressed="false">
+        …a river
+      </button>
+    </div>
+    <div class="group" role="group" aria-label="Model">
+      <button type="button" data-directions="1" aria-pressed="false">
+        One direction
+      </button>
+      <button type="button" data-directions="2" aria-pressed="true">
+        Both directions
+      </button>
+    </div>
+  </div>
+  <svg viewBox="0 0 480 300" role="img" aria-label="" font-size="23" font-weight="600">
+    <defs>
+      <marker
+        id="context-arrow"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="11"
+        markerHeight="11"
+        markerUnits="userSpaceOnUse"
+        orient="auto"
+      >
+        <path d="M0 0 L10 5 L0 10 Z" fill="var(--colour-ink)"></path>
+      </marker>
+    </defs>
+    <text x="8" y="26" class="direction-label">
+      forward →
+    </text>
+    <text x="472" y="26" text-anchor="end" class="direction-label backward-part">
+      ← backward
+    </text>
+    {WORDS.map((_, index) => (
+      <>
+        {index < 3 && (
+          <path
+            data-forward-arrow={index + 1}
+            class="arrow forward"
+            d={`M${cellX(index) + WIDTH} ${ROW.forward + 22} H${cellX(index + 1) - 2}`}
+            marker-end="url(#context-arrow)"
+          />
+        )}
+        {index > 0 && (
+          <path
+            data-backward-arrow={index - 1}
+            class="arrow backward backward-part"
+            d={`M${cellX(index)} ${ROW.backward + 22} H${cellX(index - 1) + WIDTH + 2}`}
+            marker-end="url(#context-arrow)"
+          />
+        )}
+        <path
+          class="arrow up"
+          d={`M${cellX(index) + WIDTH / 2} ${ROW.words} V${ROW.forward + 46}`}
+          marker-end="url(#context-arrow)"
+        />
+        <g data-forward-cell={index} class="state forward-state">
+          <rect x={cellX(index)} y={ROW.forward} width={WIDTH} height="44" />
+          <text x={cellX(index) + WIDTH / 2} y={ROW.forward + 30} text-anchor="middle">
+            h→{['₁', '₂', '₃', '₄'][index]}
+          </text>
+        </g>
+        <g data-backward-cell={index} class="state backward-state backward-part">
+          <rect x={cellX(index)} y={ROW.backward} width={WIDTH} height="44" />
+          <text x={cellX(index) + WIDTH / 2} y={ROW.backward + 30} text-anchor="middle">
+            h←{['₁', '₂', '₃', '₄'][index]}
+          </text>
+        </g>
+        <g
+          data-word={index}
+          class="word"
+          role="button"
+          tabindex="0"
+          aria-pressed={index === 0 ? 'true' : 'false'}
+        >
+          <rect x={cellX(index)} y={ROW.words} width={WIDTH} height="46" />
+          <text x={cellX(index) + WIDTH / 2} y={ROW.words + 31} text-anchor="middle" data-word-text>
+            {WORDS[index]}
+          </text>
+        </g>
+      </>
+    ))}
+  </svg>
+  <p class="result" aria-live="polite"></p>
+  <small>
+    Tap a word, or use Tab and Enter. Cells drawn in full with a solid edge have read that word;
+    grey cells with a dashed edge have not. Thick arrows show the memory that has reached the picked
+    word.
+  </small>
+</bidirectional-context-explorer>
+
+<script>
+  import { BIDIRECTIONAL_SENTENCES } from '@/lib/bidirectional-rnn';
+
+  class BidirectionalContextExplorer extends HTMLElement {
+    private sentence = 0;
+    private directions = 2;
+    private picked = 0;
+
+    connectedCallback() {
+      this.querySelectorAll<HTMLButtonElement>('[data-sentence]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.sentence = Number(button.dataset.sentence);
+          this.press('[data-sentence]', button);
+          this.draw();
+        }),
+      );
+      this.querySelectorAll<HTMLButtonElement>('[data-directions]').forEach((button) =>
+        button.addEventListener('click', () => {
+          this.directions = Number(button.dataset.directions);
+          this.press('[data-directions]', button);
+          this.draw();
+        }),
+      );
+      this.querySelectorAll<SVGGElement>('[data-word]').forEach((word) => {
+        const pick = () => {
+          this.picked = Number(word.dataset.word);
+          this.draw();
+        };
+        word.addEventListener('click', pick);
+        word.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            pick();
+          }
+        });
+      });
+      this.draw();
+    }
+
+    private press(selector: string, chosen: HTMLButtonElement) {
+      this.querySelectorAll(selector).forEach((button) =>
+        button.setAttribute('aria-pressed', String(button === chosen)),
+      );
+    }
+
+    private draw() {
+      const words = BIDIRECTIONAL_SENTENCES[this.sentence]!;
+      const both = this.directions === 2;
+      const picked = this.picked;
+      this.classList.toggle('one-direction', !both);
+      this.querySelectorAll<SVGTextElement>('[data-word-text]').forEach((text, index) => {
+        text.textContent = words[index]!;
+      });
+      this.querySelectorAll<SVGGElement>('[data-word]').forEach((word, index) => {
+        word.classList.toggle('picked', index === picked);
+        word.setAttribute('aria-pressed', String(index === picked));
+        word.setAttribute('aria-label', `Word ${index + 1}: ${words[index]}`);
+      });
+      this.querySelectorAll<SVGGElement>('[data-forward-cell]').forEach((cell, index) =>
+        cell.classList.toggle('has-read', index <= picked),
+      );
+      this.querySelectorAll<SVGGElement>('[data-backward-cell]').forEach((cell, index) =>
+        cell.classList.toggle('has-read', index >= picked),
+      );
+      this.querySelectorAll<SVGPathElement>('[data-forward-arrow]').forEach((arrow) =>
+        arrow.classList.toggle('in-use', Number(arrow.dataset.forwardArrow) <= picked),
+      );
+      this.querySelectorAll<SVGPathElement>('[data-backward-arrow]').forEach((arrow) =>
+        arrow.classList.toggle('in-use', Number(arrow.dataset.backwardArrow) >= picked),
+      );
+      const forwardRead = words.slice(0, picked + 1).join(' ');
+      const backwardRead = [...words.slice(picked)].reverse().join(', ');
+      const last = words[3]!;
+      const label = last === 'website' ? 'ORG, the company' : 'LOC, the river';
+      const word = words[picked]!;
+      let text: string;
+      if (!both) {
+        text =
+          `At “${word}”, the forward RNN has read: ${forwardRead}. ` +
+          (picked === 0
+            ? `It must answer for Amazon now, but the word that decides, “${last}”, has not arrived. Its answer can only be a guess, and it is the same guess in both sentences.`
+            : picked === 3
+              ? 'It has now read every word, but the answer for Amazon was already given at word 1.'
+              : `The deciding word, “${last}”, is still to come.`);
+      } else {
+        text =
+          `At “${word}”, the forward RNN has read “${forwardRead}”, and the backward RNN has read, from the end: ${backwardRead}. The two answers are joined. ` +
+          (picked === 0
+            ? `The backward half has already seen “${last}”, so the answer for Amazon can be ${label}.`
+            : 'Every word’s answer now carries the words before it and the words after it.');
+      }
+      this.querySelector('.result')!.textContent = text;
+      this.querySelector('svg')!.setAttribute(
+        'aria-label',
+        `${both ? 'A bidirectional RNN' : 'A one-direction RNN'} reading “${words.join(' ')}”. Picked word: ${word}.`,
+      );
+    }
+  }
+
+  customElements.define('bidirectional-context-explorer', BidirectionalContextExplorer);
+</script>
+
+<style>
+  bidirectional-context-explorer {
+    display: block;
+    border: var(--line);
+    background: var(--colour-surface);
+  }
+
+  .choices {
+    display: grid;
+    gap: 8px;
+    padding: 14px 20px;
+    border-bottom: var(--line);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: var(--line);
+  }
+
+  .group button {
+    min-height: 46px;
+    border: 0;
+    background: var(--colour-surface);
+    font-weight: 600;
+  }
+
+  .group button + button {
+    border-left: var(--line);
+  }
+
+  .group button[aria-pressed='true'] {
+    background: var(--colour-yellow);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 10px 10px 4px;
+  }
+
+  .direction-label {
+    fill: var(--colour-ink-soft);
+  }
+
+  .arrow {
+    fill: none;
+    stroke: var(--colour-line-strong);
+    stroke-width: 2;
+  }
+
+  .arrow.up {
+    stroke-width: 1.5;
+  }
+
+  .arrow.in-use {
+    stroke: var(--colour-ink);
+    stroke-width: 4;
+  }
+
+  .state rect {
+    fill: var(--colour-line);
+    stroke: var(--colour-line-strong);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+
+  .state text {
+    fill: var(--colour-ink-soft);
+  }
+
+  .forward-state.has-read rect {
+    fill: var(--colour-sky);
+    stroke: var(--colour-ink);
+    stroke-dasharray: none;
+  }
+
+  .backward-state.has-read rect {
+    fill: var(--colour-mint);
+    stroke: var(--colour-ink);
+    stroke-dasharray: none;
+  }
+
+  .state.has-read text {
+    fill: var(--colour-ink);
+  }
+
+  .word {
+    cursor: pointer;
+  }
+
+  .word rect {
+    fill: var(--colour-paper);
+    stroke: var(--colour-ink);
+    stroke-width: 1.5;
+  }
+
+  .word text {
+    fill: var(--colour-ink);
+  }
+
+  .word.picked rect {
+    fill: var(--colour-yellow);
+    stroke-width: 4;
+  }
+
+  .word:focus {
+    outline: none;
+  }
+
+  .word:focus-visible rect {
+    stroke: var(--colour-blue);
+    stroke-width: 4;
+  }
+
+  bidirectional-context-explorer.one-direction .backward-part {
+    display: none;
+  }
+
+  .result {
+    min-height: 7em;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--colour-mint-pale);
+    line-height: 1.4;
+  }
+
+  small {
+    display: block;
+    padding: 12px 20px;
+    color: var(--colour-ink-soft);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+</style>
